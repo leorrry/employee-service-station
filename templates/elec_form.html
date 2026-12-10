@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>新建临时用电作业票 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC",sans-serif;background:#f2f5f9;padding-bottom:90px;transition:background .35s}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 45%,#f97316 100%);padding: calc(52px + var(--sat, 0px)) 24px 44px;color:#fff}
+body.dark .hero{background:linear-gradient(135deg,#78350f 0%,#92400e 55%,#9a3412 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:26px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both;text-align:center}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.9);font-weight:500;margin-top:8px;letter-spacing:1px;text-align:center;animation:fadeUp .4s .16s ease-out both}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.wrap{padding:12px 12px 76px}
+.actions{display:flex;gap:10px;margin-bottom:12px}
+.sec{font-size:13px;font-weight:800;color:#b45309;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+.ptbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #1e293b}
+body.dark .ptbl{background:rgba(30,41,59,0.9)}
+.ptbl td,.ptbl th{border:1px solid #52607a;padding:8px 6px;font-size:12px;line-height:1.5;vertical-align:top;color:#1e293b}
+body.dark .ptbl td,body.dark .ptbl th{color:#e2e8f0}
+.ptbl .lb{background:#f8fafc;font-weight:700;text-align:center;white-space:nowrap;color:#334155}
+body.dark .ptbl .lb{background:rgba(15,23,42,0.5);color:#cbd5e1}
+.ptbl .vl{text-align:center}
+.ptbl-title{text-align:center;font-size:15px;font-weight:800;padding:10px;background:#fefce8;letter-spacing:2px;color:#b45309}
+body.dark .ptbl-title{background:rgba(180,83,9,0.15)}
+.req{color:#b45309;font-weight:800;margin-left:1px}
+.in{width:100%;border:none;outline:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;padding:2px;-webkit-appearance:none;appearance:none}
+body.dark .in{color:#f1f5f9}
+.in::placeholder{color:#94a3b8;font-size:11px}
+select.in{text-align:center;text-align-last:center}
+select.in option{color:#0f172a}
+.gray-tip{color:#94a3b8;font-size:11px;display:block;text-align:center}
+.ck{margin:0 4px}
+.ck span{display:inline-block;padding:1px 6px;border-radius:6px;margin:0 3px}
+.ck .on{background:#b45309;color:#fff;font-weight:700}
+.ptbl-title{padding:10px}
+.fl{font-weight:800}
+.xv{color:#334155;font-weight:700}
+body.dark .xv{color:#cbd5e1}
+.rd{color:#b45309;font-weight:700}
+.lvlopt,.mthopt{display:inline-block;padding:4px 10px;border-radius:8px;border:1px solid #e2e8f0;margin:2px;cursor:pointer;font-size:12px;transition:all .15s}
+.lvlopt.on,.mthopt.on{background:#b45309;color:#fff;border-color:#b45309;font-weight:700}
+.lgap{display:inline-block;width:8px}
+.mthwrap{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center}
+.mslash{color:#b45309;font-weight:800;margin:0 4px}
+.ymd{color:#b45309;font-weight:600;letter-spacing:1px;font-size:12px}
+.mk{display:inline-block;padding:4px 10px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;font-size:12px;font-weight:700;min-width:34px;transition:all .15s;background:#fff;color:#94a3b8}
+body.dark .mk{background:rgba(30,41,59,0.6);color:#64748b;border-color:#334155}
+.mk.ok{background:#10b981;color:#fff;border-color:#10b981}
+.mk.no{background:#ef4444;color:#fff;border-color:#ef4444}
+.x-idx{font-weight:700;color:#334155;background:#fafafa}
+body.dark .x-idx{color:#cbd5e1;background:rgba(15,23,42,0.4)}
+.x-meas{text-align:left;font-size:11px;line-height:1.5;padding:8px 8px!important}
+.x-head{background:#fefce8!important;color:#b45309!important}
+body.dark .x-head{background:rgba(180,83,9,0.15)!important}
+.xtbl .x-conf{text-align:center;font-size:11px}
+.xtbl .x-op{text-align:left;font-size:11px;line-height:1.8;padding:8px 8px!important}
+.xtbl .x-op b{font-weight:800}
+.op-hint{color:#94a3b8}
+.xtbl .in.ph-red::placeholder{color:#b45309;font-weight:600}
+.x-title{letter-spacing:6px;font-weight:800}
+.submit-btn{position:static;display:block;width:100%;box-sizing:border-box;margin:16px 0 4px;padding:15px;border:none;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#b45309,#f97316);box-shadow:0 4px 18px rgba(180,83,9,0.35);transition:opacity .2s}
+.submit-btn:disabled{opacity:.5}
+.tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;background:#fff;border-top:1px solid #e2e8f0;padding-bottom:env(safe-area-inset-bottom)}
+body.dark .tab-bar{background:#0f172a;border-color:#1e293b}
+.tab-bar a{flex:1;text-align:center;padding:9px 0 7px;font-size:10px;color:#64748b;text-decoration:none}
+.tab-bar a.on{color:#b45309;font-weight:700}
+.note{font-size:11px;color:#94a3b8;text-align:center;margin-top:12px;padding-bottom:10px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/elec"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-eyebrow"><i class="ri-flashlight-fill"></i> 临时用电安全作业票</div>
+  <div class="hero-title"><i class="ri-plug-fill"></i> 新建临时用电作业票</div>
+  <div class="hero-sub">申请人 {{ disp }} · {{ dept }} 已自动填入 · 红色*为必填</div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="wrap">
+<form id="f">
+<div class="scroll">
+<table class="ptbl xtbl" style="table-layout:fixed">
+<colgroup><col style="width:12.08%"><col style="width:4.53%"><col style="width:2.90%"><col style="width:12.08%"><col style="width:4.99%"><col style="width:5.92%"><col style="width:12.08%"><col style="width:12.08%"><col style="width:5.69%"><col style="width:3.14%"><col style="width:2.90%"><col style="width:12.08%"><col style="width:3.25%"><col style="width:6.27%"></colgroup>
+<tr><td colspan="14" class="ptbl-title x-title" style="">临 时 用 电 安 全 作 业 票</td></tr>
+<tr><td colspan="4" class="lb x-cell" style=""><div class="fl" style="">申请科室</div><input class="in" name="apply_dept" style=""></td><td colspan="4" class="lb x-cell" style=""><div class="fl" style="">申请人</div><div class="xv">{{ disp }}</div></td><td colspan="4" class="lb x-cell" style=""><div class="fl" style="">作业票编号</div><input class="in" name="ticket_no" style=""></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">作业时间</div></td><td colspan="11" class="vl" style=""><span class="rd">自</span><input class="in ph-red" name="start_time" value="" placeholder="26年1月4日10时00分" style="color:#b45309;width:30%;min-width:100px"><span class="rd">始至</span><input class="in ph-red" name="end_time" value="" placeholder="26年1月19日10时00分" style="color:#b45309;width:30%;min-width:100px"><span class="rd">止</span></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">作业地点</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="work_place"  style="color:#b45309;"></td><td colspan="3" class="lb" style=""><div class="fl" style="">作业单位</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="work_unit" placeholder="劳务公司全称" style="color:#b45309;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">电源接入点</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="power_point"  style="color:#b45309;"></td><td colspan="3" class="lb" style=""><div class="fl" style="">工作电压</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="work_type" placeholder="220V/380V" style="color:#b45309;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">用电设备及功率</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="equip_power"  style="color:#b45309;"></td><td colspan="3" class="lb" style=""><div class="fl" style="">监护人</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="power_guard"  style="color:#b45309;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">作业人</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="operator"  style="color:#b45309;"></td><td colspan="3" class="lb" style=""><div class="fl" style="">电工证号</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="cert_no"  style="color:#b45309;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">危险辨识</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="hazard" placeholder="触电/火灾/爆炸等" style="color:#b45309;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">关联特殊作业<br>及安全作业票编号</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="related_ticket" placeholder="动火/有限空间/高处等" style="color:#b45309;"></td></tr>
+<tr><td class="lb x-head" style="">序号</td><td colspan="10" class="lb x-head" style="">安全措施</td><td colspan="2" class="lb x-head" style="">是否涉及</td><td class="lb x-head" style="">确认人</td></tr>
+{% for m in measures %}
+<tr><td class="vl x-id" style="">{{ loop.index }}</td><td colspan="10" class="vl x-meas" style="">{{ m }}</td><td colspan="2" class="vl" style="">{% if loop.index==12 %}<input class="in" name="other_measures" placeholder="无" style="width:92%">{% else %}<span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span><input type="hidden" name="m_{{ loop.index }}" value="">{% endif %}</td>{% if loop.index==1 %}<td class="vl" style="vertical-align:middle;"><span class="rd">施工员</span></td>{% elif loop.index==12 %}<td class="vl" style=""></td>{% endif %}</tr>
+{% endfor %}
+<tr><td colspan="2" class="lb" style=""><div class="fl" style="">安全交底人</div></td><td colspan="2" class="vl" style=""><input class="in ph-red" name="discloser"  style="color:#b45309;"></td><td colspan="2" class="lb" style=""><div class="fl" style="">接受交底人</div></td><td colspan="8" class="vl" style=""><input class="in ph-red" name="discloser_to"  style="color:#b45309;"></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>申请科室意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>安全部意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>审批部门意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>安全总监意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>完工验收：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+</table>
+<script>
+(function(){
+function bindX(){
+  var f=document.getElementById('f'); if(!f) return;
+  function fire(){ f.dispatchEvent(new Event('change',{bubbles:true})); }
+  document.querySelectorAll('.xtbl .mk').forEach(function(el){
+    el.onclick=function(){
+      var st=el.getAttribute('data-st')||'';
+      var hid=el.closest('td').querySelector('input[type=hidden]');
+      if(st===''){st='1';el.textContent='√';el.classList.add('ok');el.classList.remove('no');}
+      else if(st==='1'){st='0';el.textContent='×';el.classList.add('no');el.classList.remove('ok');}
+      else {st='';el.textContent='√或×';el.classList.remove('ok','no');}
+      el.setAttribute('data-st',st);
+      if(hid) hid.value=st;
+      fire();
+    };
+  });
+}
+document.addEventListener('DOMContentLoaded', bindX);
+</script>
+</div>
+
+<input type="hidden" name="site_worker" value="{{ disp }}">
+<button class="submit-btn" type="submit" id="btn"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#b45309">*</span> 为必填项 · 提交后 → 科室安全员 → 安全部负责人 → 科长 → 李四(安全总监) → 完工验收</div>
+</form>
+</div>
+
+<div class="tab-bar" style="display:none">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/elec" class="on"><i class="ri-flashlight-fill" style="font-size:20px;display:block"></i>用电票</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+</div>
+<div class="submit-zone" style="height:70px"></div>
+<script>
+(function(){if(window.self!==window.top){document.querySelectorAll('.tab-bar a').forEach(function(a){var h=a.getAttribute('href');if(h==='/'||h==='/my'){a.addEventListener('click',function(e){e.preventDefault();try{window.top.postMessage({cmd:h==='/'?'hideAll':'showMy'},'*');}catch(err){}});}});}})();
+
+function isElecValidForm(){
+  var f=document.getElementById('f');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  if(!v('work_place')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('power_point')) return false;
+  if(!v('work_type')) return false;
+  if(!v('equip_power')) return false;
+  if(!v('power_guard')) return false;
+  if(!v('operator')) return false;
+  if(!v('cert_no')) return false;
+  if(!v('hazard')) return false;
+  if(!v('related_ticket')) return false;
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  // 安全措施 m_1..m_11 必须全部勾选「涉及」
+  for(var i=1;i<=11;i++){ var cb=document.querySelector('input[name="m_'+i+'"]'); if(!cb || !cb.checked) return false; }
+  return true;
+}
+function updateElecFormBtn(){
+  var b=document.getElementById('btn');
+  if(b) b.disabled=!isElecValidForm();
+}
+function bindElecFormLive(){
+  var f=document.getElementById('f');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateElecFormBtn);
+    el.addEventListener('change', updateElecFormBtn);
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindElecFormLive(); updateElecFormBtn(); });
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  if(!isElecValidForm()){ alert('请填完所有必填项（红色*）再提交！'); updateElecFormBtn(); return; }
+  const btn=document.getElementById('btn');
+  btn.disabled=true; btn.textContent='提交中...';
+  const fd=new FormData(e.target);
+  const r=await fetch('/elec/create',{method:'POST', body: fd});
+  const j=await r.json();
+  if(j.ok){ location.href='/elec/'+j.id; }
+  else { alert(j.error||'提交失败'); btn.disabled=false; btn.innerHTML='<i class="ri-send-plane-fill"></i> 提交审批'; }
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

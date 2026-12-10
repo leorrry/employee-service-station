@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>通讯录 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+
+/* iOS大标题导航 */
+.nav-bar{
+  background:rgba(242,245,249,0.92);
+  
+  
+  padding: calc(50px + var(--sat, 0px)) 20px 10px;
+  position:sticky;top:0;z-index:50;
+  border-bottom:0.5px solid rgba(0,0,0,0.05);
+  transition:background .35s;
+}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:2px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-subtitle{font-size:13px;color:#8e8e93;margin-bottom:4px;font-weight:400;transition:color .35s}
+body.dark .nav-subtitle{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5856d6,#af52de);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(88,86,214,0.15)}
+
+/* iOS搜索框 */
+.search-wrap{position:relative;margin:0 16px 12px}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px;pointer-events:none;z-index:1}
+.search-wrap input{
+  width:100%;padding:10px 12px 10px 36px;
+  background:rgba(118,118,128,0.12);
+  border:none;border-radius:10px;
+  font-size:15px;font-family:inherit;
+  outline:none;color:#0f172a;
+  transition:background .2s;
+}
+.search-wrap input:focus{background:rgba(118,118,128,0.18)}
+.search-wrap input::placeholder{color:#8e8e93}
+body.dark .search-wrap input{background:rgba(118,118,128,0.24);color:#f1f5f9}
+body.dark .search-wrap input::placeholder{color:#636366}
+
+/* ===== 搜索结果区（2026.8.31 新增）===== */
+.search-result{margin:0 16px 16px}
+.sr-count{font-size:12px;color:#94a3b8;padding:2px 4px 8px}
+.sr-sec{font-size:12px;font-weight:600;color:#0f172a;padding:10px 4px 6px;letter-spacing:.3px;display:flex;align-items:baseline;gap:6px}
+.sr-sec-other{color:#64748b;margin-top:6px;border-top:1px solid rgba(15,23,42,.07);padding-top:12px}
+.sr-sec-note{font-size:11px;font-weight:400;color:#94a3b8}
+.sr-person{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.03),0 6px 18px rgba(30,58,138,.06);border-radius:16px;margin-bottom:8px}
+.sr-tag{display:inline-block;margin-top:4px;font-size:10px;font-weight:600;color:#64748b;background:rgba(148,163,184,.14);border-radius:6px;padding:2px 7px;letter-spacing:.3px}
+.sr-hl{font-style:normal;color:#0052FF;background:rgba(0,82,255,.10);border-radius:3px;padding:0 1px}
+.sr-tip{padding:24px 16px;text-align:center;color:#94a3b8;font-size:13px}
+.sr-empty{padding:48px 16px;text-align:center;color:#94a3b8;font-size:14px}
+.sr-empty i{font-size:32px;display:block;margin-bottom:10px;opacity:.5}
+.sr-empty-sub{font-size:12px;color:#b6c2d1;margin-top:6px}
+body.dark .sr-sec{color:#e2e8f0}
+body.dark .sr-sec-other{color:#94a3b8;border-top-color:rgba(255,255,255,.08)}
+body.dark .sr-person{background:rgba(30,41,59,.72);border-color:rgba(255,255,255,.07);box-shadow:0 2px 8px rgba(0,0,0,.15),0 8px 32px rgba(0,0,0,.12)}
+body.dark .sr-tag{color:#94a3b8;background:rgba(148,163,184,.16)}
+body.dark .sr-hl{color:#60a5fa;background:rgba(96,165,250,.16)}
+body.dark .sr-empty{color:#64748b}
+body.dark .sr-empty-sub{color:#475569}
+
+/* 部门卡片 - iOS风格 */
+.dept-card{
+  background:rgba(255,255,255,0.85);
+  
+  
+  border-radius:14px;
+  margin:0 16px 10px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.03);
+  border:0.5px solid rgba(255,255,255,0.7);
+  overflow:hidden;
+  transition:background .35s,border-color .35s;
+}
+body.dark .dept-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+
+/* 部门标题 */
+.dept-header{
+  width:100%;border:0;background:transparent;font:inherit;text-align:left;color:inherit;
+  padding:14px 16px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;
+  transition:background .15s;
+}
+.dept-header:active{background:rgba(0,0,0,0.02)}
+body.dark .dept-header:active{background:rgba(255,255,255,0.03)}
+.dept-header:focus-visible,.dept-more:focus-visible{outline:2px solid #64748b;outline-offset:-3px}
+.dept-name{font-size:15px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .dept-name{color:#f1f5f9}
+.dept-count{font-size:12px;color:#8e8e93;font-weight:400;margin-left:6px;transition:color .35s}
+body.dark .dept-count{color:#64748b}
+.dept-end{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dept-status,.dept-message,.dept-more{font-size:12px;color:#64748b}
+.dept-status:empty{display:none}
+.dept-arrow{display:grid;place-items:center;width:22px;height:22px;font-size:16px;color:#64748b;transition:transform .22s cubic-bezier(.22,.8,.24,1)}
+.dept-header[aria-busy="true"] .dept-arrow{opacity:.55}
+.dept-header[aria-expanded="true"] .dept-arrow{transform:rotate(180deg)}
+body.dark .dept-arrow{color:#94a3b8}
+body.dark .dept-status,body.dark .dept-message,body.dark .dept-more{color:#94a3b8}
+.dept-body{overflow:hidden;border-top:1px solid rgba(100,116,139,.12)}
+.dept-body[hidden],.dept-more[hidden]{display:none}
+.dept-message{padding:12px 16px}
+.dept-more{display:block;width:100%;padding:10px;border:0;background:transparent;font-family:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.dept-arrow{transition:none}}
+.dept-sep{padding:7px 16px 7px 20px;font-size:12px;font-weight:600;color:#2563eb;background:rgba(37,99,235,0.04);border-top:0.5px solid rgba(0,0,0,0.04);letter-spacing:.2px}
+body.dark .dept-sep{color:#60a5fa;background:rgba(59,130,246,0.06);border-top-color:rgba(255,255,255,0.05)}
+
+/* 人员行 */
+.person{
+  display:flex;align-items:center;padding:8px 16px;
+  border-top:0.5px solid rgba(0,0,0,0.04);
+  text-decoration:none;transition:background .15s;
+}
+.person:first-child{border-top-width:0}
+.dept-batch + .dept-batch > .person:first-child{border-top-width:.5px}
+.person:active{background:rgba(0,0,0,0.02)}
+body.dark .person{border-top-color:rgba(255,255,255,0.04)}
+body.dark .person:active{background:rgba(255,255,255,0.02)}
+
+/* 首字母头像 */
+.p-avatar{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;color:#fff;
+  flex-shrink:0;margin-right:10px;
+}
+.dept-batch .p-avatar{background:#e8edf3;color:#41536a}
+body.dark .dept-batch .p-avatar{background:#354357;color:#dbe5f0}
+
+/* 人员信息 */
+.p-info{flex:1;min-width:0}
+.p-name{font-size:14px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .p-name{color:#f1f5f9}
+.p-pos{font-size:11px;color:#8e8e93;margin-top:1px;transition:color .35s}
+body.dark .p-pos{color:#64748b}
+.p-dept-tag{font-size:10px;color:#64748b;background:rgba(118,118,128,0.06);padding:1px 6px;border-radius:4px;display:inline-block;margin-top:1px}
+
+/* 电话区域 */
+.p-phones{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;margin-left:8px}
+.p-phone-link{font-size:12px;color:#007aff;text-decoration:none;font-weight:500;display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;transition:background .2s}
+.p-phone-link:active{background:rgba(0,122,255,0.08)}
+.p-phone-link i{font-size:12px}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 空状态 */
+.empty-state{text-align:center;padding:60px 20px;color:#94a3b8;font-size:14px}
+body.dark .empty-state{color:#64748b}
+
+/* 头像颜色数组 */
+.avatar-colors{counter-reset:avatar}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- iOS大标题导航 -->
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">通讯录</div>
+      <div class="nav-subtitle">公司内部联系方式</div>
+    </div>
+    <div class="nav-avatar">集</div>
+  </div>
+</div>
+
+<!-- iOS搜索框 -->
+<div class="search-wrap">
+  <i class="ri-search-line"></i>
+  <input class="search" id="search" type="text" placeholder="搜索姓名、部门、职位或手机号" oninput="onSearchInput()">
+</div>
+
+<!-- 搜索结果容器（2026.8.31 新增：后端搜索，扁平渲染） -->
+<div id="searchResult" class="search-result" style="display:none"></div>
+
+<div id="deptList">
+{% if groups %}
+{% for group_name, g in groups %}
+<div class="dept-card" data-group="{{ group_name }}">
+  <button type="button" class="dept-header" onclick="toggleDept(this)" data-dept="{{ group_name }}" aria-expanded="false" aria-controls="dept-{{ loop.index }}">
+    <span>
+      <span class="dept-name">{{ group_name }}</span>
+      <span class="dept-count">{{ g.cnt }}人</span>
+    </span>
+    <span class="dept-end">
+      <span class="dept-status" aria-live="polite"></span>
+      <span class="dept-arrow" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span>
+    </span>
+  </button>
+  <div class="dept-body" id="dept-{{ loop.index }}" hidden>
+    <div class="dept-body-inner"></div>
+    <button type="button" class="dept-more" hidden>显示更多</button>
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">暂无通讯录数据</div>
+{% endif %}
+</div><!-- /#deptList -->
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/group_contacts" class="tab-item active"><i class="ri-team-fill"></i><span>通讯录</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+var AVATAR_COLORS = ['#007aff','#34c759','#ff9500','#ff2d55','#5856d6','#00c7be','#af52de','#ff6482','#32d74b','#ff9f0a'];
+var groupStates = new WeakMap();
+var cardShifts = new WeakMap();
+var groupBatchSize = 16;
+var groupEase = 'cubic-bezier(.22,.8,.24,1)';
+var reduceGroupMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+var groupObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            var state = groupStates.get(entry.target.closest('.dept-card'));
+            if (state.wanted && !state.body.hidden && !state.more.hidden &&
+                state.more !== document.activeElement) appendGroupBatch(state);
+        }
+    });
+}, { rootMargin: '0px 0px 120px 0px' }) : null;
+
+function toggleDept(header) {
+    var card = header.parentElement;
+    var state = groupStates.get(card);
+    if (!state) {
+        state = {
+            card: card, header: header,
+            body: card.querySelector('.dept-body'),
+            inner: card.querySelector('.dept-body-inner'),
+            status: header.querySelector('.dept-status'),
+            more: card.querySelector('.dept-more'),
+            people: null, next: 0, wanted: false, loading: false, notice: null, exit: null, enter: null
+        };
+        state.more.addEventListener('click', function() { appendGroupBatch(state); });
+        groupStates.set(card, state);
+    }
+
+    state.wanted = !state.wanted;
+    if (!state.wanted) {
+        setGroupLoading(state, false);
+        closeGroup(state);
+    } else if (state.people) {
+        openGroup(state);
+    } else {
+        setGroupLoading(state, true);
+        if (!state.loading) loadGroup(state);
+    }
+}
+
+function setGroupLoading(state, loading) {
+    state.header.setAttribute('aria-busy', String(loading));
+    clearTimeout(state.notice);
+    state.status.textContent = '';
+    if (loading) {
+        state.notice = setTimeout(function() { state.status.textContent = '正在加载…'; }, 140);
+    }
+}
+
+function loadGroup(state) {
+    state.loading = true;
+    fetch('/api/group_contacts/' + encodeURIComponent(state.header.dataset.dept))
+        .then(function(response) {
+            if (!response.ok) throw new Error('Contacts request failed');
+            return response.json();
+        })
+        .then(function(data) {
+            if (!data.ok || !Array.isArray(data.people)) throw new Error('Invalid contacts response');
+            state.loading = false;
+            state.people = data.people;
+            setGroupLoading(state, false);
+            if (state.wanted) openGroup(state);
+        })
+        .catch(handleError);
+
+    function handleError() {
+        state.loading = false;
+        setGroupLoading(state, false);
+        if (state.wanted) state.status.textContent = '加载失败，点此重试';
+        state.wanted = false;
+    }
+}
+
+function canAnimateGroup(state) {
+    if (typeof state.card.animate !== 'function' || reduceGroupMotion.matches) return false;
+    var header = state.header.getBoundingClientRect();
+    return header.bottom > 0 && header.top < window.innerHeight;
+}
+
+// 提交一次真实布局，再用 transform 移动视口附近的小卡片。
+function layoutGroup(state, update) {
+    if (!canAnimateGroup(state)) {
+        update();
+        return;
+    }
+
+    var bottom = window.innerHeight;
+    var neighbors = [];
+    for (var card = state.card.nextElementSibling; card; card = card.nextElementSibling) {
+        var rect = card.getBoundingClientRect();
+        if (rect.height <= bottom) neighbors.push({ card: card, top: rect.top, height: rect.height });
+    }
+    neighbors.forEach(function(item) {
+        var previous = cardShifts.get(item.card);
+        if (previous) previous.cancel();
+    });
+
+    update();
+
+    // 先读完新坐标，再启动动画，避免读写交错反复触发布局。
+    var moves = neighbors.map(function(item) {
+        var top = item.card.getBoundingClientRect().top;
+        var wasVisible = item.top < bottom && item.top + item.height > 0;
+        var isVisible = top < bottom && top + item.height > 0;
+        if (!wasVisible && !isVisible) return null;
+        // 长名单收起后，刚进入视口的卡片只需要轻微上移。
+        var offset = wasVisible ? item.top - top : Math.min(32, item.top - top);
+        return Math.abs(offset) >= 1 ? { card: item.card, offset: offset } : null;
+    });
+    moves.forEach(function(move) {
+        if (!move) return;
+        var animation = move.card.animate([
+            { transform: 'translateY(' + move.offset + 'px)' },
+            { transform: 'translateY(0)' }
+        ], { duration: 220, easing: groupEase });
+        cardShifts.set(move.card, animation);
+        animation.onfinish = function() {
+            if (cardShifts.get(move.card) === animation) cardShifts.delete(move.card);
+        };
+    });
+}
+
+function openGroup(state) {
+    var first = state.inner.firstElementChild;
+    if (state.exit) {
+        var current = getComputedStyle(first);
+        var from = { opacity: current.opacity, transform: current.transform };
+        state.exit.cancel();
+        state.exit = null;
+        state.header.setAttribute('aria-expanded', 'true');
+        if (groupObserver && !state.more.hidden) groupObserver.observe(state.more);
+        enterGroup(state, first, from);
+        return;
+    }
+    if (!state.body.hidden) return;
+    layoutGroup(state, function() {
+        state.header.setAttribute('aria-expanded', 'true');
+        state.body.hidden = false;
+        if (state.people.length) appendGroupBatch(state);
+        else state.inner.innerHTML = '<div class="dept-message">暂无人员</div>';
+    });
+    enterGroup(state, state.inner.firstElementChild, { opacity: .45, transform: 'translateY(-6px)' });
+}
+
+function enterGroup(state, first, from) {
+    if (!canAnimateGroup(state)) return;
+    state.enter = first.animate([from, { opacity: 1, transform: 'translateY(0)' }],
+                                { duration: 200, easing: groupEase });
+}
+
+function closeGroup(state) {
+    if (state.body.hidden) return;
+    state.header.setAttribute('aria-expanded', 'false');
+    if (groupObserver) groupObserver.unobserve(state.more);
+    if (state.body.contains(document.activeElement)) state.header.focus({ preventScroll: true });
+
+    function hide() {
+        layoutGroup(state, function() {
+            state.body.hidden = true;
+            state.more.hidden = true;
+            state.inner.textContent = '';
+            state.next = 0;
+        });
+    }
+
+    if (!canAnimateGroup(state)) {
+        hide();
+        return;
+    }
+    var first = state.inner.firstElementChild;
+    var current = getComputedStyle(first);
+    var from = { opacity: current.opacity, transform: current.transform };
+    if (state.enter) state.enter.cancel();
+    state.enter = null;
+    var exit = first.animate([from, { opacity: .15, transform: 'translateY(-5px)' }],
+                             { duration: 100, easing: 'ease-out', fill: 'forwards' });
+    state.exit = exit;
+    exit.onfinish = function() {
+        state.exit = null;
+        hide();
+        exit.cancel();
+    };
+}
+
+function appendGroupBatch(state) {
+    var start = state.next;
+    var end = Math.min(start + groupBatchSize, state.people.length);
+    if (end <= start) return;
+
+    var html = '';
+    var lastDept = start ? state.people[start - 1].dept || '' : '';
+    for (var i = start; i < end; i++) {
+        var p = state.people[i], dept = p.dept || '';
+        if (dept !== lastDept) {
+            lastDept = dept;
+            var sub = dept.split('/').slice(1).join('/');
+            if (sub) html += '<div class="dept-sep">' + esc(sub) + '</div>';
+        }
+        html += groupPersonRow(p);
+    }
+
+    var focused = document.activeElement === state.more;
+    if (groupObserver) groupObserver.unobserve(state.more);
+    var batch = document.createElement('div');
+    batch.className = 'dept-batch';
+    batch.innerHTML = html;
+    state.inner.appendChild(batch);
+    state.next = end;
+    state.more.hidden = end === state.people.length;
+    if (focused) {
+        var firstLink = batch.querySelector('.p-phone-link');
+        (firstLink || state.header).focus({ preventScroll: true });
+    }
+    if (groupObserver && !state.more.hidden) groupObserver.observe(state.more);
+}
+
+function groupPersonRow(p) {
+    var html = '<div class="person"><div class="p-avatar">';
+    html += esc((p.name || '').slice(0,1)) + '</div>';
+    html += '<div class="p-info"><div class="p-name">' + esc(p.name) + '</div>';
+    if (p.position && p.position !== '---') html += '<div class="p-pos">' + esc(p.position) + '</div>';
+    html += '</div><div class="p-phones">';
+    if (p.mobile) html += '<a class="p-phone-link" href="tel:' + esc(p.mobile) + '"><i class="ri-phone-fill"></i> ' + esc(p.mobile) + '</a>';
+    if (p.office_phone && p.office_phone !== p.mobile) {
+        html += '<a class="p-phone-link" href="tel:' + esc(p.office_phone) + '"><i class="ri-smartphone-line"></i> ' + esc(p.office_phone) + '</a>';
+    }
+    return html + '</div></div>';
+}
+
+// ===== 搜索（2026.8.31 重写：后端搜索，一次请求，名字命中优先）=====
+// 旧实现：输入即触发 37 次分组拉取（1242人全量下载，约15秒），
+//         且 data-dept 存完整路径导致"某站点"污染人名搜索。
+// 新实现：防抖 250ms → /api/group_contacts_search 一次查询（约10ms），扁平渲染。
+
+var searchTimer = null;
+var searchSeq = 0;   // 请求序号，防止旧请求覆盖新结果
+
+function onSearchInput() {
+    var q = document.getElementById('search').value.trim();
+    var seq = ++searchSeq;
+    if (searchTimer) clearTimeout(searchTimer);
+    if (!q) {
+        // 空词：立即回到部门浏览模式
+        showBrowseMode();
+        return;
+    }
+    // 输入中先给个 loading 态，避免"没反应"的错觉
+    var box = document.getElementById('searchResult');
+    if (box.style.display !== 'none' && box.dataset.q !== q) {
+        box.innerHTML = '<div class="sr-tip">搜索中…</div>';
+    }
+    searchTimer = setTimeout(function() { runSearch(q, seq); }, 250);
+}
+
+function showBrowseMode() {
+    document.getElementById('searchResult').style.display = 'none';
+    document.getElementById('searchResult').innerHTML = '';
+    document.getElementById('deptList').style.display = '';
+}
+
+function esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// 高亮命中的关键词（只高亮，不做任何结构改动）
+function hl(text, q) {
+    var s = esc(text);
+    if (!q) return s;
+    var eq = esc(q);
+    var idx = s.toLowerCase().indexOf(eq.toLowerCase());
+    if (idx < 0) return s;
+    return s.slice(0, idx) + '<em class="sr-hl">' + s.slice(idx, idx + eq.length) + '</em>' + s.slice(idx + eq.length);
+}
+
+function personRow(p, q) {
+    var deptShort = (p.dept || '').split('/').slice(1).join('/') || p.dept || '';
+    var html = '<div class="person sr-person">';
+    html += '<div class="p-avatar" style="background:linear-gradient(135deg,' + AVATAR_COLORS[0] + ');">' + esc((p.name || '').slice(0, 1)) + '</div>';
+    html += '<div class="p-info">';
+    html += '<div class="p-name">' + hl(p.name, q) + '</div>';
+    var sub = '';
+    if (p.position && p.position !== '---') sub += esc(p.position);
+    if (deptShort) sub += (sub ? ' · ' : '') + hl(deptShort, q);
+    if (sub) html += '<div class="p-pos">' + sub + '</div>';
+    // 非姓名命中：标注来源，避免误以为他姓这个
+    if (p.hit === 'dept') html += '<div class="sr-tag">部门匹配</div>';
+    else if (p.hit === 'position') html += '<div class="sr-tag">职位匹配</div>';
+    else if (p.hit === 'phone') html += '<div class="sr-tag">号码匹配</div>';
+    html += '</div>';
+    html += '<div class="p-phones">';
+    if (p.mobile) html += '<a class="p-phone-link" href="tel:' + esc(p.mobile) + '"><i class="ri-phone-fill"></i> ' + hl(p.mobile, q) + '</a>';
+    if (p.office_phone && p.office_phone !== p.mobile) html += '<a class="p-phone-link" href="tel:' + esc(p.office_phone) + '"><i class="ri-smartphone-line"></i> ' + hl(p.office_phone, q) + '</a>';
+    html += '</div></div>';
+    return html;
+}
+
+function runSearch(q, seq) {
+    fetch('/api/group_contacts_search?q=' + encodeURIComponent(q))
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (seq !== searchSeq) return;           // 丢弃过期响应
+            if (!d || !d.ok) { renderSearchError(); return; }
+            renderSearch(d, q);
+        })
+        .catch(function() {
+            if (seq === searchSeq) renderSearchError();
+        });
+}
+
+function renderSearchError() {
+    var box = document.getElementById('searchResult');
+    box.style.display = '';
+    document.getElementById('deptList').style.display = 'none';
+    box.innerHTML = '<div class="sr-tip">搜索失败，请重试</div>';
+}
+
+function renderSearch(d, q) {
+    var box = document.getElementById('searchResult');
+    box.style.display = '';
+    document.getElementById('deptList').style.display = 'none';
+    box.dataset.q = q;
+
+    var nh = d.name_hits || [], oh = d.other_hits || [];
+    var html = '';
+
+    if (!d.total) {
+        box.innerHTML = '<div class="sr-empty"><i class="ri-search-line"></i><div>没有找到「' + esc(q) + '」</div><div class="sr-empty-sub">换个姓名、部门或手机号试试</div></div>';
+        return;
+    }
+
+    html += '<div class="sr-count">共 ' + d.total + ' 条结果</div>';
+
+    if (nh.length) {
+        html += '<div class="sr-sec">姓名匹配 · ' + nh.length + ' 人</div>';
+        nh.forEach(function(p) { html += personRow(p, q); });
+    }
+    if (oh.length) {
+        html += '<div class="sr-sec sr-sec-other">' + (nh.length ? '其他匹配' : '匹配结果') + ' · ' + oh.length + ' 人<span class="sr-sec-note">部门/职位/号码含关键词</span></div>';
+        oh.forEach(function(p) { html += personRow(p, q); });
+    }
+    box.innerHTML = html;
+}
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

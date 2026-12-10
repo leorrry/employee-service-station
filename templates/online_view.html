@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:#f6f6f4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f4">
+<script>(function(){try{var m=/[?&]sat=(\d+)/.exec(location.search);if(m){document.documentElement.style.setProperty("--sat",m[1]+"px");}}catch(e){}})();</script>
+<title>{{ cfg.name }} · 总表</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='remixicon/remixicon.css') }}">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f6f6f4;color:#111;font-size:15px;line-height:1.55;text-align:left;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+
+.top{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top);padding-top:var(--sat,env(safe-area-inset-top));background:#f6f6f4;border-bottom:1px solid #e6e6e2}
+.top-in{max-width:1180px;margin:0 auto;padding:11px 14px;display:flex;align-items:center;gap:10px}
+.top-back{width:34px;height:34px;border-radius:50%;border:1px solid #d8d8d3;background:#fff;display:flex;align-items:center;justify-content:center;color:#111;font-size:17px;text-decoration:none;flex:none}
+.top-t{flex:1;min-width:0}
+.top-t .k{font-size:10.5px;letter-spacing:.22em;color:#8a8a84;font-weight:600}
+.top-t .n{font-size:15.5px;font-weight:700;margin-top:1px}
+.top-act{flex:none;font-size:12.5px;color:#111;text-decoration:none;border:1px solid #d8d8d3;background:#fff;border-radius:99px;padding:5px 11px;font-weight:600;white-space:nowrap}
+
+.hero{padding:20px 0 4px;animation:rdFade .34s ease both}
+.hero h1{font-size:22px;font-weight:800;letter-spacing:-.015em;margin:0;line-height:1.32;display:flex;align-items:baseline;flex-wrap:wrap;gap:9px}
+.hero .mth{display:inline-block;font-size:16px;font-weight:800;letter-spacing:.01em;color:#fff;background:#111;border-radius:7px;padding:3px 11px 4px;font-variant-numeric:tabular-nums;transform:translateY(-1px)}
+.hero .sub{font-size:12.8px;color:#8a8a84;margin-top:8px}
+.hero .mt{margin-top:11px;display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;padding:3.5px 10px;border-radius:6px;background:#fff;color:#4a4a44;border:1px solid #e2e2dd;white-space:nowrap;font-weight:500}
+.chip.ok{background:#e8f7ee;color:#0a7642;border-color:#c6ebd6;font-weight:700}
+
+/* 期次切换：本期 + 往期 */
+.ptabs{margin:16px 0 4px;display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{flex:none;font-size:13px;font-weight:600;color:#55554f;background:#fff;border:1px solid #e2e2dd;border-radius:99px;padding:7px 14px;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptab.on{background:#111;color:#fff;border-color:#111}
+.ptab i{font-style:normal;font-size:11px;opacity:.6;margin-left:4px}
+
+.pt-lbl{flex:none;font-size:11.5px;color:#9a9a94;font-weight:700;letter-spacing:.12em;align-self:center;margin-right:1px}
+.sheet-wrap{margin-top:12px;background:#fff;border:1px solid #e6e6e2;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 1px 3px rgba(20,20,18,.05)}
+.swipe{display:none;margin-top:9px;text-align:center;font-size:11.5px;color:#9a9a94;letter-spacing:.03em}
+@media (max-width:900px){
+  .swipe.on{display:block}
+  table{min-width:940px;font-size:12.5px}
+  td.name{min-width:220px}
+  td.work{min-width:180px;max-width:250px}
+}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13px}
+th,td{border:1px solid #e2e2dd;padding:7px 8px;vertical-align:middle;font-variant-numeric:tabular-nums}
+thead th{background:#f4f4f0;font-weight:700;font-size:12.5px;text-align:center;position:sticky;top:0;z-index:2;white-space:nowrap}
+td.c{text-align:center}
+td.name{text-align:left;font-weight:600;line-height:1.45;min-width:280px}
+td.work{text-align:left;color:#55554f;font-size:12px;line-height:1.5;min-width:240px;max-width:360px}
+.c-dept{background:#fbfbf9;font-weight:700;text-align:center;white-space:nowrap;font-size:12.5px;border-right:1px solid #dedeD8}
+.tr-sum td{background:#f7f7f3;font-weight:700;font-size:12.5px}
+.tr-sum td.lbl{text-align:center;letter-spacing:.06em}
+.tr-grand td{background:#111;color:#fff;font-weight:700;font-size:13px}
+.tr-grand td.lbl{text-align:center;letter-spacing:.08em}
+.pct{display:inline-flex;align-items:center;gap:6px}
+.pct .bar{width:44px;height:5px;border-radius:99px;background:#ecece7;overflow:hidden;flex:none}
+.pct .bar i{display:block;height:100%;background:linear-gradient(90deg,#1b1b22,#4c4c58)}
+.pct em{font-style:normal;font-weight:700;font-size:12px;min-width:38px;text-align:right}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#30d158;margin-right:5px;transform:translateY(-1px)}
+
+.empty{padding:40px 16px;text-align:center;color:#8a8a84;font-size:13.5px;line-height:1.9}
+
+.acts{margin-top:16px;display:flex;flex-wrap:wrap;gap:9px}
+.act{flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  border:1px solid #d8d8d3;background:#fff;color:#111;border-radius:11px;padding:12px;font-size:14px;font-weight:600}
+.act.primary{background:#111;color:#fff;border-color:#111}
+.act:active{opacity:.82}
+.note{margin-top:13px;font-size:12px;color:#9a9a94;line-height:1.8;text-align:center}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid rgba(17,17,17,.06);box-shadow:0 -8px 26px rgba(17,17,17,.055);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .inner{max-width:1180px;margin:0 auto;display:flex;height:56px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#ababa5;font-size:10px;letter-spacing:.09em;font-weight:500}
+.tabbar a i{font-size:20px;line-height:1}
+.tabbar a.on{color:#0a0a0a}
+.tabbar a.on span{font-weight:700;letter-spacing:.11em}
+
+@keyframes rdFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero{animation:none!important}}
+
+body.dark{background:#0f172a;color:#e2e8f0}
+body.dark .top{background:#0f172a;border-bottom-color:rgba(255,255,255,.08)}
+body.dark .top-back{background:#1b2333;border-color:rgba(255,255,255,.14);color:#e2e8f0}
+body.dark .top-t .n{color:#e2e8f0}
+body.dark .top-t .k{color:#64748b}
+body.dark .top-act{background:#1b2333;border-color:rgba(255,255,255,.14);color:#e2e8f0}
+body.dark .hero h1{color:#f1f5f9}
+body.dark .hero .mth{background:#e2e8f0;color:#0f172a}
+body.dark .hero .sub{color:#64748b}
+body.dark .chip{background:#1b2333;color:#cbd5e1;border-color:rgba(255,255,255,.12)}
+body.dark .chip.ok{background:rgba(18,161,92,.16);color:#4ade80;border-color:rgba(74,222,128,.3)}
+body.dark .ptab{background:#151d2c;border-color:rgba(255,255,255,.12);color:#cbd5e1}
+body.dark .ptab.on{background:#e2e8f0;color:#0f172a;border-color:#e2e8f0}
+body.dark .sheet-wrap{background:#151d2c;border-color:rgba(255,255,255,.08)}
+body.dark th,body.dark td{border-color:rgba(255,255,255,.12)}
+body.dark thead th{background:#1b2333;color:#e2e8f0}
+body.dark .c-dept{background:#1b2333;color:#cbd5e1;border-right-color:rgba(255,255,255,.12)}
+body.dark .tr-sum td{background:#18212f;color:#cbd5e1}
+body.dark .tr-grand td{background:#e2e8f0;color:#0f172a}
+body.dark td.work{color:#94a3b8}
+body.dark .pct .bar{background:#1e293b}
+body.dark .pct .bar i{background:linear-gradient(90deg,#60a5fa,#93c5fd)}
+body.dark .act{background:#1b2333;border-color:rgba(255,255,255,.14);color:#e2e8f0}
+body.dark .act.primary{background:#e2e8f0;color:#0f172a;border-color:#e2e8f0}
+body.dark .tabbar{background:#141821;border-top-color:rgba(255,255,255,.07)}
+body.dark .tabbar a{color:#64748b}
+body.dark .tabbar a.on{color:#e2e8f0}
+</style>
+</head>
+<body>
+<script>
+(function(){try{
+  var inFrame=false; try{inFrame=window.self!==window.top;}catch(e){}
+  var dark=false;
+  if(inFrame){ try{dark=window.top.document.body.classList.contains('dark');}catch(e){} }
+  else{
+    var d=null; try{d=JSON.parse(localStorage.getItem('dark_mode')||'null');}catch(e){}
+    var t=new Date(), s=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'), h=t.getHours();
+    dark=(d&&d.date===s)?!!d.dark:(h>=18||h<6);
+  }
+  function paint(on){
+    document.documentElement.style.background = on?'#0f172a':'#f6f6f4';
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content', on?'#0f172a':'#f6f6f4');
+  }
+  if(dark){document.body.classList.add('dark');paint(true);}
+  if(inFrame){
+    window.addEventListener('message',function(e){
+      if(!e.data||e.data.cmd!=='themeSync')return;
+      if(e.data.dark){document.body.classList.add('dark');paint(true);}
+      else{document.body.classList.remove('dark');paint(false);}
+    });
+  }
+}catch(e){}})();
+</script>
+
+<div class="top">
+  <div class="top-in">
+    <a class="top-back" href="/reports"><i class="ri-arrow-left-line"></i></a>
+    <div class="top-t">
+      <div class="k">ONLINE VIEW</div>
+      <div class="n">{{ cfg.name }}</div>
+    </div>
+    <span id="topact">{% if total_n %}<a class="top-act" href="/api/online/export?table={{ code }}&period={{ period }}" data-n="本单位{{ period[:4] }}年{{ period[5:7]|int }}月{{ cfg.sub }}一览表.xlsx" onclick="if(window.SF)return SF.open(this.href, this.getAttribute('data-n'));return true;"><i class="ri-download-2-line"></i> 导出本期</a>{% endif %}</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero" id="hero">
+    <h1>{{ cfg.sub }}<span class="mth">{{ period_label }}</span></h1>
+    <div class="sub">综合部 · 全科室总表{% if not editable %}（往期，只读）{% endif %}{% if not has_money %} · 早期月份原表只记施工内容，无预算/产值{% endif %}</div>
+    <div class="mt">
+      <span class="chip">{{ blocks|length }}/{{ depts|length }} 科室已填</span>
+      <span class="chip">共 {{ total_n }} 项工程</span>
+      {% if grand.month_value is not none %}<span class="chip ok">本月合计 {{ '%.2f'|format(grand.month_value) }} 万元</span>{% endif %}
+    </div>
+  </div>
+
+  {% if periods %}
+  <div class="ptabs">
+    <span class="pt-lbl">期次</span>
+    {% for p in periods %}
+    <a class="ptab{% if p.pk == period %} on{% endif %}" href="?p={{ p.pk }}">{{ p.label }}<i>{{ p.n }}</i></a>
+    {% endfor %}
+  </div>
+  <script>(function(){var t=document.currentScript.previousElementSibling;if(!t||!t.classList.contains('ptabs'))return;var on=t.querySelector('.ptab.on');if(on)t.scrollLeft=Math.max(0,on.offsetLeft-12);})();</script>
+  {% endif %}
+
+  <div class="swipe" id="swipe">← 左右滑动看完整 8 列 →</div>
+  <div class="sheet-wrap" id="sheet">
+    {% if blocks %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px">序号</th>
+          <th style="width:78px">科室</th>
+          <th>工程名称</th>
+          <th style="width:92px">总预算<br>（万元）</th>
+          <th>本月工作</th>
+          <th style="width:96px">本月完成产值<br>（万元）</th>
+          <th style="width:92px">累计完成<br>（万元）</th>
+          <th style="width:96px">完成进度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in blocks %}
+          {% for r in b.rows %}
+          <tr>
+            <td class="c">{{ r.seq_all }}</td>
+            {% if loop.first %}<td class="c-dept" rowspan="{{ b.rows|length }}">{{ b.dept }}</td>{% endif %}
+            <td class="name">{{ r.name }}</td>
+            <td class="c">{{ '%.2f'|format(r.budget) if r.budget is not none else '—' }}</td>
+            <td class="work">{{ r.month_work or '' }}</td>
+            <td class="c">{{ '%.2f'|format(r.month_value) if r.month_value is not none else '—' }}</td>
+            <td class="c">{{ '%.2f'|format(r.cum_value) if r.cum_value is not none else '—' }}</td>
+            <td class="c">
+              {% if r.progress is not none %}
+              <span class="pct"><span class="bar"><i style="width:{{ (r.progress*100)|round(0,'floor') }}%"></i></span><em>{{ (r.progress*100)|round(1) }}%</em></span>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          <tr class="tr-sum">
+            <td class="lbl" colspan="3">{{ b.dept }} 合计</td>
+            <td class="c">{{ '%.2f'|format(b.total.budget) if b.total.budget is not none else '—' }}</td>
+            <td class="c"></td>
+            <td class="c">{{ '%.2f'|format(b.total.month_value) if b.total.month_value is not none else '—' }}</td>
+            <td class="c">{{ '%.2f'|format(b.total.cum_value) if b.total.cum_value is not none else '—' }}</td>
+            <td class="c"></td>
+          </tr>
+        {% endfor %}
+        <tr class="tr-grand">
+          <td class="lbl" colspan="3">全公司合计</td>
+          <td class="c">{{ '%.2f'|format(grand.budget) if grand.budget is not none else '—' }}</td>
+          <td class="c"></td>
+          <td class="c">{{ '%.2f'|format(grand.month_value) if grand.month_value is not none else '—' }}</td>
+          <td class="c">{{ '%.2f'|format(grand.cum_value) if grand.cum_value is not none else '—' }}</td>
+          <td class="c"></td>
+        </tr>
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      {{ period_label }} 还没有科室填报。<br>
+      各科室登录后进「在线申报」填自己那组，填完这里就有了。
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="acts" id="acts">
+    {% if is_admin %}<a class="act primary" href="/reports/online/{{ code }}?p={{ period }}"><i class="ri-file-edit-fill"></i> 编辑填报</a>{% endif %}
+    <a class="act" href="/api/online/export?table={{ code }}&period={{ period }}" data-n="本单位{{ period[:4] }}年{{ period[5:7]|int }}月{{ cfg.sub }}一览表.xlsx" onclick="if(window.SF)return SF.open(this.href, this.getAttribute('data-n'));return true;"><i class="ri-file-excel-2-line"></i> 导出本期 Excel</a>
+    <a class="act" href="/api/online/export?table={{ code }}&year={{ period[:4] }}" data-n="本单位{{ period[:4] }}年{{ cfg.sub }}一览表（分月）.xlsx" onclick="if(window.SF)return SF.open(this.href, this.getAttribute('data-n'));return true;"><i class="ri-calendar-line"></i> 导出 {{ period[:4] }} 全年</a>
+  </div>
+</div>
+
+<div class="tabbar">
+  <div class="inner">
+    <a href="/"><i class="ri-home-5-line"></i><span>首页</span></a>
+    <a href="/reports" class="on"><i class="ri-bar-chart-fill"></i><span>报表</span></a>
+    <a href="/my"><i class="ri-user-3-line"></i><span>我的</span></a>
+  </div>
+</div>
+<script>
+(function(){
+  var tabs=document.querySelector('.ptabs');
+  var sheet=document.getElementById('sheet'), swipe=document.getElementById('swipe');
+  function chk(){ if(!sheet||!swipe) return;
+    if(sheet.scrollWidth > sheet.clientWidth + 4) swipe.classList.add('on'); else swipe.classList.remove('on'); }
+  chk(); window.addEventListener('resize', chk);
+
+  // 点期次：不整页刷新，只换内容；月份条和页面滚动位置原地不动
+  var ctl=null, y=0;
+  document.addEventListener('click', function(e){
+    var a=e.target && e.target.closest ? e.target.closest('.ptab') : null;
+    if(!a || a.classList.contains('on')) return;
+    e.preventDefault();
+    var url=a.getAttribute('href');
+    if(ctl && ctl.abort) ctl.abort();
+    ctl = window.AbortController ? new AbortController() : null;
+
+    var old=document.querySelector('.ptab.on'); if(old) old.classList.remove('on');
+    a.classList.add('on');
+    var keepTab = tabs ? tabs.scrollLeft : 0;
+    var keepY = window.scrollY, keepX = sheet ? sheet.scrollLeft : 0;
+    if(sheet){ sheet.style.transition='opacity .12s'; sheet.style.opacity=.38; }
+
+    fetch(url, {credentials:'same-origin', signal: ctl?ctl.signal:undefined})
+      .then(function(r){ return r.text(); })
+      .then(function(h){
+        var d=new DOMParser().parseFromString(h,'text/html');
+        var ns=d.getElementById('sheet');
+        if(ns && sheet){ sheet.innerHTML=ns.innerHTML; sheet.scrollLeft=keepX; }
+        var nh=d.getElementById('hero'), oh=document.getElementById('hero');
+        if(nh&&oh) oh.innerHTML=nh.innerHTML;
+        var na=d.getElementById('acts'), oa=document.getElementById('acts');
+        if(na&&oa) oa.innerHTML=na.innerHTML;
+        var nt=d.getElementById('topact'), ot=document.getElementById('topact');
+        if(nt&&ot) ot.innerHTML=nt.innerHTML;
+        if(sheet) sheet.style.opacity=1;
+        try{ history.replaceState(null,'',url); }catch(err){}
+        if(tabs) tabs.scrollLeft=keepTab;
+        window.scrollTo(0, keepY);
+        chk();
+      })
+      .catch(function(err){
+        if(err && err.name==='AbortError') return;
+        location.href=url;
+      });
+  }, false);
+})();
+</script>
+<script src="/static/share-file.js?v=1"></script>
+</body>
+</html>

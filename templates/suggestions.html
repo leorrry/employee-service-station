@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#12101a' if night is defined and night else '#f6f2ec' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>匿名建议箱</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="建议箱">
+<meta name="theme-color" content="#ff9f0a">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#f6f2ec}
+html.dark{background:#12101a}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f6f2ec;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark,html.dark body{background:#12101a}
+
+/* ═══ 沉浸式Hero（橙金暖调·灯泡主题）═══ */
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding: calc(62px + var(--sat, 0px)) 24px 34px;
+  background:linear-gradient(160deg,#ffe45c 0%,#ffc93c 38%,#ffb02e 72%,#ff9f0a 100%);
+  color:#fff;
+  border-radius:0 0 28px 28px;
+}
+body.dark .hero{background:linear-gradient(160deg,#8a6d1a 0%,#a16207 38%,#b45309 72%,#c2410c 100%)}
+/* 顶部光晕 */
+.hero::before{
+  content:'';position:absolute;top:-70px;right:-60px;width:260px;height:260px;
+  background:radial-gradient(circle,rgba(255,255,255,0.5),rgba(255,255,255,0) 70%);
+  border-radius:50%;pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:-80px;left:-50px;width:220px;height:220px;
+  background:radial-gradient(circle,rgba(255,255,255,0.28),rgba(255,255,255,0) 70%);
+  border-radius:50%;pointer-events:none;
+}
+/* 飘落光点 */
+.sparkle{position:absolute;top:-20px;border-radius:50%;background:rgba(255,255,255,0.9);box-shadow:0 0 6px rgba(255,255,255,0.8);pointer-events:none;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(0) scale(1);opacity:0}8%{opacity:0.9}100%{transform:translateY(340px) scale(0.5);opacity:0}}
+/* hero内容 */
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-icon{
+  width:64px;height:64px;margin:0 auto 14px;border-radius:20px;
+  background:rgba(255,255,255,0.25);
+  border:1px solid rgba(255,255,255,0.4);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(200,130,0,0.3),inset 0 0 18px rgba(255,255,255,0.3);
+  animation:heroPop .5s ease-out both,floatY 3.2s 0.6s ease-in-out infinite;
+}
+.hero-icon i{font-size:30px;color:#fff;filter:drop-shadow(0 2px 6px rgba(255,255,255,0.6))}
+@keyframes heroPop{from{transform:scale(0.6);opacity:0}to{transform:scale(1);opacity:1}}
+.hero-title{font-size:32px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 12px rgba(160,60,0,0.3);animation:fadeUp .4s .08s ease-out both}
+.hero-sub{margin-top:6px;font-size:14px;color:rgba(255,255,255,0.92);letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.hero-stat{
+  display:inline-flex;align-items:center;gap:6px;margin-top:16px;
+  padding:7px 18px;border-radius:20px;
+  background:rgba(255,255,255,0.2);
+  border:1px solid rgba(255,255,255,0.3);
+  font-size:13px;font-weight:500;color:#fff;
+  animation:fadeUp .4s .24s ease-out both;
+}
+.hero-stat b{font-size:17px;font-weight:800}
+
+/* ═══ 提交卡片（玻璃）═══ */
+.submit-card{
+  position:relative;
+  background:rgba(255,255,255,0.92);
+  
+  border-radius:20px;
+  margin:-18px 16px 18px;
+  padding:16px;
+  box-shadow:0 8px 30px rgba(180,90,0,0.12),0 1px 4px rgba(0,0,0,0.04);
+  border:0.5px solid rgba(255,255,255,0.9);
+  z-index:5;
+  animation:fadeUp .45s .2s ease-out both;
+}
+body.dark .submit-card{background:rgba(35,28,44,0.92);border-color:rgba(255,255,255,0.06)}
+/* 右上角"匿名"胶囊标签 */
+.submit-card::before{
+  content:'匿名';
+  position:absolute;top:-12px;right:20px;
+  padding:5px 14px;border-radius:999px;
+  background:linear-gradient(135deg,#ffd34d,#ffa600);
+  color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;
+  box-shadow:0 4px 10px rgba(255,166,0,0.35);
+  z-index:6;
+}
+.sug-textarea{
+  width:100%;min-height:110px;
+  background:rgba(255,190,80,0.08);
+  border:1.5px solid rgba(255,159,10,0.15);
+  border-radius:14px;
+  padding:14px;font-size:15px;font-family:inherit;line-height:1.6;
+  resize:none;outline:none;color:#1c1917;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.sug-textarea:focus{border-color:rgba(255,159,10,0.55);box-shadow:0 0 0 4px rgba(255,159,10,0.12);background:rgba(255,190,80,0.1)}
+.sug-textarea::placeholder{color:#d4a373}
+body.dark .sug-textarea{background:rgba(255,159,10,0.06);color:#f5f0e8}
+body.dark .sug-textarea::placeholder{color:#7c6a52}
+.submit-bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.char-count{font-size:12px;color:#b8a28a;transition:color .35s}
+body.dark .char-count{color:#7c6a52}
+/* 只读账号提示（2026.9.18 业务方定：分管领导/张三/李四仅可查看） */
+.readonly-note{display:flex;align-items:center;gap:13px;text-align:left}
+.readonly-note > i{font-size:27px;color:#e08e00;flex-shrink:0}
+.readonly-note .rn-title{font-size:15px;font-weight:700;color:#1c1917;letter-spacing:1px}
+.readonly-note .rn-sub{font-size:12.5px;color:#b8a28a;margin-top:3px;line-height:1.5}
+body.dark .readonly-note .rn-title{color:#f5f0e8}
+body.dark .readonly-note .rn-sub{color:#7c6a52}
+.btn-submit{
+  display:flex;align-items:center;gap:6px;
+  padding:11px 26px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,#ffd34d,#ffa600);
+  color:#fff;font-size:14px;font-weight:700;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 14px rgba(255,166,0,0.35);
+}
+.btn-submit:active{transform:scale(0.95);box-shadow:0 2px 8px rgba(255,166,0,0.25)}
+.btn-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* ═══ 月份分组 ═══ */
+.month-header{
+  display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:700;color:#44403c;
+  padding:20px 22px 10px;
+  letter-spacing:-0.2px;transition:color .35s;
+}
+body.dark .month-header{color:#e7e0d4}
+.month-header .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,#ffd34d,#ffa600);
+  box-shadow:0 0 8px rgba(255,166,0,0.5);
+}
+.month-header .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,166,0,0.35),rgba(255,166,0,0.02))}
+.month-count{font-size:12px;font-weight:500;color:#b8a28a;transition:color .35s}
+body.dark .month-count{color:#7c6a52}
+
+/* ═══ 建议卡片（玻璃·带渐变图标块）═══ */
+.sug-card{
+  display:flex;gap:12px;
+  background:rgba(255,255,255,0.92);
+  
+  border-radius:18px;
+  margin:0 16px 10px;
+  padding:14px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.04);
+  border:0.5px solid rgba(255,255,255,0.9);
+  transition:background .35s,border-color .35s,transform .15s;
+  animation:fadeUp .4s ease-out both;
+}
+.sug-card:active{transform:scale(0.985)}
+body.dark .sug-card{background:rgba(35,28,44,0.92);border-color:rgba(255,255,255,0.06)}
+.sug-icon{
+  flex-shrink:0;width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(135deg,#ffd34d,#ffa600);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(255,166,0,0.32);
+}
+.sug-icon i{font-size:17px;color:#fff}
+.sug-body{flex:1;min-width:0}
+.sug-content{font-size:15px;line-height:1.65;color:#292524;word-break:break-word;transition:color .35s}
+body.dark .sug-content{color:#eae2d6}
+.sug-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.sug-date{font-size:12px;color:#b8a28a;display:flex;align-items:center;gap:4px;transition:color .35s}
+body.dark .sug-date{color:#7c6a52}
+.sug-delete{
+  background:rgba(239,68,68,0.08);border:none;color:#ef4444;
+  font-size:12px;font-weight:500;padding:4px 12px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.sug-delete:active{background:rgba(239,68,68,0.2);transform:scale(0.92)}
+/* ═══ 点赞（2026.9.18 业务方要求：每条加点赞，点了能取消）═══ */
+.sug-actions{display:flex;align-items:center;gap:8px}
+.sug-like{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(255,166,0,0.07);border:1px solid rgba(255,166,0,0.2);
+  color:#c8955a;font-size:12px;font-weight:500;
+  padding:4px 11px;border-radius:9px;cursor:pointer;
+  transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.sug-like i{font-size:13px;line-height:1}
+.sug-like:active{transform:scale(0.92)}
+@keyframes likePop{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+.sug-like.pop{animation:likePop .32s cubic-bezier(.34,1.56,.64,1)}
+body.dark .sug-like{background:rgba(255,166,0,0.08);border-color:rgba(255,166,0,0.22);color:#a8875c}
+
+/* ═══ 下拉刷新提示（同主页手感，配色随建议箱橙金调 · 2026.9.18 业务方要求）═══ */
+.pull-tip{
+  display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,0.94);border-radius:20px;padding:8px 18px;
+  z-index:9999;box-shadow:0 2px 16px rgba(255,159,10,0.18);
+  border:1px solid rgba(255,159,10,0.1);text-align:center;
+  transition:background .35s,border-color .35s;
+}
+.pull-tip .pt-text{color:#e08e00;font-size:13px;font-weight:500}
+body.dark .pull-tip{background:rgba(35,28,44,0.94);border-color:rgba(255,255,255,0.08);box-shadow:0 2px 16px rgba(0,0,0,0.45)}
+body.dark .pull-tip .pt-text{color:#ffc93c}
+@keyframes catBounce{0%,100%{transform:translateY(0) scale(0.95)}50%{transform:translateY(-8px) scale(1.02)}}
+.cat-refreshing{animation:catBounce .5s ease-in-out infinite}
+
+/* ═══ 空状态 ═══ */
+.empty-state{text-align:center;padding:56px 24px;color:#b8a28a}
+.empty-state .empty-icon{
+  width:72px;height:72px;margin:0 auto 16px;border-radius:24px;
+  background:linear-gradient(135deg,#ffd34d,#ffa600);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(255,166,0,0.32);
+  animation:floatY 3s ease-in-out infinite;
+}
+.empty-state .empty-icon i{font-size:34px;color:#fff}
+.empty-state p{font-size:14px}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* 底部管理链接 */
+.admin-links{text-align:center;padding:12px 16px 4px;font-size:12px;color:#b8a28a;transition:color .35s}
+body.dark .admin-links{color:#7c6a52}
+.admin-links a{color:#ffa600;text-decoration:none;font-weight:600}
+
+/* Toast */
+.toast-wrap{position:fixed;left:0;right:0;bottom:120px;display:flex;justify-content:center;pointer-events:none;z-index:999}
+.toast{
+  background:rgba(0,0,0,0.78);
+  color:#fff;font-size:14px;font-weight:500;padding:10px 24px;border-radius:12px;
+  opacity:0;transform:translateY(20px) scale(0.95);
+  transition:opacity .25s,transform .25s;
+}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+.toast.success{background:rgba(52,199,89,0.85)}
+.toast.error{background:rgba(239,68,68,0.85)}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#ffa600}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#ffa600;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 动画 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<script src="/static/lottie.min.js?v20260731b"></script>
+<script src="/static/dark-mode.js?v20261028a"></script><script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#12101a':'#f6f2ec';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- 下拉刷新提示（2026.9.18 业务方要求，同主页手感） -->
+<div class="pull-tip" id="pullTip">
+  <div id="catContainer" style="width:80px;height:50px;margin:0 auto 2px;display:none"></div>
+  <div class="pt-text" id="pullText"></div>
+</div>
+
+<!-- 沉浸式Hero -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-icon"><i class="ri-lightbulb-flash-fill"></i></div>
+    <div class="hero-title">建议箱</div>
+    <div class="hero-sub">想说就说 · 匿名提交 · 每一条都被看见</div>
+    <div class="hero-stat"><i class="ri-sparkling-2-fill"></i> 累计 <b>{{ total_all }}</b> 条建议</div>
+  </div>
+  <div class="sparkle" style="left:8%;width:5px;height:5px;animation-duration:4.2s;animation-delay:0s"></div>
+  <div class="sparkle" style="left:20%;width:3px;height:3px;animation-duration:5.1s;animation-delay:0.8s"></div>
+  <div class="sparkle" style="left:32%;width:4px;height:4px;animation-duration:4.6s;animation-delay:1.6s"></div>
+  <div class="sparkle" style="left:45%;width:3px;height:3px;animation-duration:5.4s;animation-delay:0.4s"></div>
+  <div class="sparkle" style="left:56%;width:5px;height:5px;animation-duration:4.9s;animation-delay:2.1s"></div>
+  <div class="sparkle" style="left:68%;width:3px;height:3px;animation-duration:5.6s;animation-delay:1.2s"></div>
+  <div class="sparkle" style="left:79%;width:4px;height:4px;animation-duration:4.4s;animation-delay:0.6s"></div>
+  <div class="sparkle" style="left:90%;width:3px;height:3px;animation-duration:5.2s;animation-delay:1.9s"></div>
+</div>
+
+<!-- 提交卡片（只读账号只显示说明，不给输入框） -->
+{% if can_post %}
+<div class="submit-card">
+  <textarea class="sug-textarea" id="sugInput" placeholder="写下你的建议...（匿名，放心说）" maxlength="500" oninput="updateChar()"></textarea>
+  <div class="submit-bar">
+    <span class="char-count"><span id="charCount">0</span>/500</span>
+    <button class="btn-submit" id="submitBtn" onclick="submitSuggestion()"><i class="ri-send-plane-fill"></i> 提交建议</button>
+  </div>
+</div>
+{% else %}
+<div class="submit-card readonly-note" id="readonlyNote">
+  <i class="ri-eye-line"></i>
+  <div>
+    <div class="rn-title">仅可查看</div>
+    <div class="rn-sub">本账号只读，可以看大家的建议，不能发布</div>
+  </div>
+</div>
+{% endif %}
+
+<div id="listWrap">
+{% if groups %}
+<div id="suggestionList">
+{% for grp in groups %}
+<div class="month-group">
+  <div class="month-header"><span class="dot"></span> {{ grp.label }}<span class="line"></span><span class="month-count">{{ grp.count }} 条</span></div>
+  {% for s in grp.sugs %}
+  <div class="sug-card" style="animation-delay:{{ loop.index0 * 40 }}ms">
+    <div class="sug-icon"><i class="ri-lightbulb-line"></i></div>
+    <div class="sug-body">
+      <div class="sug-content">{{ s.content }}</div>
+      <div class="sug-meta">
+        <span class="sug-date"><i class="ri-time-line"></i> {{ s.created_at }}</span>
+        <div class="sug-actions">
+          <button id="sugLike{{ s.id }}" class="sug-like" onclick="likeOnce({{ s.id }}, this)" title="点个赞">
+            <i class="ri-thumb-up-line"></i><span id="likeNum{{ s.id }}">{{ s.like_count }}</span>
+          </button>
+          {% if is_admin %}
+          <button class="sug-delete" onclick="confirmDelete({{ s.id }})"><i class="ri-delete-bin-line"></i> 删除</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon"><i class="ri-lightbulb-flash-fill"></i></div>
+  <p>还没有建议，来写下第一条吧</p>
+</div>
+{% endif %}
+</div>
+
+{% if is_admin %}
+<div class="admin-links">
+  <a href="/admin/suggestions/export" onclick="if(window.SF)return SF.open(this.href, '建议汇总.xlsx');return true;"><i class="ri-file-excel-2-fill" style="vertical-align:-1px;"></i> 导出建议</a>
+</div>
+{% endif %}
+
+<!-- Toast -->
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/suggestions" class="tab-item active"><i class="ri-lightbulb-fill"></i><span>建议</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+function updateChar() {
+    var el = document.getElementById('sugInput');
+    document.getElementById('charCount').textContent = el.value.length;
+}
+
+function showToast(msg, type) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast';
+    if (type) el.classList.add(type);
+    el.classList.add('show');
+    setTimeout(function(){ el.classList.remove('show'); }, 2500);
+}
+
+function submitSuggestion() {
+    var input = document.getElementById('sugInput');
+    var btn = document.getElementById('submitBtn');
+    var text = input.value.trim();
+    if (!text) { showToast('请输入内容', 'error'); return; }
+    if (text.length > 500) { showToast('内容不能超过500字', 'error'); return; }
+    btn.disabled = true;
+    btn.innerHTML = '提交中…';
+    fetch('/api/suggestions', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content: text})
+    }).then(function(r){ return r.json(); }).then(function(data){
+        if (data.ok) {
+            showToast('建议已提交', 'success');
+            input.value = '';
+            updateChar();
+            setTimeout(function(){ softRefresh(); }, 800);
+        } else {
+            showToast(data.error || '提交失败', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="ri-send-plane-fill"></i> 提交建议';
+        }
+    }).catch(function(){
+        showToast('网络错误，请重试', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ri-send-plane-fill"></i> 提交建议';
+    });
+}
+
+function confirmDelete(id) {
+    if (confirm('确定要删除这条建议吗？')) {
+        window.location.href = '/admin/suggestions/delete/' + id;
+    }
+}
+
+// 软刷新：只换列表内容，不整页重载 —— 整页 reload 必然先白屏，改成 AJAX 换 DOM（2026.9.18 业务方：换方案）
+function softRefresh(done){
+    fetch(location.pathname, {cache: 'no-store', headers: {'X-Requested-With': 'fetch'}})
+      .then(function(r){ return r.text(); })
+      .then(function(html){
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var fresh = doc.getElementById('listWrap');
+          var cur = document.getElementById('listWrap');
+          if (fresh && cur) { cur.innerHTML = fresh.innerHTML; }
+          if (done) done();
+      })
+      .catch(function(){ if (done) done(); });
+}
+
+// 点赞（2026.9.20 业务方定：纯匿名计数 —— 点一次加一个，可以反复点，不记是谁点的）
+function likeOnce(sid, btn) {
+    // 弹跳动画每次重播（不 disable 按钮，允许连着点）
+    btn.classList.remove('pop');
+    void btn.offsetWidth;
+    btn.classList.add('pop');
+    fetch('/api/suggestions/' + sid + '/like', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: '{}'
+    }).then(function(r){ return r.json(); }).then(function(d){
+        if (!d.ok) { showToast(d.error || '操作失败', 'error'); return; }
+        var num = document.getElementById('likeNum' + sid);
+        if (num) num.textContent = d.count;
+    }).catch(function(){
+        showToast('网络错误，请重试', 'error');
+    });
+}
+
+// 下拉刷新（同主页手感，带猫猫动画 · 2026.9.18 业务方要求）
+(function(){
+    var startY = 0, pulling = false;
+    var pr = document.getElementById('pullTip');
+    var txt = document.getElementById('pullText');
+    var cat = document.getElementById('catContainer');
+    var catAnim = null;
+    if (!pr || !txt || !cat) return;
+
+    document.addEventListener('touchstart', function(e){
+        if (window.scrollY > 5) return;
+        startY = e.touches[0].clientY;
+        pulling = true;
+    }, {passive: true});
+
+    document.addEventListener('touchmove', function(e){
+        if (!pulling || window.scrollY > 5) return;
+        var dist = e.touches[0].clientY - startY;
+        if (dist > 15) {
+            pr.style.display = 'block';
+            // 先显示容器再启动猫猫动画（display:none 容器上 loadAnimation 不渲染）
+            cat.style.display = 'block';
+            if (!catAnim) {
+                try {
+                    catAnim = bodymovin.loadAnimation({
+                        container: cat, renderer: 'svg', loop: true, autoplay: true,
+                        path: '/static/loader-cat.json'
+                    });
+                } catch (e) {}
+            }
+            var p = Math.min((dist - 15) / 80, 1);
+            cat.style.opacity = Math.min(p * 1.5, 1);
+            cat.style.transform = 'scale(' + (0.5 + p * 0.5) + ')';
+            txt.textContent = dist > 70 ? '释放刷新' : '继续下拉';
+        }
+    }, {passive: true});
+
+    document.addEventListener('touchend', function(){
+        if (!pulling) return;
+        pulling = false;
+        if (txt.textContent === '释放刷新') {
+            txt.textContent = '刷新中';
+            // 微信X5松手后会节流 rAF 导致 lottie 停住：CSS 动画接管猫猫弹跳（合成器驱动）
+            try { cat.classList.add('cat-refreshing'); } catch(e){}
+            try { if (catAnim && catAnim.pause) catAnim.pause(); } catch(e){}
+            setTimeout(function(){
+                softRefresh(function(){
+                    setTimeout(function(){
+                        pr.style.display = 'none';
+                        cat.style.display = 'none';
+                        cat.classList.remove('cat-refreshing');
+                        cat.style.opacity = '1';
+                        cat.style.transform = 'scale(1)';
+                        txt.textContent = '';
+                        try { if (catAnim && catAnim.play) catAnim.play(); } catch(e){}
+                    }, 250);
+                });
+            }, 350);
+        } else {
+            pr.style.display = 'none';
+            cat.style.display = 'none';
+            cat.style.opacity = '1';
+            cat.style.transform = 'scale(1)';
+        }
+    }, {passive: true});
+})();
+</script>
+
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

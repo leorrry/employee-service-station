@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>工地天气 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 100px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+/* 天空沉浸横幅 */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0369a1 0%,#0ea5e9 50%,#7dd3fc 100%);padding: calc(52px + var(--sat, 0px)) 24px 46px}
+.hero::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;top:-80px;right:-60px;background:radial-gradient(circle,rgba(255,255,255,0.4) 0%,rgba(255,255,255,0.1) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.85}50%{transform:scale(1.15);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+/* 云朵粒子：白色云朵缓缓上浮（天空氛围） */
+.hero-clouds{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hc{position:absolute;color:rgba(255,255,255,0.55);animation:hcFloat linear infinite;opacity:0;text-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.hc.c1{left:6%;top:64%;font-size:26px;animation-duration:9s}
+.hc.c2{left:22%;top:78%;font-size:16px;animation-duration:12s;animation-delay:1.4s}
+.hc.c3{left:38%;top:56%;font-size:32px;animation-duration:8s;animation-delay:.6s}
+.hc.c4{left:54%;top:82%;font-size:18px;animation-duration:11s;animation-delay:2.2s}
+.hc.c5{left:70%;top:62%;font-size:28px;animation-duration:9.5s;animation-delay:1s}
+.hc.c6{left:86%;top:74%;font-size:15px;animation-duration:13s;animation-delay:3s}
+.hc.c7{left:94%;top:52%;font-size:22px;animation-duration:8.5s;animation-delay:.3s}
+@keyframes hcFloat{
+  0%{transform:translateY(0) scale(0.9);opacity:0}
+  12%{opacity:.7}
+  85%{opacity:.5}
+  100%{transform:translateY(-250px) scale(1.15);opacity:0}
+}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.28);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.12);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.9);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.hero-date{font-size:12px;color:rgba(255,255,255,0.75);margin-top:10px;letter-spacing:2px;animation:fadeUp .4s .2s ease-out both}
+/* 更新时间条 */
+.update-bar{display:flex;align-items:center;gap:8px;margin:16px 18px 4px;font-size:12px;color:#94a3b8;position:relative;z-index:4}
+body.dark .update-bar{color:#64748b}
+.update-bar i{color:#0ea5e9}
+.refresh-btn{margin-left:auto;border:none;background:rgba(14,165,233,0.1);color:#0ea5e9;font-size:12px;font-weight:600;padding:5px 12px;border-radius:9px;cursor:pointer;transition:transform .15s}
+.refresh-btn:active{transform:scale(0.92)}
+/* 示例市市详尽天气卡 */
+.weather-grid{display:grid;grid-template-columns:1fr;gap:10px;padding:8px 16px}
+.w-card{
+  background:rgba(255,255,255,0.92);border-radius:24px;padding:22px 20px;
+  border:1px solid rgba(255,255,255,0.75);
+  box-shadow:0 1px 2px rgba(0,0,0,0.02),0 12px 30px rgba(2,132,199,0.1);
+  position:relative;overflow:hidden;
+  transition:background .25s,border-color .25s;
+  animation:fadeUp .4s ease-out both;
+}
+body.dark .w-card{background:rgba(30,41,59,0.9);border-color:rgba(255,255,255,0.05);box-shadow:0 12px 30px rgba(0,0,0,0.18)}
+.w-card::before{content:'';position:absolute;width:140px;height:140px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(14,165,233,0.16) 0%,transparent 70%)}
+.w-main{display:flex;align-items:center;gap:16px;position:relative;z-index:2}
+.w-name{font-size:18px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .w-name{color:#f1f5f9}
+.w-icon{font-size:44px;color:#0ea5e9;margin-left:auto;transition:color .35s}
+body.dark .w-icon{color:#38bdf8}
+.w-temp-row{display:flex;align-items:baseline;gap:4px;margin-top:10px;position:relative;z-index:2}
+.w-temp{font-size:56px;font-weight:800;color:#0ea5e9;line-height:1;letter-spacing:-1px;transition:color .35s}
+.w-temp small{font-size:16px;font-weight:600;color:#94a3b8;margin-left:4px}
+body.dark .w-temp{color:#38bdf8}
+.w-weather{font-size:16px;font-weight:600;color:#475569;margin-top:6px;position:relative;z-index:2}
+body.dark .w-weather{color:#cbd5e1}
+.w-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:2}
+.w-tag{
+  font-size:12px;font-weight:600;color:#334155;
+  background:rgba(14,165,233,0.08);
+  border:0.5px solid rgba(14,165,233,0.15);
+  padding:7px 12px;border-radius:11px;
+  display:inline-flex;align-items:center;gap:5px;
+  white-space:nowrap;
+}
+body.dark .w-tag{background:rgba(14,165,233,0.14);border-color:rgba(14,165,233,0.2);color:#cbd5e1}
+.w-tag i{color:#0ea5e9;font-size:14px}
+body.dark .w-tag i{color:#38bdf8}
+.w-note{font-size:12px;color:#94a3b8;margin-top:14px;position:relative;z-index:2;transition:color .35s}
+body.dark .w-note{color:#64748b}
+/* 其他区：顺直排列行卡 */
+.w-row{
+  background:rgba(255,255,255,0.9);border-radius:18px;padding:14px 16px;
+  border:1px solid rgba(255,255,255,0.75);
+  box-shadow:0 1px 2px rgba(0,0,0,0.02),0 6px 18px rgba(2,132,199,0.06);
+  display:flex;align-items:center;gap:12px;
+  transition:background .25s,border-color .25s;
+  animation:fadeUp .4s ease-out both;
+}
+body.dark .w-row{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.06)}
+.w-row .w-name{font-size:15px;min-width:44px}
+.w-row .w-icon{font-size:24px;color:#0ea5e9;margin:0;transition:color .35s}
+body.dark .w-row .w-icon{color:#38bdf8}
+.w-row .w-temp{font-size:22px;font-weight:700;color:#0ea5e9;margin-left:auto;line-height:1}
+body.dark .w-row .w-temp{color:#38bdf8}
+.w-row .w-temp small{font-size:11px}
+.w-row .w-weather{font-size:13px;font-weight:600;color:#475569;margin:0;min-width:34px;text-align:center}
+body.dark .w-row .w-weather{color:#cbd5e1}
+.w-row .w-tags{display:flex;gap:6px;margin:0;overflow:hidden}
+.w-row .w-tag{font-size:10.5px;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.section-title2{display:flex;align-items:center;gap:8px;margin:18px 18px 10px;font-size:14px;font-weight:700;color:#0f172a;position:relative;z-index:4;transition:color .35s}
+body.dark .section-title2{color:#f1f5f9}
+.section-title2 i{color:#0ea5e9}
+.empty-tip{text-align:center;padding:40px 20px;color:#94a3b8;font-size:13px}
+body.dark .empty-tip{color:#64748b}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#0ea5e9}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#0ea5e9,#7dd3fc);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:10px;font-size:14px;z-index:9999;transition:opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-sun-cloudy-fill"></i>工地天气</div>
+    <div class="hero-title">各区天气一览</div>
+    <div class="hero-sub">示例市各区工程 · 开工前看一眼</div>
+    <div class="hero-date">{{ today_cn }}</div>
+  </div>
+  <div class="hero-clouds">
+    <i class="ri-cloud-line hc c1"></i><i class="ri-cloud-line hc c2"></i><i class="ri-cloud-line hc c3"></i><i class="ri-cloud-line hc c4"></i><i class="ri-cloud-line hc c5"></i><i class="ri-cloud-line hc c6"></i><i class="ri-cloud-line hc c7"></i>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="update-bar">
+  <i class="ri-time-line"></i><span>数据更新：{{ updated_at }}</span>
+  <button class="refresh-btn" onclick="refreshWeather()"><i class="ri-refresh-line"></i> 刷新</button>
+</div>
+
+{% if cities %}
+<div class="weather-grid">
+  {% for c in cities %}
+  <div class="w-card" style="animation-delay:{{ loop.index0 * 0.06 }}s">
+    <div class="w-main">
+      <span class="w-name">{{ c.name }}</span>
+      <i class="ri-{{ c.icon[3:] }} w-icon"></i>
+    </div>
+    <div class="w-temp-row"><span class="w-temp">{{ c.temp }}<small>°C</small></span></div>
+    <div class="w-weather">{{ c.weather }}</div>
+    <div class="w-meta">
+      {% if c.wind %}<span class="w-tag"><i class="ri-windy-fill"></i>{{ c.wind }}{% if c.windkm %} · {{ c.windkm }}{% endif %}</span>{% endif %}
+      {% if c.sd %}<span class="w-tag"><i class="ri-water-percent-fill"></i>湿度 {{ c.sd }}</span>{% endif %}
+      {% if c.qy %}<span class="w-tag"><i class="ri-dashboard-fill"></i>气压 {{ c.qy }}hPa</span>{% endif %}
+      {% if c.njd %}<span class="w-tag"><i class="ri-eye-fill"></i>能见度 {{ c.njd }}km</span>{% endif %}
+      {% if c.aqi %}<span class="w-tag"><i class="ri-leaf-fill"></i>AQI {{ c.aqi }}</span>{% endif %}
+    </div>
+    {% if c.note %}<div class="w-note">覆盖区域：{{ c.note }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-tip"><i class="ri-cloud-off-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>天气数据获取失败，请稍后刷新重试</div>
+{% endif %}
+
+<div id="toast"></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/weather" class="tab-item active"><i class="ri-sun-cloudy-fill"></i><span>天气</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 刷新天气
+function refreshWeather(){
+  var btn = document.querySelector('.refresh-btn');
+  btn.disabled = true;
+  fetch('/api/weather_refresh', {method: 'POST'}).then(function(r){ return r.json(); }).then(function(d){
+    if (d.ok) {
+      showToast('天气已更新 ✅');
+      setTimeout(function(){ location.reload(); }, 800);
+    } else {
+      showToast('刷新失败，稍后再试');
+      btn.disabled = false;
+    }
+  }).catch(function(){ btn.disabled = false; showToast('网络异常，请重试'); });
+}
+// Toast
+var _tt;
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(_tt);
+  _tt = setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+}
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

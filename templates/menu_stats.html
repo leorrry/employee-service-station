@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>菜品喜好统计 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色（夜间深色/白天浅色），不等CSS和body脚本
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+
+/* ===== 沉浸式横幅（菜单页同款橙色系） ===== */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#ff9f0a 0%,#ff6b35 48%,#ff4d6d 100%);
+  padding: calc(52px + var(--sat, 0px)) 24px 52px;
+}
+.hero::before{
+  content:'';position:absolute;width:220px;height:220px;border-radius:50%;
+  top:-70px;right:-50px;
+  background:radial-gradient(circle,rgba(255,255,255,0.28) 0%,rgba(255,255,255,0.08) 40%,transparent 70%);
+  animation:glowBreath 5s ease-in-out infinite;
+}
+.hero::after{
+  content:'';position:absolute;width:140px;height:140px;border-radius:50%;
+  bottom:-60px;left:-30px;
+  background:radial-gradient(circle,rgba(255,255,255,0.14) 0%,transparent 70%);
+}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(255,255,255,0.9);
+  background:rgba(255,255,255,0.16);
+  border:0.5px solid rgba(255,255,255,0.25);
+  padding:4px 14px;border-radius:20px;margin-bottom:16px;
+}
+.hero-day{
+  font-size:36px;font-weight:700;letter-spacing:6px;
+  background-image:linear-gradient(180deg,#ffffff 10%,rgba(255,255,255,0.9) 45%,rgba(255,255,255,0.65) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:0.8px rgba(255,255,255,0.35);
+  text-shadow:0 1px 0 rgba(255,255,255,0.25),0 6px 20px rgba(0,0,0,0.18);
+  animation:dayPop .5s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+.hero-sub{
+  font-size:13px;color:rgba(255,255,255,0.82);font-weight:500;letter-spacing:2px;margin-top:8px;
+}
+/* 返回键（fixed 跟随滚动） */
+.back-btn{
+  position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.18);
+  border:0.5px solid rgba(255,255,255,0.2);color:#fff;font-size:18px;
+  display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s;
+}
+.back-btn:active{transform:scale(0.9)}
+@keyframes dayPop{from{opacity:0;transform:scale(0.85) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* ===== 周期切换 ===== */
+.panel{margin:16px 16px 0;position:relative;z-index:4}
+.period-tabs{display:flex;gap:6px;margin-bottom:14px}
+.ptab{
+  flex:1;padding:10px 0;border-radius:12px;border:0.5px solid rgba(0,0,0,0.06);
+  background:rgba(255,255,255,0.85);color:#8e8e93;font-size:14px;font-weight:500;
+  cursor:pointer;transition:all .25s;-webkit-tap-highlight-color:transparent;
+}
+.ptab.on{background:#fff;color:#ff5e62;font-weight:600;box-shadow:0 2px 10px rgba(255,94,98,0.15);border-color:transparent}
+body.dark .ptab{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+body.dark .ptab.on{background:rgba(30,41,59,0.9);color:#ff8a6b}
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.wbtn{
+  padding:8px 14px;border-radius:11px;border:0.5px solid rgba(0,0,0,0.08);
+  background:rgba(255,255,255,0.85);color:#0f172a;font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .2s;-webkit-tap-highlight-color:transparent;
+}
+.wbtn:active{transform:scale(0.94)}
+.wbtn:disabled{opacity:.35;pointer-events:none}
+body.dark .wbtn{background:rgba(30,41,59,0.88);color:#f1f5f9;border-color:rgba(255,255,255,0.08)}
+.week-nav-label{font-size:15px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .week-nav-label{color:#f1f5f9}
+
+/* ===== 排行表 ===== */
+.stats-card{
+  background:rgba(255,255,255,0.9);border-radius:22px;margin:0 16px 14px;padding:6px 0;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(255,94,98,0.08);
+  border:1px solid rgba(255,255,255,0.75);overflow:hidden;
+  position:relative;z-index:4;transition:background .25s,border-color .25s;
+  animation:cardIn .45s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+body.dark .stats-card{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.stats-head{display:flex;align-items:center;gap:10px;padding:16px 20px 12px}
+.stats-head i{font-size:20px;color:#ff6b35}
+.stats-head span{font-size:16px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .stats-head span{color:#f1f5f9}
+.summary-label{font-size:13px;color:#8e8e93;padding:0 20px 10px;transition:color .35s}
+body.dark .summary-label{color:#64748b}
+
+table.rank{width:100%;border-collapse:collapse}
+table.rank th{
+  font-size:12px;font-weight:600;color:#8e8e93;text-align:center;padding:9px 6px;
+  border-bottom:1px solid rgba(0,0,0,0.05);white-space:nowrap;transition:color .35s;
+}
+body.dark table.rank th{color:#64748b;border-bottom-color:rgba(255,255,255,0.07)}
+table.rank td{
+  font-size:14px;color:#0f172a;text-align:center;padding:11px 6px;
+  border-bottom:0.5px solid rgba(0,0,0,0.04);transition:color .35s;
+  white-space:nowrap;
+}
+body.dark table.rank td{color:#e2e8f0;border-bottom-color:rgba(255,255,255,0.05)}
+table.rank td.dname{text-align:left;padding-left:20px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+table.rank .rank-no{width:34px;font-weight:700;color:#cbd5e1}
+table.rank tr:nth-child(-n+3) .rank-no{color:#ff6b35}
+table.rank .likes{color:#ff2d55;font-weight:700}
+table.rank .dislikes{color:#007aff;font-weight:700}
+table.rank .rate{font-weight:600}
+tr.row-empty td{padding:34px 20px;color:#94a3b8;font-size:14px}
+body.dark tr.row-empty td{color:#64748b}
+
+/* 导出按钮 */
+.export-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 32px);
+  margin:4px 16px 14px;padding:13px 0;border-radius:15px;border:none;
+  background:linear-gradient(135deg,#ff6b35,#ff4d6d);color:#fff;font-size:15px;font-weight:600;
+  cursor:pointer;box-shadow:0 6px 18px rgba(255,77,109,0.3);transition:transform .15s,opacity .2s;
+  position:relative;z-index:4;-webkit-tap-highlight-color:transparent;
+}
+.export-btn:active{transform:scale(0.97)}
+.export-btn:disabled{opacity:.5;pointer-events:none}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#ff5e62}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#ff6b35,#ff4d6d);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,0.92);color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- 沉浸式横幅 -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-bar-chart-2-fill"></i>菜品喜好</div>
+    <div class="hero-day">大家爱吃什么</div>
+    <div class="hero-sub">每道菜 ❤ 喜欢 / 👎 讨厌 · 投票数据月度、季度、年度排行</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+<a href="/menu" class="back-btn" id="statsBack"><i class="ri-arrow-left-line"></i></a>
+
+<!-- 周期切换 -->
+<div class="panel">
+  <div class="period-tabs">
+    <button class="ptab on" onclick="switchPeriod('month',this)">本月</button>
+    <button class="ptab" onclick="switchPeriod('quarter',this)">本季度</button>
+    <button class="ptab" onclick="switchPeriod('year',this)">本年</button>
+  </div>
+  <div class="week-nav">
+    <button class="wbtn" onclick="goStep(-1)"><i class="ri-arrow-left-s-line"></i> 上一周期</button>
+    <span class="week-nav-label" id="navLabel">加载中...</span>
+    <button class="wbtn" onclick="goStep(1)" id="nextBtn">下一周期 <i class="ri-arrow-right-s-line"></i></button>
+  </div>
+</div>
+
+<!-- 排行表 -->
+<div class="stats-card">
+  <div class="stats-head"><i class="ri-trophy-fill"></i><span>菜品喜好排行</span></div>
+  <div class="summary-label" id="sumLabel">加载中...</div>
+  <table class="rank">
+    <thead><tr><th></th><th style="text-align:left;padding-left:20px">菜名</th><th>出现</th><th>❤喜欢</th><th>👎讨厌</th><th>好感率</th></tr></thead>
+    <tbody id="rankBody"></tbody>
+  </table>
+</div>
+
+{% if is_admin %}
+<button class="export-btn" id="exportBtn" onclick="exportExcel()"><i class="ri-download-2-fill"></i> 导出当前周期Excel</button>
+{% endif %}
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/menu" class="tab-item active"><i class="ri-restaurant-2-fill"></i><span>菜谱</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+<div id="toast"></div>
+
+<script>
+var curPeriod = 'month';
+var curDate = '';  // 当前周期代表日期（''=当前周期）
+var isAdmin = {{ 1 if is_admin else 0 }};
+function fmtDate(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+function switchPeriod(p, el){
+  if (el.classList.contains('on')) return;
+  curPeriod = p; curDate = '';
+  var tabs = document.querySelectorAll('.ptab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].className = 'ptab';
+  el.className = 'ptab on';
+  loadStats();
+}
+function goStep(d){
+  var base = curDate ? new Date(curDate) : new Date();
+  var nd;
+  if (curPeriod === 'month'){ nd = new Date(base.getFullYear(), base.getMonth() + d, 1); }
+  else if (curPeriod === 'quarter'){ var q = Math.floor(base.getMonth() / 3) + d; var qy = base.getFullYear() + Math.floor(q / 4); q = ((q % 4) + 4) % 4; nd = new Date(qy, q * 3, 1); }
+  else { nd = new Date(base.getFullYear() + d, 0, 1); }
+  curDate = fmtDate(nd);
+  loadStats();
+}
+function loadStats(){
+  var label = document.getElementById('navLabel');
+  label.textContent = '加载中...';
+  var url = '/api/dish/stats?period=' + curPeriod + (curDate ? '&date=' + curDate : '');
+  fetch(url, { credentials: 'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (!j.ok){ toast('加载失败'); return; }
+      document.getElementById('navLabel').textContent = j.label;
+      document.getElementById('sumLabel').textContent = '共 ' + j.rows.length + ' 道菜有投票 · 按喜欢数排序';
+      var body = document.getElementById('rankBody');
+      if (!j.rows.length){
+        body.innerHTML = '<tr class="row-empty"><td colspan="6">该周期暂无投票数据，去菜谱页给今天的菜点个❤吧</td></tr>';
+        return;
+      }
+      var html = '';
+      j.rows.forEach(function(r, i){
+        html += '<tr><td class="rank-no">' + (i+1) + '</td>'
+          + '<td class="dname" title="' + r.name + '">' + r.name + '</td>'
+          + '<td>' + r.appears + '</td>'
+          + '<td class="likes">' + r.likes + '</td>'
+          + '<td class="dislikes">' + r.dislikes + '</td>'
+          + '<td class="rate">' + r.rate + '%</td></tr>';
+      });
+      body.innerHTML = html;
+    })
+    .catch(function(){ toast('加载失败，请重试'); });
+}
+function exportExcel(){
+  var btn = document.getElementById('exportBtn');
+  btn.disabled = true; btn.textContent = '导出中...';
+  var url = '/api/dish/export?period=' + curPeriod + (curDate ? '&date=' + curDate : '');
+  if (window.SF && SF.canShare) { SF.open(url, '菜谱统计_' + curPeriod + '.xlsx'); }
+  else { window.location.href = url; }
+  setTimeout(function(){ btn.disabled = false; btn.textContent = '导出当前周期Excel'; }, 1500);
+}
+document.addEventListener('DOMContentLoaded', loadStats);
+</script>
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

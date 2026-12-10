@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>数据看板 - 职工服务小站</title>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 100px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+.nav-bar{background:rgba(242,245,249,0.92);padding: calc(50px + var(--sat, 0px)) 20px 10px;border-bottom:0.5px solid rgba(0,0,0,0.05);transition:background .35s}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-top{display:flex;justify-content:space-between;align-items:flex-start}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:2px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-sub{font-size:13px;color:#8e8e93;font-weight:400;transition:color .35s}
+body.dark .nav-sub{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#34c759,#30d158);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(52,199,89,0.15)}
+.content{padding:16px 16px 0}
+.sec-title{font-size:13px;font-weight:600;color:#8e8e93;margin:16px 0 8px 4px;padding-left:10px;border-left:3px solid #007aff;letter-spacing:0.3px;text-transform:uppercase;transition:color .35s}
+body.dark .sec-title{color:#636366}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-card{background:rgba(255,255,255,0.85);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);transition:background .35s,border-color .35s;animation:fadeUp .35s ease-out both}
+body.dark .stat-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.stat-card .icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:18px}
+.stat-card .num{font-size:26px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;transition:color .35s}
+body.dark .stat-card .num{color:#f1f5f9}
+.stat-card .label{font-size:11px;color:#8e8e93;margin-top:2px;transition:color .35s}
+body.dark .stat-card .label{color:#64748b}
+.stat-card:nth-child(1){animation-delay:.02s}
+.stat-card:nth-child(2){animation-delay:.08s}
+.stat-card:nth-child(3){animation-delay:.14s}
+.stat-card:nth-child(4){animation-delay:.2s}
+.chart-card{background:rgba(255,255,255,0.85);border-radius:14px;padding:16px;margin-top:8px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);transition:background .35s,border-color .35s;animation:fadeUp .4s ease-out both;animation-delay:.3s}
+body.dark .chart-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.chart-title{font-size:14px;font-weight:600;color:#0f172a;margin-bottom:12px;transition:color .35s}
+body.dark .chart-title{color:#e2e8f0}
+.chart-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chart-row:last-child{margin-bottom:0}
+.chart-label{font-size:12px;color:#64748b;min-width:60px;flex-shrink:0;transition:color .35s}
+body.dark .chart-label{color:#94a3b8}
+.chart-bar-wrap{flex:1;height:20px;background:rgba(118,118,128,0.1);border-radius:10px;overflow:hidden;transition:background .35s}
+.chart-bar{height:100%;border-radius:10px;width:0;transition:width .8s cubic-bezier(.32,.72,0,1)}
+.chart-bar.b1{background:linear-gradient(90deg,#007aff,#5856d6)}
+.chart-bar.b2{background:linear-gradient(90deg,#34c759,#30d158)}
+.chart-bar.b3{background:linear-gradient(90deg,#ff9500,#ff9f0a)}
+.chart-bar.b4{background:linear-gradient(90deg,#af52de,#bf5af2)}
+.chart-bar.b5{background:linear-gradient(90deg,#ff3b30,#ff453a)}
+.chart-val{font-size:12px;color:#64748b;min-width:30px;text-align:right;font-weight:600;transition:color .35s}
+body.dark .chart-val{color:#94a3b8}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<style>@keyframes pageFade{from{opacity:0}to{opacity:1}}body{animation:pageFade .28s ease-out}</style><link id="stationMobileLayout" rel="stylesheet" href="/static/station-mobile-20261127-v3.css">
+</head>
+<body>
+<a class="station-back-button station-standalone-back" data-my-return href="/my" aria-label="返回我的"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></a>
+<script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">数据看板</div>
+      <div class="nav-sub">平台运行数据总览</div>
+    </div>
+    <div class="nav-avatar">管</div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="sec-title">核心指标</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="icon" style="background:linear-gradient(135deg,#007aff,#5856d6);color:#fff"><i class="ri-contacts-fill"></i></div><div class="num" data-count="{{ phone_count }}">0</div><div class="label">通讯录</div></div>
+    <div class="stat-card"><div class="icon" style="background:linear-gradient(135deg,#af52de,#bf5af2);color:#fff"><i class="ri-file-text-fill"></i></div><div class="num" data-count="{{ form_count }}">0</div><div class="label">表格样表</div></div>
+    <div class="stat-card"><div class="icon" style="background:linear-gradient(135deg,#32d74b,#20c997);color:#fff"><i class="ri-database-2-fill"></i></div><div class="num" data-count="{{ mat_count }}">0</div><div class="label">物料编码</div></div>
+    <div class="stat-card"><div class="icon" style="background:linear-gradient(135deg,#ff9500,#ff9f0a);color:#fff"><i class="ri-lightbulb-fill"></i></div><div class="num" data-count="{{ sug_count }}">0</div><div class="label">职工建议</div></div>
+  </div>
+
+  <div class="sec-title">运行概况</div>
+  <div class="chart-card">
+    <div class="chart-title"><i class="ri-bar-chart-fill" style="color:#007aff;margin-right:4px"></i>数据分布</div>
+    <div class="chart-row"><span class="chart-label">通讯录</span><div class="chart-bar-wrap"><div class="chart-bar b1" id="bar1"></div></div><span class="chart-val" id="val1">0</span></div>
+    <div class="chart-row"><span class="chart-label">物料</span><div class="chart-bar-wrap"><div class="chart-bar b2" id="bar2"></div></div><span class="chart-val" id="val2">0</span></div>
+    <div class="chart-row"><span class="chart-label">笔记</span><div class="chart-bar-wrap"><div class="chart-bar b3" id="bar3"></div></div><span class="chart-val" id="val3">0</span></div>
+    <div class="chart-row"><span class="chart-label">表格</span><div class="chart-bar-wrap"><div class="chart-bar b4" id="bar4"></div></div><span class="chart-val" id="val4">0</span></div>
+    <div class="chart-row"><span class="chart-label">待办</span><div class="chart-bar-wrap"><div class="chart-bar b5" id="bar5"></div></div><span class="chart-val" id="val5">0</span></div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/dashboard" class="tab-item active"><i class="ri-bar-chart-2-fill"></i><span>看板</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 数字滚动动画
+(function(){
+  var nums = document.querySelectorAll('.num[data-count]');
+  nums.forEach(function(el){
+    var target = parseInt(el.getAttribute('data-count')) || 0;
+    var cur = 0;
+    var step = Math.max(1, Math.ceil(target / 25));
+    var t = setInterval(function(){
+      cur += step;
+      if(cur >= target){ cur = target; clearInterval(t); }
+      el.textContent = cur;
+    }, 25);
+  });
+})();
+
+// 柱状图动画
+setTimeout(function(){
+  var phone = {{ phone_count }}, mat = {{ mat_count }}, note = {{ note_count }};
+  var form = {{ form_count }}, sug = {{ sug_count }};
+  var max = Math.max(phone, mat, note, form, sug, 1);
+  var bars = [
+    {id:'bar1',val:phone,vid:'val1'},
+    {id:'bar2',val:mat,vid:'val2'},
+    {id:'bar3',val:note,vid:'val3'},
+    {id:'bar4',val:form,vid:'val4'},
+    {id:'bar5',val:sug,vid:'val5'}
+  ];
+  bars.forEach(function(b){
+    var pct = (b.val / max * 100).toFixed(1);
+    setTimeout(function(){
+      document.getElementById(b.id).style.width = pct + '%';
+      var vi = document.getElementById(b.vid);
+      var cur = 0;
+      var step = Math.max(1, Math.ceil(b.val / 20));
+      var t = setInterval(function(){
+        cur += step;
+        if(cur >= b.val){ cur = b.val; clearInterval(t); }
+        vi.textContent = cur;
+      }, 25);
+    }, 300);
+  });
+}, 500);
+
+history.replaceState(null, null, location.href);
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

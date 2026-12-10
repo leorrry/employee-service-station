@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>报修平台 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 100px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#facc15 0%,#f59e0b 45%,#f97316 100%);padding: calc(52px + var(--sat, 0px)) 24px 44px}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.1) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+/* 顶栏背景工具图标：深棕色扳手/齿轮上浮旋转（黄底深色剪影，对比明显，类似金粉飘落的存在感） */
+.hero-tools{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ht{position:absolute;color:rgba(146,64,14,0.5);animation:htFloat linear infinite;opacity:0;text-shadow:0 2px 6px rgba(255,255,255,0.35)}
+.ht.t1{left:6%;top:62%;font-size:24px;animation-duration:7s}
+.ht.t2{left:18%;top:76%;font-size:16px;animation-duration:10s;animation-delay:1.2s}
+.ht.t3{left:31%;top:56%;font-size:28px;animation-duration:6.5s;animation-delay:.5s}
+.ht.t4{left:45%;top:80%;font-size:18px;animation-duration:9s;animation-delay:2s}
+.ht.t5{left:58%;top:60%;font-size:26px;animation-duration:7.5s;animation-delay:.8s}
+.ht.t6{left:72%;top:72%;font-size:15px;animation-duration:11s;animation-delay:2.8s}
+.ht.t7{left:86%;top:54%;font-size:22px;animation-duration:6.8s;animation-delay:.2s}
+.ht.t8{left:94%;top:78%;font-size:14px;animation-duration:10.5s;animation-delay:1.6s}
+@keyframes htFloat{
+  0%{transform:translateY(0) rotate(0deg);opacity:0}
+  12%{opacity:.85}
+  85%{opacity:.6}
+  100%{transform:translateY(-260px) rotate(200deg);opacity:0}
+}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.2);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+.repair-card{background:rgba(255,255,255,0.9);border-radius:22px;margin:18px 16px 14px;padding:22px 20px;box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(245,158,11,0.1);border:1px solid rgba(255,255,255,0.75);position:relative;z-index:4;transition:background .25s,border-color .25s;animation:fadeUp .4s ease-out both}
+body.dark .repair-card{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05);box-shadow:0 14px 34px rgba(0,0,0,0.16)}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.field{margin-bottom:16px}
+.field-label{font-size:13px;font-weight:600;color:#0f172a;margin-bottom:8px;transition:color .35s}
+body.dark .field-label{color:#f1f5f9}
+.field-label small{font-size:11px;color:#94a3b8;font-weight:400;margin-left:6px}
+body.dark .field-label small{color:#64748b}
+.rtype-grid{display:flex;flex-wrap:wrap;gap:8px}
+.rtype-chip{flex:1;min-width:70px;padding:10px 6px;border-radius:13px;border:1.5px solid rgba(148,163,184,0.3);background-color:rgba(255,255,255,0.6);color:#475569;font-size:13px;font-weight:600;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.dark .rtype-chip{background-color:rgba(30,41,59,0.5);border-color:rgba(148,163,184,0.25);color:#cbd5e1}
+.rtype-chip.active{border-color:transparent;background-color:#f59e0b;color:#fff}
+body.dark .rtype-chip.active{border-color:transparent;background-color:#f59e0b;color:#78350f}
+.rtype-chip i{display:block;font-size:20px;margin-bottom:4px}
+textarea{width:100%;min-height:90px;border:1.5px solid rgba(148,163,184,0.3);border-radius:14px;padding:12px 14px;font-size:15px;font-family:inherit;background:rgba(255,255,255,0.7);color:#0f172a;outline:none;resize:vertical;transition:border-color .2s}
+body.dark textarea{background:rgba(30,41,59,0.6);border-color:rgba(148,163,184,0.25);color:#f1f5f9}
+textarea:focus{border-color:#ff5e62}
+.photo-btn{display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:13px;border:1.5px dashed rgba(148,163,184,0.4);background:rgba(255,255,255,0.5);color:#64748b;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;width:100%;justify-content:center}
+body.dark .photo-btn{background:rgba(30,41,59,0.5);border-color:rgba(148,163,184,0.25);color:#94a3b8}
+.photo-btn.has-photo{border-style:solid;border-color:#ff5e62;color:#ff5e62}
+.photo-preview{margin-top:10px;border-radius:14px;overflow:hidden;max-height:160px}
+.photo-preview img{width:100%;display:block}
+.submit-btn{width:100%;margin-top:18px;padding:14px;border:none;border-radius:16px;cursor:pointer;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font-size:16px;font-weight:700;letter-spacing:3px;box-shadow:0 6px 18px rgba(245,158,11,0.35);transition:transform .15s,opacity .2s}
+.submit-btn:active{transform:scale(0.97)}
+.submit-btn:disabled{opacity:0.55}
+.section-title{display:flex;align-items:center;gap:8px;margin:20px 18px 10px;font-size:16px;font-weight:700;color:#0f172a;position:relative;z-index:4;transition:color .35s}
+body.dark .section-title{color:#f1f5f9}
+.section-title i{color:#f59e0b;font-size:18px}
+.repair-list{display:flex;flex-direction:column;gap:8px;padding:0 16px}
+.repair-item{background:rgba(255,255,255,0.88);border-radius:16px;padding:16px 18px;border:1px solid rgba(255,255,255,0.7);box-shadow:0 1px 2px rgba(0,0,0,0.02),0 6px 18px rgba(30,58,138,0.05);transition:background .25s,border-color .25s}
+body.dark .repair-item{background:rgba(30,41,59,0.8);border-color:rgba(255,255,255,0.06)}
+.ri-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ri-type{font-size:14px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .ri-type{color:#f1f5f9}
+.ri-time{font-size:11px;color:#cbd5e1;margin-left:auto;flex-shrink:0;transition:color .35s}
+body.dark .ri-time{color:#334155}
+.ri-desc{font-size:13px;color:#64748b;line-height:1.55;margin-bottom:12px;transition:color .35s}
+body.dark .ri-desc{color:#94a3b8}
+.ri-bot{display:flex;align-items:center;gap:8px}
+.ri-people{font-size:11px;color:#94a3b8}
+body.dark .ri-people{color:#64748b}
+.status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;white-space:nowrap}
+.status-badge i{font-size:13px}
+.status-badge.pending{background:rgba(255,149,0,0.14);color:#ff9500}
+.status-badge.doing{background:rgba(0,122,255,0.14);color:#007aff}
+.status-badge.done{background:rgba(52,199,89,0.14);color:#34c759}
+body.dark .status-badge.pending{background:rgba(255,149,0,0.2);color:#ffb340}
+body.dark .status-badge.doing{background:rgba(0,122,255,0.2);color:#409cff}
+body.dark .status-badge.done{background:rgba(52,199,89,0.2);color:#4ade80}
+.status-ops{display:flex;gap:6px;margin-left:auto}
+.status-ops button{display:inline-flex;align-items:center;gap:3px;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;background:rgba(148,163,184,0.16);color:#64748b;transition:all .15s}
+.status-ops button i{font-size:13px}
+.status-ops button:active{transform:scale(0.92)}
+.status-ops .op-doing{color:#007aff}
+.status-ops .op-done{color:#34c759}
+.status-ops .op-pending{color:#ff9500}
+body.dark .status-ops button{background:rgba(148,163,184,0.14);color:#94a3b8}
+.ri-photo{margin:14px auto 18px;border-radius:10px;overflow:hidden;max-width:230px;background:rgba(148,163,184,0.08);display:flex;align-items:center;justify-content:center}
+.ri-photo img{max-width:100%;max-height:230px;width:auto;height:auto;display:block;object-fit:contain}
+.empty-tip{text-align:center;padding:36px 20px;color:#94a3b8;font-size:13px}
+body.dark .empty-tip{color:#64748b}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#f59e0b}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#facc15,#f59e0b);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:10px;font-size:14px;z-index:9999;transition:opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-tools-fill"></i>报修平台</div>
+    <div class="hero-title">坏了？拍照报修</div>
+    <div class="hero-sub">综合部收到后尽快处理</div>
+  </div>
+  <div class="hero-tools">
+    <i class="ri-tools-fill ht t1"></i><i class="ri-settings-3-fill ht t2"></i><i class="ri-tools-fill ht t3"></i><i class="ri-settings-3-fill ht t4"></i><i class="ri-tools-fill ht t5"></i><i class="ri-settings-3-fill ht t6"></i><i class="ri-tools-fill ht t7"></i><i class="ri-settings-3-fill ht t8"></i>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+{% if is_admin %}
+<!-- ===== 管理员也能报修 ===== -->
+<div class="repair-card" style="margin-bottom:8px">
+  <div class="field">
+    <div class="field-label">我也要报修</div>
+    <div class="rtype-grid" id="rtypeGrid">
+      <div class="rtype-chip active" data-type="空调" onclick="pickType(this)"><i class="ri-airplay-fill"></i>空调</div>
+      <div class="rtype-chip" data-type="电脑网络" onclick="pickType(this)"><i class="ri-computer-fill"></i>电脑网络</div>
+      <div class="rtype-chip" data-type="水电" onclick="pickType(this)"><i class="ri-drop-fill"></i>水电</div>
+      <div class="rtype-chip" data-type="门窗" onclick="pickType(this)"><i class="ri-door-fill"></i>门窗</div>
+      <div class="rtype-chip" data-type="其他" onclick="pickType(this)"><i class="ri-more-2-fill"></i>其他</div>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">问题描述<small>哪里坏了、什么情况</small></div>
+    <textarea id="desc" placeholder="例如：二楼综合部空调不制冷，出风是热风…"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label">现场照片<small>可拍可不拍</small></div>
+    <label class="photo-btn" id="photoBtn" for="photoInput"><i class="ri-camera-line"></i><span id="photoText">拍照 / 上传图片</span></label>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(this)">
+    <div class="photo-preview" id="photoPreview" style="display:none"><img id="previewImg"></div>
+  </div>
+  <button class="submit-btn" id="submitBtn" onclick="submitRepair()"><i class="ri-send-plane-fill" style="margin-right:6px;vertical-align:-1px"></i>提交报修</button>
+</div>
+<!-- ===== 管理员视图：全部报修 ===== -->
+<div class="section-title"><i class="ri-tools-fill"></i>全部报修</div>
+{% if admin_rows %}
+<div class="repair-list">
+  {% for r in admin_rows %}
+  <div class="repair-item" id="repair-{{ r['id'] }}" style="animation-delay:{{ loop.index0 * 0.03 }}s">
+    <div class="ri-top">
+      <span class="ri-type">{{ r['repair_type'] }}</span>
+      <span class="status-badge {{ r['status'] }}">{% if r['status'] == 'pending' %}<i class="ri-time-line"></i>待处理{% elif r['status'] == 'doing' %}<i class="ri-loader-4-line"></i>处理中{% else %}<i class="ri-check-double-line"></i>已完成{% endif %}</span>
+      <span class="ri-time">{{ r['ct'] }}</span>
+    </div>
+    <div class="ri-desc">{{ r['description'] }}</div>
+    {% if r['photo_path'] %}<div class="ri-photo"><img loading="lazy" src="/{{ r['photo_path'] }}" onclick="window.open('/{{ r['photo_path'] }}')"></div>{% endif %}
+    <div class="ri-bot">
+      <span class="ri-people">{{ r['display_name'] }}{% if r['dept'] %} · {{ r['dept'] }}{% endif %}</span>
+      {% if r['status'] != 'done' %}
+      <span class="status-ops">
+        {% if r['status'] == 'pending' %}<button class="op-doing" onclick="setStatus({{ r['id'] }},'doing')"><i class="ri-play-circle-line"></i>处理中</button>{% endif %}
+        <button class="op-done" onclick="setStatus({{ r['id'] }},'done')"><i class="ri-check-line"></i>已完成</button>
+      </span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-tip"><i class="ri-checkbox-circle-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>暂无报修，一切正常</div>
+{% endif %}
+
+{% else %}
+<!-- ===== 职工视图：提交报修 ===== -->
+<div class="repair-card" style="animation-delay:.15s">
+  <div class="field">
+    <div class="field-label">报修类型</div>
+    <div class="rtype-grid" id="rtypeGrid">
+      <div class="rtype-chip active" data-type="空调" onclick="pickType(this)"><i class="ri-airplay-fill"></i>空调</div>
+      <div class="rtype-chip" data-type="电脑网络" onclick="pickType(this)"><i class="ri-computer-fill"></i>电脑网络</div>
+      <div class="rtype-chip" data-type="水电" onclick="pickType(this)"><i class="ri-drop-fill"></i>水电</div>
+      <div class="rtype-chip" data-type="门窗" onclick="pickType(this)"><i class="ri-door-fill"></i>门窗</div>
+      <div class="rtype-chip" data-type="其他" onclick="pickType(this)"><i class="ri-more-2-fill"></i>其他</div>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-label">问题描述<small>哪里坏了、什么情况</small></div>
+    <textarea id="desc" placeholder="例如：二楼综合部空调不制冷，出风是热风…"></textarea>
+  </div>
+  <div class="field">
+    <div class="field-label">现场照片<small>可拍可不拍</small></div>
+    <label class="photo-btn" id="photoBtn" for="photoInput"><i class="ri-camera-line"></i><span id="photoText">拍照 / 上传图片</span></label>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(this)">
+    <div class="photo-preview" id="photoPreview" style="display:none"><img id="previewImg"></div>
+  </div>
+  <button class="submit-btn" id="submitBtn" onclick="submitRepair()"><i class="ri-send-plane-fill" style="margin-right:6px;vertical-align:-1px"></i>提交报修</button>
+</div>
+<div class="section-title"><i class="ri-history-fill"></i>我的报修记录</div>
+{% if my_rows %}
+<div class="repair-list" id="myRepairList">
+  {% for r in my_rows %}
+  <div class="repair-item" style="animation-delay:{{ loop.index0 * 0.03 }}s">
+    <div class="ri-top">
+      <span class="ri-type">{{ r['repair_type'] }}</span>
+      <span class="status-badge {{ r['status'] }}">{% if r['status'] == 'pending' %}<i class="ri-time-line"></i>待处理{% elif r['status'] == 'doing' %}<i class="ri-loader-4-line"></i>处理中{% else %}<i class="ri-check-double-line"></i>已完成{% endif %}</span>
+      <span class="ri-time">{{ r['ct'] }}</span>
+    </div>
+    <div class="ri-desc">{{ r['description'] }}</div>
+    {% if r['photo_path'] %}<div class="ri-photo"><img loading="lazy" src="/{{ r['photo_path'] }}" onclick="window.open('/{{ r['photo_path'] }}')"></div>{% endif %}
+    <div class="ri-bot">
+      <span class="ri-people">我提交的</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-tip"><i class="ri-tools-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>还没有报修记录</div>
+{% endif %}
+{% endif %}
+
+<div id="toast"></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/repair" class="tab-item active"><i class="ri-tools-fill"></i><span>报修</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 返回键
+var MY_NAME = '{{ my_name }}';
+var MY_DEPT = '{{ my_dept }}';
+var IS_ADMIN = {{ 'true' if is_admin else 'false' }};
+document.addEventListener('DOMContentLoaded', function(){
+  var b = document.getElementById('repairBack');
+  if (b) b.onclick = function(e){
+    e.preventDefault();
+    if (window.self !== window.top) {
+      try { window.top.postMessage({cmd:'hideAll'}, '*'); return; } catch(err){}
+    }
+    location.href = '/';
+  };
+});
+// 类型选择
+var repairType = '空调';
+function pickType(el){
+  if (el.classList.contains('active')) return;  // 已选中就不操作，避免闪动
+  repairType = el.dataset.type;
+  document.querySelectorAll('.rtype-chip').forEach(function(c){ c.classList.remove('active'); });
+  el.classList.add('active');
+}
+// 照片预览
+function previewPhoto(input){
+  var f = input.files && input.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('photoPreview').style.display = 'block';
+    document.getElementById('photoBtn').classList.add('has-photo');
+    document.getElementById('photoText').textContent = '已选择照片，点击可更换';
+  };
+  reader.readAsDataURL(f);
+}
+// 提交
+function submitRepair(){
+  var desc = document.getElementById('desc').value.trim();
+  if (!desc) { showToast('请填写问题描述'); return; }
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  var fd = new FormData();
+  fd.append('rtype', repairType);
+  fd.append('desc', desc);
+  var p = document.getElementById('photoInput');
+  if (p.files && p.files[0]) fd.append('photo', p.files[0]);
+  fetch('/repair', {method: 'POST', body: fd}).then(function(r){ return r.json(); }).then(function(data){
+    btn.disabled = false;
+    if (data.ok) {
+      showToast('报修提交成功 ✅');
+      // 清空表单
+      document.getElementById('desc').value = '';
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      document.getElementById('photoBtn').classList.remove('has-photo');
+      document.getElementById('photoText').textContent = '拍照 / 上传图片';
+      // 局部插入新记录到列表顶部（不整页刷新，避免白屏）
+      var list = document.querySelector('.repair-list');
+      if (list) {
+        var div = document.createElement('div');
+        div.className = 'repair-item';
+        div.setAttribute('id', 'repair-' + data.id);
+        div.innerHTML = '<div class="ri-top"><span class="ri-type">' + data.rtype + '</span><span class="status-badge pending"><i class="ri-time-line"></i>待处理</span><span class="ri-time">' + data.ct + '</span></div>' +
+          '<div class="ri-desc">' + data.desc + '</div>' +
+          (data.photo ? '<div class="ri-photo"><img loading="lazy" src="/' + data.photo + '"></div>' : '') +
+          '<div class="ri-bot"><span class="ri-people">' + MY_NAME + (MY_DEPT ? ' · ' + MY_DEPT : '') + '</span>' +
+          (IS_ADMIN ? '<span class="status-ops"><button class="op-doing" onclick="setStatus(' + data.id + ',\'doing\')"><i class="ri-play-circle-line"></i>处理中</button><button class="op-done" onclick="setStatus(' + data.id + ',\'done\')"><i class="ri-check-line"></i>已完成</button></span>' : '') +
+          '</div>';
+        list.insertBefore(div, list.firstChild);
+      }
+      var empty = document.querySelector('.empty-tip');
+      if (empty) empty.remove();
+    } else {
+      showToast(data.error || '提交失败，请重试');
+    }
+  }).catch(function(){ btn.disabled = false; showToast('网络异常，请重试'); });
+}
+// 管理员改状态
+function setStatus(id, status){
+  fetch('/api/repair_status', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({id: id, status: status})
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (data.ok) {
+      var item = document.getElementById('repair-' + id);
+      if (status === 'done') {
+        item.style.opacity = '0.5';
+        var badge = item.querySelector('.status-badge');
+        badge.className = 'status-badge done';
+        badge.textContent = '已完成';
+        var ops = item.querySelector('.status-ops');
+        if (ops) ops.remove();
+        showToast('已标记完成 ✅');
+      } else {
+        location.reload();
+      }
+    } else {
+      showToast(data.error || '操作失败');
+    }
+  }).catch(function(){ showToast('网络异常，请重试'); });
+}
+// 30秒无感刷新：管理员看全部工单，职工看自己的工单进度（2026.8.12业务方需求：职工实时查看）
+var lastRepairKey = '';
+var stMap = {'pending':'待处理','doing':'处理中','done':'已完成'};
+var stIcon = {'pending':'ri-time-line','doing':'ri-loader-4-line','done':'ri-check-double-line'};
+setInterval(function(){
+  fetch('/api/repair_data').then(function(r){ return r.json(); }).then(function(d){
+    if (!d.ok) return;
+    var key = JSON.stringify(d);
+    if (key === lastRepairKey) return;
+    lastRepairKey = key;
+    if (IS_ADMIN) {
+      var list = document.querySelector('.repair-list');
+      if (d.rows.length) {
+        if (!list) {
+          var empty = document.querySelector('.empty-tip');
+          if (empty) empty.remove();
+          list = document.createElement('div');
+          list.className = 'repair-list';
+          document.querySelector('.section-title').insertAdjacentElement('afterend', list);
+        }
+        list.innerHTML = '';
+        d.rows.forEach(function(r){
+          var div = document.createElement('div');
+          div.className = 'repair-item';
+          div.id = 'repair-' + r.id;
+          div.innerHTML = '<div class="ri-top"><span class="ri-type">' + r.repair_type + '</span><span class="status-badge ' + r.status + '"><i class="' + (stIcon[r.status] || '') + '"></i>' + (stMap[r.status] || r.status) + '</span><span class="ri-time">' + r.ct + '</span></div>' +
+            '<div class="ri-desc">' + r.description + '</div>' +
+            (r.photo_path ? '<div class="ri-photo"><img loading="lazy" src="/' + r.photo_path + '"></div>' : '') +
+            '<div class="ri-bot"><span class="ri-people">' + r.display_name + (r.dept ? ' · ' + r.dept : '') + '</span>' +
+            (r.status !== 'done' ? '<span class="status-ops">' + (r.status === 'pending' ? '<button class="op-doing" onclick="setStatus(' + r.id + ',\'doing\')"><i class="ri-play-circle-line"></i>处理中</button>' : '') + '<button class="op-done" onclick="setStatus(' + r.id + ',\'done\')"><i class="ri-check-line"></i>已完成</button></span>' : '') +
+            '</div>';
+          list.appendChild(div);
+        });
+      } else {
+        if (list) list.remove();
+        var st = document.querySelector('.section-title');
+        if (st && !st.nextElementSibling || (st && st.nextElementSibling && st.nextElementSibling.className === 'empty-tip')) {
+          if (st.nextElementSibling && st.nextElementSibling.className !== 'empty-tip') {
+            st.insertAdjacentHTML('afterend', '<div class="empty-tip"><i class="ri-checkbox-circle-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>暂无报修，一切正常</div>');
+          }
+        }
+      }
+    } else {
+      // 职工：实时刷新自己的工单状态
+      var mlist = document.getElementById('myRepairList');
+      if (d.rows.length) {
+        if (!mlist) {
+          var mEmpty = document.querySelector('#myRepairSection .empty-tip, .empty-tip');
+          if (mEmpty) mEmpty.remove();
+          mlist = document.createElement('div');
+          mlist.className = 'repair-list';
+          mlist.id = 'myRepairList';
+          var mSt = document.querySelector('.section-title');
+          if (mSt) mSt.insertAdjacentElement('afterend', mlist);
+        }
+        mlist.innerHTML = '';
+        d.rows.forEach(function(r){
+          var div = document.createElement('div');
+          div.className = 'repair-item';
+          div.innerHTML = '<div class="ri-top"><span class="ri-type">' + r.repair_type + '</span><span class="status-badge ' + r.status + '"><i class="' + (stIcon[r.status] || '') + '"></i>' + (stMap[r.status] || r.status) + '</span><span class="ri-time">' + r.ct + '</span></div>' +
+            '<div class="ri-desc">' + r.description + '</div>' +
+            (r.photo_path ? '<div class="ri-photo"><img loading="lazy" src="/' + r.photo_path + '"></div>' : '') +
+            '<div class="ri-bot"><span class="ri-people">我提交的</span></div>';
+          mlist.appendChild(div);
+        });
+      } else {
+        if (mlist) mlist.remove();
+        var mSt2 = document.querySelector('.section-title');
+        if (mSt2 && (!mSt2.nextElementSibling || mSt2.nextElementSibling.className !== 'empty-tip')) {
+          mSt2.insertAdjacentHTML('afterend', '<div class="empty-tip"><i class="ri-tools-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>还没有报修记录</div>');
+        }
+      }
+    }
+  }).catch(function(){});
+}, 30000);
+// Toast
+var _tt;
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(_tt);
+  _tt = setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+}
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

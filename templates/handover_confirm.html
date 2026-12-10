@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+    <title>合同交接确认 - 职工服务小站</title>
+    <link rel="manifest" href="/static/manifest.json?v20260731b">
+    <link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+    <style>
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#f2f5f9;transition:background .35s; padding:12px 14px 72px; 
+  -webkit-text-size-adjust:100%!important;
+  overscroll-behavior:contain;
+}
+
+        .export-btn { background:#16a34a; color:#fff; padding:8px 16px; border-radius:8px; text-decoration:none; font-size:13px; white-space:nowrap; }
+
+        .tabs { display:flex; gap:0; margin-bottom:14px; border-radius:10px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+        .tabs a { flex:1; text-align:center; padding:10px 0; text-decoration:none; font-size:14px; font-weight:600; background:#fff; color:#666; transition:all .15s; }
+        .tabs a.active { color:#fff; }
+        .tabs a.pending-tab { border-right:1px solid #f0f2f5; }
+        .tabs a.pending-tab.active { background:#f59e0b; color:#fff; }
+        .tabs a.done-tab.active { background:#16a34a; color:#fff; }
+
+        .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:10px; box-shadow:0 1px 6px rgba(0,0,0,0.05); }
+        .card.pending { border-left:4px solid #f59e0b; }
+        .card.done { border-left:4px solid #16a34a; }
+        .info { font-size:13px; color:#333; line-height:1.6; }
+        .info b { color:#1a1a2e; }
+        .info .date { font-size:11px; color:#999; }
+        .photo { margin-top:6px; }
+        .photo img { max-width:100%; border-radius:6px; max-height:150px; }
+        .btn-done { background:#16a34a; color:#fff; padding:6px 16px; border-radius:6px; text-decoration:none; font-size:13px; display:inline-block; }
+        .btn-done:hover { background:#15803d; }
+        .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; }
+        .tag-pending { background:#fef3c7; color:#92400e; }
+        .tag-done { background:#dcfce7; color:#166534; }
+        .stats { font-size:13px; color:#666; text-align:center; margin-bottom:12px; }
+        .empty { text-align:center; padding:30px; color:#999; font-size:14px; }
+        .pager { text-align:center; margin-top:16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+        .pager a { padding:8px 16px; background:#fff; border-radius:8px; text-decoration:none; color:#2563eb; font-size:13px; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+        .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+        .btn-del { padding:6px 16px; border-radius:6px; text-decoration:none; font-size:13px; background:#fee2e2; color:#dc2626; display:inline-block; }
+    
+        .page-title{text-align:center;font-size:20px;font-weight:700;color:#0f172a;margin:0;padding:22px 16px 14px;}
+.page-back{display:inline-flex;align-items:center;gap:3px;color:#2563eb;text-decoration:none;font-size:13px;margin:4px 14px 0;}
+.page-back i{font-size:18px;}
+.top-bar{display:flex;align-items:center;gap:8px;padding:14px 14px 8px;}
+.top-bar .page-back{color:#2563eb;text-decoration:none;font-size:13px;display:flex;align-items:center;gap:2px;flex-shrink:0;margin:0;}
+.top-bar .page-back i{font-size:18px;}
+.top-bar h1{flex:1;text-align:center;font-size:20px;font-weight:700;color:#0f172a;margin:0;padding:0;}
+
+
+
+
+
+
+        
+        
+    
+/* 页面切换动画 */
+
+
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:1px solid #e2e8f0}
+.home-bar{background:#fff;transition:background .35s}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;text-decoration:none;color:#64748b;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#2563eb}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:20px;height:3px;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+body.dark .home-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.04)}
+body.dark .tab-item.active{color:#60a5fa}
+body.dark .tab-indicator{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.item,.card,.day-section,.contract-item,.contact-item,.row-item,.log-item,.stat-row,.dept-card,.row{animation:fadeUp .35s ease-out both}
+.item:nth-child(1),.card:nth-child(1),.day-section:nth-child(1),.contract-item:nth-child(1),.contact-item:nth-child(1),.row-item:nth-child(1),.log-item:nth-child(1),.stat-row:nth-child(1),.dept-card:nth-child(1),.row:nth-child(1){animation-delay:.05s}
+.item:nth-child(2),.card:nth-child(2),.day-section:nth-child(2),.contract-item:nth-child(2),.contact-item:nth-child(2),.row-item:nth-child(2),.log-item:nth-child(2),.stat-row:nth-child(2),.dept-card:nth-child(2),.row:nth-child(2){animation-delay:.1s}
+.item:nth-child(3),.card:nth-child(3),.day-section:nth-child(3),.contract-item:nth-child(3),.contact-item:nth-child(3),.row-item:nth-child(3),.log-item:nth-child(3),.stat-row:nth-child(3),.dept-card:nth-child(3),.row:nth-child(3){animation-delay:.15s}
+.item:nth-child(4),.card:nth-child(4),.day-section:nth-child(4),.contract-item:nth-child(4),.contact-item:nth-child(4),.row-item:nth-child(4),.log-item:nth-child(4),.stat-row:nth-child(4),.dept-card:nth-child(4),.row:nth-child(4){animation-delay:.2s}
+</style>
+<script>!function(){function a(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"),h=t.getHours();if(d&&d.date===s){if(d.dark)document.body.classList.add("dark")}else if(h>=18||h<6)document.body.classList.add("dark")}catch(e){}}if(document.body)a();else document.addEventListener("DOMContentLoaded",a)}();</script>
+<script src="/static/dark-mode.js?v20261028a"></script>
+<div class="top-bar"><h1><i class="ri-check-double-fill" style="color:#2563eb"></i> 交接确认</h1></div>
+
+    <a href="/handover/confirm" class="pending-tab {% if tab == 'pending' %}active{% endif %}">⏳ 待交接（{{ pending }}）</a>
+    <a href="/handover/confirm?tab=done" class="done-tab {% if tab == 'done' %}active{% endif %}">✅ 已交接（{{ done_count }}）</a>
+</div>
+
+<div class="stats">共 {{ total }} 条 · 第{{ page }}/{{ total_pages }}页</div>
+
+{% for item in items %}
+<div class="card {% if item.status == '待交接' %}pending{% else %}done{% endif %}">
+    <div class="info">
+        <span class="tag {% if item.status == '待交接' %}tag-pending{% else %}tag-done{% endif %}">{{ item.status }}</span>
+        <div style="margin-top:6px;"><b>{{ item.person }}</b>{% if item.dept %} · {{ item.dept }}{% endif %}</div>
+        <div>{{ item.contract_name }}</div>
+        {% if item.note %}<div style="color:#888;">📝 {{ item.note }}</div>{% endif %}
+        <div class="date">提交: {{ item.created_at }}</div>
+        {% if item.done_at %}<div class="date">交接: {{ item.done_at }}</div>{% endif %}
+    </div>
+    {% if item.photo_path %}
+    <div class="photo"><img src="/static/uploads/handover/thumb_{{ item.photo_path }}" onclick="window.open('/static/uploads/handover/{{ item.photo_path }}')" style="cursor:pointer;" title="点击查看原图"></div>
+    {% endif %}
+    <div class="actions">
+    {% if item.status == '待交接' %}
+    <a href="/handover/confirm/{{ item.id }}?tab={{ tab }}&page={{ page }}" class="btn-done" onclick="return confirm('确认已交接？')">✅ 确认已交接</a>
+    {% endif %}
+    <a href="/handover/delete/{{ item.id }}" class="btn-del" onclick="return confirm('确定删除这条记录？')">🗑 删除</a>
+    </div>
+</div>
+{% else %}
+<div class="empty">📭 暂无记录</div>
+{% endfor %}
+
+<div class="pager">
+{% if page > 1 %}<a href="/handover/confirm?tab={{ tab }}&page={{ page-1 }}">← 上一页</a>{% endif %}
+{% if page < total_pages %}<a href="/handover/confirm?tab={{ tab }}&page={{ page+1 }}">下一页 →</a>{% endif %}
+</div>
+
+</div>
+<div class="tab-bar home-bar">
+  <a href="/" class="tab-item active"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+history.replaceState(null, null, location.href);
+
+// 内部链接用 replace 跳转，避免微信弹出工具栏
+document.addEventListener('click', function(e) {
+  var a = e.target.closest('a');
+  if (a && a.host === location.host && a.getAttribute('target') !== '_blank') {
+    e.preventDefault();
+    location.replace(a.href);
+  }
+});
+
+
+
+
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

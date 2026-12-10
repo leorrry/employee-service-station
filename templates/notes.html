@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>学习笔记 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#00bcd4">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+
+/* ===== Hero头部（青色系，呼应首页入口） ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#00bcd4 0%,#26c6da 60%,#4dd0e1 100%);padding: calc(52px + var(--sat, 0px)) 24px 42px}
+body.dark .hero{background:linear-gradient(135deg,#155e75 0%,#0e7490 55%,#164e63 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.1) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+/* 便签粒子：白色便签轻轻上浮旋转（呼应学习笔记主题，transform动画不卡） */
+.hero-notes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hn{position:absolute;color:rgba(255,255,255,0.45);animation:noteFloat linear infinite;opacity:0;text-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.hn.n1{left:6%;top:62%;font-size:22px;animation-duration:7s}
+.hn.n2{left:17%;top:76%;font-size:15px;animation-duration:10s;animation-delay:1.2s}
+.hn.n3{left:30%;top:56%;font-size:26px;animation-duration:6.5s;animation-delay:.5s}
+.hn.n4{left:43%;top:80%;font-size:16px;animation-duration:9s;animation-delay:2s}
+.hn.n5{left:56%;top:60%;font-size:24px;animation-duration:7.5s;animation-delay:.8s}
+.hn.n6{left:69%;top:72%;font-size:14px;animation-duration:11s;animation-delay:2.8s}
+.hn.n7{left:82%;top:54%;font-size:20px;animation-duration:6.8s;animation-delay:.2s}
+.hn.n8{left:93%;top:78%;font-size:13px;animation-duration:10.5s;animation-delay:1.6s}
+@keyframes noteFloat{
+  0%{transform:translateY(0) rotate(0deg);opacity:0}
+  12%{opacity:.8}
+  85%{opacity:.5}
+  100%{transform:translateY(-250px) rotate(160deg);opacity:0}
+}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:12px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+
+/* ===== 内容区 ===== */
+.content{padding:18px 14px}
+
+/* 笔记卡片 */
+.note-card{
+  display:flex;align-items:stretch;gap:0;
+  margin:0 0 12px;
+  background:rgba(255,255,255,0.92);
+  border-radius:18px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03),0 8px 24px rgba(6,148,162,0.06);
+  border:0.5px solid rgba(255,255,255,0.7);
+  overflow:hidden;
+  transition:background .35s,border-color .35s;
+  animation:cardIn .3s ease-out both;
+  text-decoration:none;
+}
+body.dark .note-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.note-card:active{opacity:0.75;transform:scale(0.985)}
+
+/* 左侧日期标记条 - 青色渐变 */
+.note-date-bar{
+  width:52px;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(0,188,212,0.12),rgba(38,198,218,0.05));
+  padding:10px 0;
+  position:relative;
+}
+.note-date-bar::after{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:linear-gradient(180deg,#00bcd4,#26c6da)}
+body.dark .note-date-bar{background:rgba(0,188,212,0.10)}
+.note-date-month{font-size:11px;color:#00a2b8;font-weight:700;line-height:1}
+.note-date-day{font-size:22px;font-weight:800;color:#0f172a;line-height:1.2;margin-top:2px;transition:color .35s}
+body.dark .note-date-day{color:#f1f5f9}
+
+/* 笔记信息 */
+.note-info{flex:1;padding:16px 12px 16px 14px;min-width:0}
+.note-title{font-size:15px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .35s}
+body.dark .note-title{color:#f1f5f9}
+.note-meta{font-size:12px;color:#8e8e93;margin-top:5px;display:flex;align-items:center;gap:6px;transition:color .35s}
+body.dark .note-meta{color:#64748b}
+.note-meta i{font-size:14px;color:#26c6da}
+body.dark .note-meta i{color:#22d3ee}
+
+/* 右侧箭头 */
+.note-arrow{display:flex;align-items:center;padding-right:16px;color:#cbd5e1;font-size:18px;flex-shrink:0}
+body.dark .note-arrow{color:#475569}
+
+/* 空状态 */
+.empty-state{text-align:center;padding:80px 20px;color:#94a3b8}
+body.dark .empty-state{color:#64748b}
+.empty-state i{font-size:48px;color:#cbd5e1;margin-bottom:12px;display:block}
+body.dark .empty-state i{color:#334155}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#00bcd4}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#00bcd4,#26c6da);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 动画 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- Hero头部 -->
+<div class="hero">
+  <div class="hero-curve"></div>
+  <div class="hero-notes">
+    <i class="ri-sticky-note-fill hn n1"></i><i class="ri-sticky-note-fill hn n2"></i><i class="ri-sticky-note-fill hn n3"></i><i class="ri-sticky-note-fill hn n4"></i><i class="ri-sticky-note-fill hn n5"></i><i class="ri-sticky-note-fill hn n6"></i><i class="ri-sticky-note-fill hn n7"></i><i class="ri-sticky-note-fill hn n8"></i>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-sticky-note-fill"></i> 职工学习园地</div>
+    <div class="hero-title">学习笔记</div>
+    <div class="hero-sub">共 {{ notes|length }} 篇笔记 · 常学常新</div>
+  </div>
+</div>
+
+<div class="content">
+{% if notes %}
+{% for n in notes %}
+<a class="note-card" href="/note/{{ n.id }}" style="animation-delay:{{ loop.index * 0.05 }}s;">
+  <div class="note-date-bar">
+    {% if n.month and n.month|length >= 7 %}
+    <div class="note-date-month">{{ n.month[5:7] }}月</div>
+    <div class="note-date-day">{{ n.month[8:10] }}</div>
+    {% else %}
+    <div class="note-date-month">{{ n.month }}</div>
+    {% endif %}
+  </div>
+  <div class="note-info">
+    <div class="note-title">{{ n.title }}</div>
+    <div class="note-meta">
+      {% if n.file_path %}<i class="ri-file-text-line"></i>{% endif %}
+      {{ n.month }}
+    </div>
+  </div>
+  <div class="note-arrow"><i class="ri-arrow-right-s-line"></i></div>
+</a>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <i class="ri-sticky-note-line"></i>
+  暂无学习笔记
+</div>
+{% endif %}
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/notes" class="tab-item active"><i class="ri-sticky-note-fill"></i><span>笔记</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

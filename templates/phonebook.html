@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>电话本 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+/* iOS风格大标题导航 */
+.nav-bar{
+  background:#f2f5f9;
+  
+  
+  padding:calc(50px + var(--sat, 0px)) 20px 10px;
+  position:sticky;top:0;z-index:50;
+  border-bottom:0.5px solid rgba(0,0,0,0.05);
+  transition:background .35s;
+}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:10px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-subtitle{font-size:13px;color:#8e8e93;margin-bottom:12px;font-weight:400;transition:color .35s}
+body.dark .nav-subtitle{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#007aff,#00a2ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(0,122,255,0.15)}
+
+/* iOS风格搜索框 */
+.search-wrap{position:relative;margin-bottom:4px}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px;pointer-events:none}
+.search-wrap input{
+  width:100%;padding:10px 12px 10px 36px;
+  background:rgba(118,118,128,0.12);
+  border:none;border-radius:10px;
+  font-size:15px;font-family:inherit;
+  outline:none;color:#0f172a;
+  transition:background .2s;
+}
+.search-wrap input:focus{background:rgba(118,118,128,0.18)}
+.search-wrap input::placeholder{color:#8e8e93}
+body.dark .search-wrap input{background:rgba(118,118,128,0.24);color:#f1f5f9}
+body.dark .search-wrap input::placeholder{color:#636366}
+
+/* 个人名片 */
+.my-card{display:flex;align-items:center;margin:0 16px 8px;padding:14px 16px;background:rgba(255,255,255,0.85);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);text-decoration:none;animation:fadeUp .4s ease-out both;animation-delay:.01s;transition:background .35s,border-color .35s}
+body.dark .my-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.my-card:active{opacity:0.7}
+.my-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#007aff,#00a2ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0;margin-right:12px;box-shadow:0 2px 8px rgba(0,122,255,0.2)}
+.my-info{flex:1;min-width:0}
+.my-name{font-size:16px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .my-name{color:#f1f5f9}
+.my-phone{font-size:13px;color:#8e8e93;margin-top:2px;transition:color .35s}
+body.dark .my-phone{color:#64748b}
+.my-call{width:36px;height:36px;border-radius:50%;background:rgba(52,199,89,0.12);display:flex;align-items:center;justify-content:center;color:#34c759;font-size:18px;flex-shrink:0;transition:background .2s}
+
+/* 全部分组标题 */
+.section-header{
+  padding:24px 20px 6px;
+  font-size:13px;font-weight:600;
+  color:#8e8e93;text-transform:uppercase;
+  letter-spacing:0.5px;
+  transition:color .35s;
+}
+body.dark .section-header{color:#636366}
+
+/* iOS风格联系人卡片 - 毛玻璃 */
+.dept-card{
+  background:rgba(255,255,255,0.85);
+  
+  
+  border-radius:14px;
+  margin:0 16px 14px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.03);
+  border:0.5px solid rgba(255,255,255,0.7);
+  overflow:hidden;
+  transition:background .35s,border-color .35s;
+  animation:fadeUp .4s ease-out both;
+}
+body.dark .dept-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+
+/* 部门标题 - iOS列表样式 */
+.dept-header{
+  padding:14px 18px;
+  font-size:15px;font-weight:600;
+  color:#0f172a;
+  cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  transition:color .35s;
+}
+.dept-header:active{opacity:0.6}
+body.dark .dept-header{color:#f1f5f9}
+.dept-header .count{font-size:13px;font-weight:400;color:#94a3b8;margin-right:6px;transition:color .35s}
+body.dark .dept-header .count{color:#64748b}
+.dept-header .arrow{
+  font-size:12px;color:#cbd5e1;
+  transition:transform .3s cubic-bezier(0.4,0,0.2,1),color .35s;
+  flex-shrink:0;
+}
+.dept-header .arrow.open{transform:rotate(180deg)}
+body.dark .dept-header .arrow{color:#475569}
+
+/* 联系人行 - iOS风格 */
+.dept-body{overflow:hidden}
+.dept-body-inner{padding:0}
+.person{
+  display:flex;align-items:center;
+  padding:10px 18px;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s;
+  border-top:0.5px solid rgba(0,0,0,0.04);
+}
+.person:first-child{border-top:none}
+.person:active{background:rgba(0,0,0,0.03)}
+body.dark .person:active{background:rgba(255,255,255,0.05)}
+body.dark .person{border-top-color:rgba(255,255,255,0.04)}
+
+/* 首字母头像圆圈 */
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;
+  color:#fff;flex-shrink:0;margin-right:12px;
+}
+
+/* 联系人信息 */
+.person-info{flex:1;min-width:0}
+.person-name{font-size:15px;font-weight:500;color:#0f172a;transition:color .35s}
+body.dark .person-name{color:#f1f5f9}
+.person-phone{font-size:13px;color:#8e8e93;margin-top:1px;transition:color .35s}
+body.dark .person-phone{color:#64748b}
+
+/* 电话图标 - 点击拨打 */
+.person-call{
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(52,199,89,0.12);
+  display:flex;align-items:center;justify-content:center;
+  color:#34c759;font-size:16px;
+  flex-shrink:0;margin-left:8px;
+  text-decoration:none;
+  transition:background .2s,transform .2s;
+}
+.person-call:active{transform:scale(0.85);background:rgba(52,199,89,0.2)}
+
+/* 底部Tab栏 - 统一风格 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 动画 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+/* 淡入动画 - 所有卡片同步淡入 */
+
+/* 展开/收起动画 - GPU加速版 */
+.dept-body{overflow:hidden;max-height:0;transform-origin:top center;transition:transform .25s cubic-bezier(0.4,0,0.2,1),opacity .2s ease,max-height .01s .05s;transform:scaleY(0);opacity:0}
+.dept-body.open{max-height:9999px;transform:scaleY(1);opacity:1;transition:transform .25s cubic-bezier(0.4,0,0.2,1),opacity .2s ease,max-height .01s}
+.dept-body-inner{}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- iOS大标题导航 -->
+<div class="nav-bar">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <div class="nav-title">电话本</div>
+      <div class="nav-subtitle">{{ total_depts }}个部门 · {{ total_people }}位联系人</div>
+    </div>
+    <div class="nav-avatar">{{ my_name[:1] }}</div>
+  </div>
+  <div class="search-wrap">
+    <i class="ri-search-line"></i>
+    <input class="search" id="search" type="text" placeholder="搜索" oninput="filterDepts()">
+  </div>
+</div>
+
+<!-- 个人名片 -->
+<a class="my-card" href="tel:{{ my_phone }}">
+  <div class="my-avatar">{{ my_name[:1] }}</div>
+  <div class="my-info">
+    <div class="my-name">{{ my_name }}</div>
+    <div class="my-phone">综合部 · {{ my_phone }}</div>
+  </div>
+  <div class="my-call"><i class="ri-phone-fill"></i></div>
+</a>
+
+<!-- 全部分组标题 -->
+<div class="section-header">全部联系人</div>
+
+{% for dept, people in depts.items() %}
+<div class="dept-card" data-dept="{{ dept }}">
+  <div class="dept-header" onclick="toggleDept(this)">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span>{{ dept }}</span>
+      <span class="count">{{ people|length }}人</span>
+    </div>
+    <span class="arrow"><i class="ri-arrow-down-s-line"></i></span>
+  </div>
+  <div class="dept-body">
+    <div class="dept-body-inner">
+      {% for p in people %}
+      <a class="person" href="tel:{{ p.phone }}" data-name="{{ p.name }}">
+        <div class="avatar" style="background:linear-gradient(135deg,{% if loop.index % 10 == 1 %}#007aff{% elif loop.index % 10 == 2 %}#34c759{% elif loop.index % 10 == 3 %}#ff9500{% elif loop.index % 10 == 4 %}#ff2d55{% elif loop.index % 10 == 5 %}#5856d6{% elif loop.index % 10 == 6 %}#00c7be{% elif loop.index % 10 == 7 %}#af52de{% elif loop.index % 10 == 8 %}#ff6482{% elif loop.index % 10 == 9 %}#32d74b{% else %}#ff9f0a{% endif %});">
+          {{ p.name[:1] }}
+        </div>
+        <div class="person-info">
+          <div class="person-name">{{ p.name }}</div>
+          <div class="person-phone">{{ p.phone }}</div>
+        </div>
+        <span class="person-call"><i class="ri-phone-fill"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/phonebook" class="tab-item active"><i class="ri-contacts-fill"></i><span>电话本</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 切换部门展开/收起
+function toggleDept(header) {
+  var body = header.nextElementSibling;
+  var arrow = header.querySelector('.arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// 搜索过滤
+function filterDepts() {
+  var q = document.getElementById('search').value.trim().toLowerCase();
+  document.querySelectorAll('.dept-card').forEach(function(card) {
+    var dept = card.dataset.dept.toLowerCase();
+    var people = card.querySelectorAll('.person');
+    var show = false;
+    people.forEach(function(p) {
+      var name = p.dataset.name.toLowerCase();
+      if (dept.includes(q) || name.includes(q)) {
+        p.style.display = 'flex';
+        show = true;
+      } else {
+        p.style.display = 'none';
+      }
+    });
+    card.style.display = show ? '' : 'none';
+    if (show && q) {
+      card.querySelector('.dept-body').classList.add('open');
+      card.querySelector('.arrow').classList.add('open');
+    }
+  });
+}
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

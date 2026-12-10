@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>气体检测记录表 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 90px;min-height:100vh;-webkit-text-size-adjust:100%}
+body.dark{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7c3aed 0%,#8b5cf6 45%,#a78bfa 100%);padding: calc(50px + var(--sat, 0px)) 24px 46px}
+body.dark .hero{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 55%,#7c3aed 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px}
+.hero-title{font-size:26px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,0.1)}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.seg{display:flex;gap:6px;margin:16px 16px 0;padding:4px;background:rgba(255,255,255,0.9);border:1px solid rgba(0,0,0,0.05);border-radius:14px}
+body.dark .seg{background:rgba(30,41,59,0.9);border-color:rgba(255,255,255,0.06)}
+.seg a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 4px;border-radius:11px;font-size:12px;font-weight:700;color:#64748b;text-decoration:none;transition:all .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.seg a i{font-size:14px}
+.seg a.active{background:#7c3aed;color:#fff;box-shadow:0 2px 8px rgba(124,58,237,0.3)}
+body.dark .seg a{color:#94a3b8}
+body.dark .seg a.active{color:#fff}
+.btn-new{display:block;margin:16px 16px 4px;text-align:center;padding:13px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:14px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(124,58,237,0.3)}
+.btn-new:active{transform:scale(0.98)}
+.sec{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.sec-t{font-size:14px;font-weight:700;color:#1e293b;letter-spacing:.5px}
+body.dark .sec-t{color:#e2e8f0}
+.home{font-size:11px;color:#94a3b8;background:rgba(100,116,139,0.12);padding:1px 8px;border-radius:8px;font-weight:600}
+.list{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.04);text-decoration:none;color:inherit;display:block;-webkit-tap-highlight-color:transparent;animation:fadeUp .3s ease-out both}
+body.dark .card{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,0.06)}
+.row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.ticket{font-size:13px;font-weight:700;color:#7c3aed}
+.row2{font-size:13px;color:#1e293b;line-height:1.4;margin-bottom:6px}
+body.dark .row2{color:#e2e8f0}
+.meta{font-size:11px;color:#94a3b8}
+.empty{text-align:center;padding:44px 20px;color:#94a3b8;font-size:13px}
+.empty i{font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.94);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+body.dark .tab-bar{background:rgba(15,23,42,0.94);border-color:rgba(255,255,255,0.06)}
+.tab-bar a{text-decoration:none;color:#94a3b8;text-align:center;font-size:10px;-webkit-tap-highlight-color:transparent}
+.tab-bar a.on{color:#7c3aed}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/confined"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-windy-fill"></i> 有限空间作业</div>
+    <div class="hero-title">气体检测记录</div>
+    <div class="hero-sub">硫化氢 · 一氧化碳 · 可燃气体 · 氧气</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="seg" id="seg">
+  <a href="/confined"><i class="ri-grid-fill"></i>总览</a>
+  <a href="/confined/appr"><i class="ri-clipboard-fill"></i>审批表</a>
+  <a href="/confined/ticket"><i class="ri-file-shield-2-line"></i>作业票</a>
+  <a class="active" href="/confined/gas"><i class="ri-windy-fill"></i>气体</a>
+</div>
+
+<div id="content">
+  <a class="btn-new" href="/confined/gas/new"><i class="ri-add-circle-fill"></i> 新建气体检测记录</a>
+  <div class="sec"><span class="sec-t"><i class="ri-windy-fill" style="color:#7c3aed"></i> 检测记录</span><span class="home">{{ rows|length }} 条</span></div>
+  <div class="list">
+  {% if rows %}
+    {% for r in rows %}
+    <a class="card" href="/confined/gas/{{ r['id'] }}">
+      <div class="row1"><span class="ticket">{{ r['work_no'] }}</span><span class="home">已记录</span></div>
+      <div class="row2">{{ r['work_place'] or '—' }} · 检测人 {{ r['detector'] or '' }}</div>
+      <div class="row1"><span class="meta"><i class="ri-time-line"></i> {{ r['created_at'][:16] if r['created_at'] else '' }}</span><span class="meta">查看详情</span></div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><i class="ri-inbox-line"></i>还没有检测记录<br><br><a class="btn-new" href="/confined/gas/new" style="margin:0">去填一张</a></div>
+  {% endif %}
+  </div>
+</div>
+
+<div class="tab-bar">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/hotwork" class="on"><i class="ri-file-shield-2-line" style="font-size:20px;display:block"></i>作业票</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+</div>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

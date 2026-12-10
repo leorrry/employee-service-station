@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
+    <title>登录成功 - 职工服务小站</title>
+    <style>
+        body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f0f2f5;transition:background .35s; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+        .box { background:#fff; border-radius:16px; padding:30px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.08); width:90%; max-width:300px; }
+        .loading { width:32px; height:32px; border:3px solid #e5e7eb; border-top-color:#2563eb; border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 16px; }
+        @keyframes spin { to {transform:rotate(360deg)} }
+        p { color:#666; font-size:14px; margin:0; }
+    </style>
+<script src="/static/dark-mode.js?v20261028a"></script><style>@keyframes pageFade{from{opacity:0}to{opacity:1}}body{animation:pageFade .28s ease-out}</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+    <div class="box">
+        <div class="loading"></div>
+        <p>登录成功，正在跳转...</p>
+    </div>
+    <script>
+    try {
+        var t = '{{ token }}';
+        if(t) {
+            // rmb_date 存本周周一日期（周免密：周一到周日有效，周一0点重置）
+            var _n = new Date(), _d = (_n.getDay()+6)%7;
+            var _m = new Date(_n.getFullYear(), _n.getMonth(), _n.getDate()-_d);
+            var _wk = _m.getFullYear()+'-'+String(_m.getMonth()+1).padStart(2,'0')+'-'+String(_m.getDate()).padStart(2,'0');
+            try { localStorage.setItem('rmb_token', t); localStorage.setItem('rmb_date', _wk); } catch(e){}
+        }
+    } catch(e) {}
+    history.replaceState(null, null, '/');
+    window.location.replace('/');
+    </script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>大桶水申领 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;transition:background .35s;padding:0 0 100px;min-height:100vh;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0284c7 0%,#0ea5e9 55%,#38bdf8 100%);padding: calc(52px + var(--sat, 0px)) 24px 44px}
+body.dark .hero{background:linear-gradient(135deg,#0c4a6e 0%,#075985 55%,#0e7490 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.1) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+.hero-drop{position:absolute;color:rgba(255,255,255,0.35);animation:dropFall linear infinite;opacity:0;font-size:18px}
+.d1{left:8%;top:-20px;animation-duration:6s}
+.d2{left:25%;top:-30px;animation-duration:8s;animation-delay:1.5s;font-size:14px}
+.d3{left:48%;top:-25px;animation-duration:7s;animation-delay:.8s;font-size:22px}
+.d4{left:70%;top:-15px;animation-duration:9s;animation-delay:2.4s;font-size:13px}
+.d5{left:88%;top:-22px;animation-duration:6.8s;animation-delay:.3s;font-size:16px}
+@keyframes dropFall{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(340px);opacity:0}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+/* 2026.8.4修复夜间切换掉帧：按md 9.1铁律去掉backdrop-filter毛玻璃（微信X5渲染重）+去掉水滴无限动画（移动端持续动画拖累），改纯色半透明 */
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.2);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+@keyframes dropFall{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(340px);opacity:0}}
+.content{padding:18px 14px 96px}
+/* 2026.8.4修复：cardIn过冲曲线(1.56)在iframe重播=色块闪动，改简单ease-out（12.16报修教训） */
+.card{background:rgba(255,255,255,0.92);border-radius:18px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,0.03),0 8px 24px rgba(30,58,138,0.06);border:0.5px solid rgba(255,255,255,0.7);animation:cardIn .3s ease-out both;}
+body.dark .card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.card-title{font-size:15px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+body.dark .card-title{color:#e2e8f0}
+.card-title i{color:#0284c7}
+.card-sub{font-size:12px;color:#94a3b8;margin-bottom:14px}
+.qty-box{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:14px;padding:10px 14px;margin-bottom:12px;}
+body.dark .qty-box{background:rgba(15,23,42,0.5)}
+.qty-label{font-size:13px;color:#64748b}
+.qty-ctrl{display:flex;align-items:center;gap:14px}
+.qty-btn{width:38px;height:38px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,opacity .2s}
+.qty-btn:active{transform:scale(0.88)}
+.qty-btn.minus{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#fff}
+.qty-num{font-size:26px;font-weight:800;color:#0284c7;min-width:44px;text-align:center}
+.qty-num.none{font-size:18px;color:#94a3b8;letter-spacing:1px}
+.submit-btn{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:transform .15s,opacity .2s;box-shadow:0 6px 18px rgba(2,132,199,0.35)}
+.submit-btn:active{transform:scale(0.97)}
+.submit-btn:disabled{opacity:0.5}
+.tip{font-size:11px;color:#94a3b8;text-align:center;margin-top:10px;line-height:1.6}
+/* 定时订大桶水（2026.8.25） */
+.auto-card{margin-top:12px}
+.auto-row{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.auto-switch{position:relative;width:52px;height:30px;border-radius:15px;background:#cbd5e1;cursor:pointer;transition:background .25s;flex-shrink:0}
+.auto-switch.on{background:#0284c7}
+.auto-switch .auto-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,0.2);transition:left .25s}
+.auto-switch.on .auto-knob{left:25px}
+.auto-switch.blocked{opacity:.45;cursor:not-allowed}
+.auto-status{font-size:14px;font-weight:800;color:#64748b}
+.auto-status.blocked{color:#dc2626;font-weight:800}
+.auto-status.on{color:#0284c7}
+.auto-qty-box{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.auto-save{margin-top:6px}
+/* 管理员 */
+.admin-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.admin-head .t{font-size:15px;font-weight:700;color:#0f172a;}
+body.dark .admin-head .t{color:#e2e8f0}
+.period-tabs{display:flex;gap:6px;margin-bottom:14px}
+/* 2026.8.4修复：去transition:all（12.16报修闪动同类问题：过渡动画+渐变=切tab色块闪），禁点击高亮 */
+.ptab{flex:1;padding:9px 0;border:none;border-radius:12px;background:#eef2f7;color:#64748b;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.dark .ptab{background:rgba(30,41,59,0.7);color:#94a3b8}
+.ptab.on{background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;box-shadow:0 4px 12px rgba(2,132,199,0.3)}
+/* 2026.8.5修复：body.dark .ptab特异性(0,2,1)高于.ptab.on(0,2,0)，夜间选中按钮被深色覆盖=蓝色失效，需显式夜间active规则 */
+body.dark .ptab.on{background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;box-shadow:0 4px 12px rgba(2,132,199,0.3)}
+.summary-label{font-size:13px;color:#64748b;margin-bottom:10px;font-weight:600}
+/* 未申领科室提醒（2026.8.11业务方需求：一眼看出哪个科室没领水，好针对性打电话催） */
+.missing-card{background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+body.dark .missing-card{background:rgba(217,119,6,0.15);border-color:rgba(251,146,60,0.4)}
+.missing-title{font-size:13px;font-weight:700;color:#c2410c;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+body.dark .missing-title{color:#fcd34d}
+.missing-tags{display:flex;flex-wrap:wrap;gap:6px}
+.missing-tag{background:#fff;border:0.5px solid #fdba74;color:#9a3412;font-size:12px;font-weight:600;padding:3px 10px;border-radius:14px}
+/* 不订水科室（2026.12.01业务方：单列一栏，别把明确不要的当成还没报） */
+.cancel-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+body.dark .cancel-card{background:rgba(148,163,184,0.12);border-color:rgba(148,163,184,0.3)}
+.cancel-title{font-size:13px;font-weight:700;color:#475569;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+body.dark .cancel-title{color:#cbd5e1}
+.cancel-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cancel-tag{background:#fff;border:0.5px solid #e2e8f0;color:#64748b;font-size:12px;font-weight:600;padding:3px 10px;border-radius:14px}
+body.dark .cancel-tag{background:rgba(255,255,255,0.08);color:#cbd5e1;border-color:rgba(148,163,184,0.3)}
+body.dark .missing-tag{background:rgba(255,255,255,0.08);color:#fcd34d;border-color:rgba(251,146,60,0.4)}
+.missing-ok{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;color:#15803d;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+body.dark .missing-ok{background:rgba(34,197,94,0.12);border-color:rgba(74,222,128,0.35);color:#4ade80}
+.spin{display:inline-block;animation:rot .6s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.wt-table{width:100%;border-collapse:collapse;font-size:13px}
+.wt-table th{background:#f1f5f9;color:#475569;font-weight:600;padding:9px 8px;text-align:left;font-size:12px;white-space:nowrap;}
+body.dark .wt-table th{background:rgba(15,23,42,0.6);color:#94a3b8}
+.wt-table td{padding:9px 8px;border-bottom:0.5px solid rgba(0,0,0,0.05);color:#334155;vertical-align:middle;}
+body.dark .wt-table td{color:#cbd5e1;border-bottom-color:rgba(255,255,255,0.05)}
+.wt-table tr:last-child td{border-bottom:none}
+.wt-table .qty-cell{font-weight:800;color:#0284c7;font-size:15px;width:54px;text-align:center;white-space:nowrap;padding-left:0;padding-right:0}
+.wt-table th.qty-h{width:54px;text-align:center}
+.wt-table .qty-cell.none{font-weight:700;color:#94a3b8;font-size:15px;letter-spacing:0.5px}
+.wt-table .qty-cell.pick{cursor:pointer}
+.wt-table .qty-cell.pick:active{background:rgba(2,132,199,0.12)}
+.wt-total td{font-weight:800;color:#0f172a;background:#f8fafc}
+body.dark .wt-total td{color:#f1f5f9;background:rgba(15,23,42,0.4)}
+/* 周期明细（Excel形式）：每个领水日一块+合计，最下总计（2026.8.12业务方需求） */
+/* 2026.8.12晚改版：矩阵形式=和Excel一样，行=科室、列=领水日、横向滑动；此CSS保留兼容 */
+.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(2,132,199,0.14);border-radius:12px;background:rgba(255,255,255,0.6)}
+body.dark .hscroll{background:rgba(15,23,42,0.35);border-color:rgba(2,132,199,0.25)}
+.wt-table.matrix{width:max-content;min-width:100%;border-collapse:collapse;margin:0}
+.wt-table.matrix th,.wt-table.matrix td{white-space:nowrap;text-align:center;padding:7px 11px;font-size:13px;border-bottom:1px solid #cbd5e1}
+body.dark .wt-table.matrix th,body.dark .wt-table.matrix td{border-bottom-color:rgba(255,255,255,0.18)}
+.wt-table.matrix th{background:rgba(2,132,199,0.09);color:#0284c7;font-weight:700}
+body.dark .wt-table.matrix th{color:#7dd3fc}
+.wt-table.matrix tr:last-child td{border-bottom:none}
+.wt-table.matrix .col-dept{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:700;color:#334155;box-shadow:2px 0 0 rgba(0,0,0,0.04)}
+body.dark .wt-table.matrix .col-dept{background:#1e293b;color:#e2e8f0}
+.wt-table.matrix th.col-dept{background:#f0f9ff}
+body.dark .wt-table.matrix th.col-dept{background:rgba(2,132,199,0.2)}
+.wt-table.matrix .wt-total td{background:#e0f2fe;color:#0284c7}
+.wt-table.matrix .wt-total td.col-dept{background:#bae6fd}
+body.dark .wt-table.matrix .wt-total td{background:rgba(2,132,199,0.35);color:#7dd3fc}
+body.dark .wt-table.matrix .wt-total td.col-dept{background:rgba(2,132,199,0.5)}
+.grand-total{text-align:center;font-weight:800;font-size:16px;color:#0f172a;background:linear-gradient(135deg,rgba(2,132,199,0.14),rgba(2,132,199,0.05));border-radius:12px;padding:14px;margin:8px 0}
+body.dark .grand-total{color:#f1f5f9}
+/* 本科室本周合计（2026.9.23业务方需求：职工也要看得见报了几桶；各科只看各科自己的） */
+.dept-total-block{margin-top:12px;background:linear-gradient(135deg,rgba(2,132,199,0.12),rgba(2,132,199,0.04));border-radius:14px;padding:14px;text-align:center}
+body.dark .dept-total-block{background:linear-gradient(135deg,rgba(2,132,199,0.28),rgba(2,132,199,0.1))}
+.dept-total-block .dt-num{font-size:30px;font-weight:800;color:#0284c7;line-height:1.1}
+body.dark .dept-total-block .dt-num{color:#7dd3fc}
+.dept-total-block .dt-unit{font-size:14px;font-weight:700;color:#0284c7;margin-left:3px}
+body.dark .dept-total-block .dt-unit{color:#7dd3fc}
+.dept-total-block .dt-lbl{font-size:12px;color:#64748b;margin-top:4px}
+body.dark .dept-total-block .dt-lbl{color:#94a3b8}
+.picker-select{width:100%;padding:6px 8px;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;background:#fff;color:#334155;outline:none}
+/* 2026.8.5掉帧根治：13个原生select变色=系统控件重绘=卡（记忆方案），夜间保持浅色不变色 */
+/* body.dark .picker-select 规则已删除——select 白天夜间统一浅色，切换零重绘 */
+.picker-save{display:block;width:100%;margin-top:5px;padding:5px 0;border:none;border-radius:8px;background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:600;cursor:pointer}
+.picker-save.adj{background:#fef3c7;color:#92400e}
+body.dark .picker-save{background:rgba(2,132,199,0.2);color:#7dd3fc}
+body.dark .picker-save.adj{background:rgba(217,119,6,0.2);color:#fcd34d}
+.export-btn{display:block;text-align:center;padding:11px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#fff;font-size:13px;font-weight:700;text-decoration:none;margin-top:12px;box-shadow:0 4px 12px rgba(14,165,233,0.3);border:none;width:100%;cursor:pointer}
+.wbtn{padding:7px 12px;border:none;border-radius:10px;background:#eef2f7;color:#475569;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:2px;-webkit-tap-highlight-color:transparent}
+body.dark .wbtn{background:rgba(30,41,59,0.7);color:#94a3b8}
+.wbtn:disabled{opacity:0.35}
+/* 2026.8.5修复：周日期原来inline color:#0f172a夜间看不见，改class+夜间覆盖 */
+.week-nav-label{font-size:13px;font-weight:700;color:#0f172a}
+body.dark .week-nav-label{color:#e2e8f0}
+.wbtn:not(:disabled):active{transform:scale(0.94)}
+.arch-btn{padding:7px 14px;border:none;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
+.arch-btn:active{transform:scale(0.95)}
+.empty{text-align:center;padding:22px 0;color:#94a3b8;font-size:13px}
+.week-tag{display:inline-block;background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px}
+body.dark .week-tag{background:rgba(2,132,199,0.22);color:#7dd3fc}
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;cursor:pointer}
+.tab-item.active{color:#0d9488}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#0d9488,#2dd4bf);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+/* 轻提示Toast */
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:10px;font-size:14px;z-index:9999;transition:opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+/* 数量滚轮弹层 */
+.sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9990;display:none;align-items:flex-end;animation:fadeIn .2s ease-out}
+.sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;display:flex;flex-direction:column;max-height:62vh;animation:sheetUp .25s cubic-bezier(.34,1.4,.64,1)}
+body.dark .sheet{background:#1e293b}
+.sheet-title{text-align:center;font-weight:700;padding:16px 20px;border-bottom:0.5px solid rgba(0,0,0,0.06);font-size:15px;color:#0f172a;flex-shrink:0}
+body.dark .sheet-title{color:#e2e8f0;border-bottom-color:rgba(255,255,255,0.08)}
+.sheet-list{overflow-y:auto;max-height:48vh;-webkit-overflow-scrolling:touch;padding:8px 0}
+.sheet-item{padding:13px 0;text-align:center;font-size:16px;color:#475569;border-bottom:0.5px solid rgba(0,0,0,0.04);cursor:pointer;transition:background .15s}
+body.dark .sheet-item{color:#cbd5e1;border-bottom-color:rgba(255,255,255,0.05)}
+.sheet-item:active{background:#f1f5f9}
+body.dark .sheet-item:active{background:rgba(255,255,255,0.06)}
+.sheet-item.on{background:#e0f2fe;color:#0284c7;font-weight:800;font-size:19px}
+body.dark .sheet-item.on{background:rgba(2,132,199,0.25);color:#7dd3fc}
+.sheet-cancel{text-align:center;padding:15px;font-size:15px;color:#94a3b8;border-top:0.5px solid rgba(0,0,0,0.06);cursor:pointer;flex-shrink:0}
+body.dark .sheet-cancel{border-top-color:rgba(255,255,255,0.08)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+<style>@keyframes pageFade{from{opacity:0}to{opacity:1}}body{animation:pageFade .28s ease-out}</style><style>
+/* ===== 细置顶条（滚过首屏后出现）· 20261010 ===== */
+.top-strip{position:fixed;top:0;left:0;right:0;z-index:60;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);transform:translateY(-102%);transition:transform .3s cubic-bezier(.32,.72,0,1),box-shadow .3s;will-change:transform;background:linear-gradient(100deg,rgba(2,132,199,.15) 0%,rgba(14,165,233,.10) 42%,rgba(56,189,248,.09) 100%);-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);border-bottom:.5px solid rgba(2,132,199,.20)}
+.top-strip::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#0284c7,#38bdf8)}
+.top-strip.show{transform:translateY(0);box-shadow:0 6px 22px rgba(2,132,199,.13)}
+.ts-left{display:flex;align-items:center;gap:10px;min-width:0}
+.ts-ico{color:#0284c7;font-size:20px;width:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ts-name{font-size:16px;font-weight:800;letter-spacing:1px;color:#06304a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.ts-sep{width:1px;height:14px;background:#06304a;opacity:.16;flex-shrink:0}
+.ts-date{font-size:12.5px;font-weight:600;letter-spacing:.4px;color:#2a5f7d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-date em{font-style:normal;font-weight:800;color:#0284c7}
+.ts-right{display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:12.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;background:linear-gradient(135deg,rgba(2,132,199,.18),rgba(14,165,233,.12));color:#0369a1;padding:6px 13px;border-radius:20px;box-shadow:inset 0 0 0 .5px rgba(2,132,199,.22);max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.ts-right i{font-size:13px;flex-shrink:0}
+body.dark .top-strip{background:linear-gradient(100deg,rgba(2,132,199,.20) 0%,rgba(14,165,233,.13) 42%,rgba(56,189,248,.12) 100%);border-bottom-color:rgba(96,165,250,.22)}
+body.dark .ts-name{color:#dbeafe}
+body.dark .ts-date{color:#93c5fd}
+body.dark .ts-date em{color:#60a5fa}
+body.dark .ts-sep{background:#93c5fd}
+body.dark .ts-right{background:rgba(96,165,250,.18);color:#93c5fd;box-shadow:inset 0 0 0 .5px rgba(96,165,250,.28)}
+body.dark .ts-ico{color:#60a5fa}
+@media (prefers-reduced-motion:reduce){.top-strip{transition:none}}
+</style>
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="top-strip" id="tsStrip">
+  <span class="ts-left">
+    <span class="ts-ico"><i class="ri-drop-fill"></i></span>
+    <span class="ts-name">大桶水</span>
+    <span class="ts-sep"></span>
+    <span class="ts-date"></span>
+  </span>
+  <span class="ts-right"><i class="ri-checkbox-circle-fill"></i><span class="ts-val">本科室 {{ dept_total }} 桶</span></span>
+</div>
+<div class="hero">
+  <i class="ri-drop-fill hero-drop d1"></i><i class="ri-drop-fill hero-drop d2"></i><i class="ri-drop-fill hero-drop d3"></i><i class="ri-drop-fill hero-drop d4"></i><i class="ri-drop-fill hero-drop d5"></i>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-drop-fill"></i> 每周三 · 各科室领用{% if not is_current %} · 历史周查看{% endif %}</div>
+    <div class="hero-title">大桶水申领</div>
+    <div class="hero-sub">{% if is_current %}本周周期：{{ week_label }}{% else %}{{ week_label }} · 已归档（只读）{% endif %}</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="content">
+  <div class="card">
+    <div class="card-title"><i class="ri-cup-fill"></i>{{ my_name }} · 申领大桶水</div>
+    <div class="card-sub">{{ my_dept }} · 点击数量，然后提交（每周三领用）</div>
+    <div class="qty-box">
+      <span class="qty-label">本周申领</span>
+      <div class="qty-ctrl">
+        <button class="qty-btn minus" onclick="changeQty(-1)" {{ 'disabled' if not is_current else '' }}>−</button>
+        <span class="qty-num{% if not my_qty %} none{% endif %}" id="qtyNum">{% if my_qty %}{{ my_qty }}{% else %}不要{% endif %}</span>
+        <button class="qty-btn" onclick="changeQty(1)" {{ 'disabled' if not is_current else '' }}>＋</button>
+      </div>
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="submitOrder()" {{ 'disabled' if not is_current else '' }}>{% if is_current %}提 交 申 领{% else %}历史周 · 不可申领{% endif %}</button>
+    <div class="tip">{% if is_current %}提交后可在本周三前随时修改；点减到「不要」= 本周不领水{% else %}当前查看的是历史周数据，仅供查阅{% endif %}</div>
+    <!-- 本科室本周合计（2026.9.23业务方需求：大家都要看得见报了几桶） -->
+    <div class="dept-total-block" id="deptTotalBlock">
+      <div><span class="dt-num" id="deptTotalNum">{{ dept_total }}</span><span class="dt-unit">桶</span></div>
+      <div class="dt-lbl">{{ my_dept }} 本周共申领</div>
+    </div>
+  </div>
+
+  <!-- 定时订大桶水（2026.8.25业务方需求：职工可选是否定时订水、定数量，每周二早8点自动订当周水） -->
+  <div class="card auto-card">
+    <div class="card-title"><i class="ri-calendar-check-fill" style="color:#0284c7"></i>定时订大桶水</div>
+    <div class="card-sub">开启后，每周二早8点自动按数量为您订当周大桶水，无需每周手动提交</div>
+    <div class="auto-row">
+      <div class="auto-switch" id="autoSwitch" onclick="toggleAuto()">
+        <div class="auto-knob"></div>
+      </div>
+      <div class="auto-status" id="autoStatus">{% if auto_blocker %}本科室「{{ auto_blocker }}」已开启{% elif auto_enabled %}已开启{% else %}未开启{% endif %}</div>
+    </div>
+    <div class="auto-qty-box" id="autoQtyBox" {% if not auto_enabled %}style="display:none"{% endif %}>
+      <span class="qty-label">每周自动订</span>
+      <div class="qty-ctrl">
+        <button class="qty-btn minus" onclick="changeAutoQty(-1)">−</button>
+        <span class="qty-num" id="autoQtyNum">{{ auto_qty }}</span>
+        <button class="qty-btn" onclick="changeAutoQty(1)">＋</button>
+      </div>
+    </div>
+    <button class="submit-btn auto-save" id="autoSaveBtn" onclick="saveAuto()">保 存 设 置</button>
+    <div class="tip">开启后每周自动订水；如需停止请关闭开关再保存</div>
+  </div>
+
+
+  {% if is_admin %}
+  <div class="card">
+    <div class="admin-head">
+      <span class="t"><i class="ri-bar-chart-grouped-fill" style="color:#0284c7"></i> 各科室申领汇总</span>
+      <span style="display:flex;gap:8px">
+        <button class="arch-btn" onclick="refreshData()"><i class="ri-refresh-line" id="refreshIcon" style="vertical-align:-1px"></i> 刷新</button>
+        {% if is_current %}<button class="arch-btn" id="archBtn" onclick="archiveWeek()"><i class="ri-archive-fill" style="vertical-align:-1px"></i> 归档本周</button>{% else %}<button class="arch-btn" id="archBtn" style="display:none" onclick="archiveWeek()"><i class="ri-archive-fill" style="vertical-align:-1px"></i> 归档本周</button>{% endif %}
+      </span>
+    </div>
+    <div class="period-tabs">
+      <button class="ptab on" onclick="switchPeriod('week',this)">本周</button>
+      <button class="ptab" onclick="switchPeriod('quarter',this)">季度</button>
+      <button class="ptab" onclick="switchPeriod('half',this)">半年</button>
+      <button class="ptab" onclick="switchPeriod('year',this)">全年</button>
+    </div>
+    <div class="week-nav" id="weekNav" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
+      <button class="wbtn" onclick="goWeek(-1)"><i class="ri-arrow-left-s-line"></i> 上一周</button>
+      <span class="week-nav-label" id="weekNavLabel">{{ week_label }}{% if not is_current %}（历史）{% endif %}</span>
+      <button class="wbtn" onclick="goWeek(1)" id="nextWeekBtn" {% if is_current %}disabled{% endif %}>下一周 <i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <!-- 季度/半年切换（2026.8.12业务方需求：季度可选第几季、半年可选上下半年） -->
+    <div class="week-nav" id="quarterNav" style="display:none;align-items:center;justify-content:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+      <button class="wbtn" onclick="setQuarter(1)">第1季度</button>
+      <button class="wbtn" onclick="setQuarter(2)">第2季度</button>
+      <button class="wbtn" onclick="setQuarter(3)">第3季度</button>
+      <button class="wbtn" onclick="setQuarter(4)">第4季度</button>
+    </div>
+    <div class="week-nav" id="halfNav" style="display:none;align-items:center;justify-content:center;margin-bottom:10px;gap:8px">
+      <button class="wbtn" onclick="setHalf(1)">上半年</button>
+      <button class="wbtn" onclick="setHalf(2)">下半年</button>
+    </div>
+    <div class="summary-label" id="sumLabel">加载中...</div>
+    <div id="missingBox"></div>
+    <div id="cancelBox"></div>
+    <div id="sumTable"></div>
+    <button class="export-btn" id="exportBtn" onclick="exportExcel()"><i class="ri-download-2-fill" style="vertical-align:-1px"></i> 导出当前周期Excel</button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/water" class="tab-item active"><i class="ri-drop-fill"></i><span>大桶水</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+<div id="toast"></div>
+
+<!-- 下拉刷新提示（同主页交互） -->
+<div id="pullHint" style="position:fixed;top:-70px;left:50%;transform:translateX(-50%);text-align:center;padding:12px 22px;font-size:12px;color:#64748b;background:rgba(255,255,255,0.95);border-radius:20px;z-index:9999;transition:top .3s cubic-bezier(.4,0,.2,1),opacity .3s;box-shadow:0 4px 24px rgba(0,0,0,0.08);border:1px solid rgba(0,0,0,0.04);opacity:0;display:flex;align-items:center;gap:6px">
+  <i class="ri-refresh-line" id="pullIcon" style="font-size:18px;transition:transform .3s cubic-bezier(.4,0,.2,1)"></i>
+  <span id="pullText">下拉刷新</span>
+</div>
+
+<!-- 数量滚轮弹层 -->
+<div class="sheet-mask" id="qtySheet" onclick="closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-title" id="sheetTitle">修改申领桶数</div>
+    <div class="sheet-list" id="sheetList"></div>
+    <div class="sheet-cancel" onclick="closeSheet()">取消</div>
+  </div>
+</div>
+
+<script>
+var curQty = {{ my_qty }};
+var curDate = '{{ week_date }}';
+var isCurrent = {{ 1 if is_current else 0 }};
+// 轻提示（定时订水用）
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) { alert(msg); return; }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+// 定时订大桶水（2026.8.25）
+var autoEnabled = {{ 1 if auto_enabled else 0 }};
+var autoQty = {{ auto_qty }};
+var autoBlocked = {{ 'true' if auto_blocker else 'false' }};
+var autoBlocker = {{ auto_blocker | tojson }};
+function toggleAuto() {
+  if (autoBlocked) {
+    showToast('本科室已有「' + autoBlocker + '」开启定时订水，为避免重复订水，每个科室仅限一人开启。');
+    return;
+  }
+  autoEnabled = autoEnabled ? 0 : 1;
+  renderAuto();
+}
+function changeAutoQty(d) {
+  autoQty = Math.max(1, Math.min(50, autoQty + d));
+  document.getElementById('autoQtyNum').textContent = autoQty;
+}
+function renderAuto() {
+  var sw = document.getElementById('autoSwitch');
+  var st = document.getElementById('autoStatus');
+  var box = document.getElementById('autoQtyBox');
+  if (sw) sw.classList.toggle('on', !!autoEnabled);
+  if (st) { st.textContent = autoBlocked ? ('本科室「' + autoBlocker + '」已开启') : (autoEnabled ? '已开启' : '未开启'); st.classList.toggle('on', !!autoEnabled); st.classList.toggle('blocked', !!autoBlocked); }
+  if (sw) sw.classList.toggle('blocked', !!autoBlocked);
+  if (box) box.style.display = (autoEnabled && !autoBlocked) ? '' : 'none';
+}
+renderAuto();
+function saveAuto() {
+  var btn = document.getElementById('autoSaveBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '保存中...'; }
+  fetch('/api/water/auto', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({enabled: autoEnabled, qty: autoQty})
+  }).then(function(r){return r.json();}).then(function(j){
+    if (btn) { btn.disabled = false; btn.textContent = '保 存 设 置'; }
+    if (j.ok) {
+      autoEnabled = j.enabled; autoQty = j.qty;
+      document.getElementById('autoQtyNum').textContent = j.qty;
+      renderAuto();
+      showToast(j.enabled ? '已开启定时订水，每周二早8点自动订 ' + j.qty + ' 桶' : '已关闭定时订水');
+    } else { showToast(j.error || '保存失败'); }
+  }).catch(function(){ if (btn) { btn.disabled = false; btn.textContent = '保 存 设 置'; } showToast('网络错误'); });
+}
+function paintQty() {
+  var el = document.getElementById('qtyNum');
+  if (!el) return;
+  if (curQty > 0) { el.textContent = curQty; el.classList.remove('none'); }
+  else { el.textContent = '不要'; el.classList.add('none'); }
+}
+function changeQty(d) {
+  curQty = Math.max(0, Math.min(50, curQty + d));
+  paintQty();
+}
+paintQty();
+// 本科室本周合计刷新（2026.9.23）：职工提交后数字要跟着变
+function refreshDeptTotal() {
+  fetch('/api/water/summary?period=week').then(function (r) { return r.json(); }).then(function (j) {
+    var el = document.getElementById('deptTotalNum');
+    if (!el || !j || !j.ok) return;
+    if (typeof j.my_dept_total === 'number') { el.textContent = j.my_dept_total; return; }
+    if (typeof j.total === 'number') el.textContent = j.total;
+  }).catch(function () {});
+}
+function submitOrder() {
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '提交中...';
+  var fd = new FormData(); fd.append('qty', curQty);
+  fetch('/api/water/order', { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      btn.disabled = false; btn.textContent = '提 交 申 领';
+      if (j.ok) {
+        curQty = j.qty; paintQty();
+        alert(j.qty > 0 ? '申领成功：本周 ' + j.qty + ' 桶' : '已标记「不要」，本周不领水');
+        // 2026.10.27：用接口回的本科室真值（旧的 summary.total 对管理员是全站合计）
+        if (typeof j.dept_total === 'number') {
+          var dtEl = document.getElementById('deptTotalNum');
+          if (dtEl) dtEl.textContent = j.dept_total;
+        } else { refreshDeptTotal(); }
+        if ({{ 1 if is_admin else 0 }}) loadSummary('week');
+      } else { alert('提交失败：' + (j.error || '未知错误')); }
+    })
+    .catch(function (e) { btn.disabled = false; btn.textContent = '提 交 申 领'; alert('提交失败：' + e.message); });
+}
+var curPeriod = 'week';
+var curQ = Math.floor(new Date().getMonth() / 3) + 1;   // 当前季度1-4
+var curH = new Date().getMonth() < 6 ? 1 : 2;           // 当前半年1-2
+function refreshData() {
+  if (!document.getElementById('sumTable')) { toast('当前无可刷新数据'); return; }
+  var ic = document.getElementById('refreshIcon');
+  if (ic) { ic.classList.add('spin'); ic.style.pointerEvents = 'none'; }
+  loadSummary(curPeriod);   // 重新拉当前周期最新数据（SPA无整页刷新）
+  setTimeout(function () {
+    if (ic) { ic.classList.remove('spin'); ic.style.pointerEvents = ''; }
+    toast('已刷新最新数据');
+  }, 700);
+}
+function switchPeriod(p, el) {
+  if (el.classList.contains('on')) return;  // 防重入（12.16经验）
+  curPeriod = p;
+  var tabs = document.querySelectorAll('.ptab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].className = 'ptab';
+  el.className = 'ptab on';
+  document.getElementById('weekNav').style.display = (p === 'week') ? 'flex' : 'none';
+  var qn = document.getElementById('quarterNav');
+  var hn = document.getElementById('halfNav');
+  if (qn) qn.style.display = (p === 'quarter') ? 'flex' : 'none';
+  if (hn) hn.style.display = (p === 'half') ? 'flex' : 'none';
+  if (p === 'quarter') markQ();
+  if (p === 'half') markH();
+  loadSummary(p);
+}
+// 季度/半年切换（2026.8.12业务方需求：季度可选第几季、半年可选上下半年）
+function quarterDate(q) { return '2026-' + ['02', '05', '08', '11'][q - 1] + '-01'; }
+function setQuarter(q) { curQ = q; markQ(); loadSummary('quarter'); }
+function setHalf(h) { curH = h; markH(); loadSummary('half'); }
+function markQ() {
+  var btns = document.querySelectorAll('#quarterNav .wbtn');
+  for (var i = 0; i < btns.length; i++) btns[i].style.opacity = (i + 1 === curQ) ? '1' : '0.45';
+}
+function markH() {
+  var btns = document.querySelectorAll('#halfNav .wbtn');
+  for (var i = 0; i < btns.length; i++) btns[i].style.opacity = (i + 1 === curH) ? '1' : '0.45';
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtDate(d) {
+  var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+}
+function goWeek(delta) {
+  // SPA切周（2026.8.4修复闪白：不再整页跳转，只更新数据+URL，无刷新无白屏）
+  // 2026.8.4修复"下一周不好用"：=本周三应允许切回（从上周回本周），仅未来周(>)拦截
+  var d = new Date(curDate + 'T00:00:00');
+  d.setDate(d.getDate() + delta * 7);
+  var nd = fmtDate(d);
+  if (delta > 0 && nd > '{{ current_week_date }}') return;
+  curDate = nd;
+  try { history.replaceState(null, '', '/water?date=' + nd); } catch (e) {}
+  document.getElementById('weekNavLabel').textContent = nd.slice(5, 7) + '月' + nd.slice(8, 10) + '日 周三' + (nd === '{{ current_week_date }}' ? '' : '（历史）');
+  updatePageState();
+  loadSummary('week');
+}
+function updatePageState() {
+  // 切周后同步页面状态：hero标题/申领卡可用性/归档按钮
+  var isCur = (curDate === '{{ current_week_date }}');
+  var heroSub = document.querySelector('.hero-sub');
+  if (heroSub) heroSub.textContent = isCur ? '本周周期：' + curDate.slice(5, 7) + '月' + curDate.slice(8, 10) + '日 周三' : curDate.slice(5, 7) + '月' + curDate.slice(8, 10) + '日 周三 · 已归档（只读）';
+  var eyebrow = document.querySelector('.hero-eyebrow');
+  if (eyebrow) eyebrow.innerHTML = '<i class="ri-drop-fill"></i> 每周三 · 各科室领用' + (isCur ? '' : ' · 历史周查看');
+  var qbtns = document.querySelectorAll('.qty-btn');
+  for (var i = 0; i < qbtns.length; i++) qbtns[i].disabled = !isCur;
+  var sb = document.getElementById('submitBtn');
+  if (sb) { sb.disabled = !isCur; sb.textContent = isCur ? '提 交 申 领' : '历史周 · 不可申领'; }
+  if (!isCur) { var qn = document.getElementById('qtyNum'); if (qn) { qn.textContent = '—'; qn.classList.add('none'); } }
+  else { paintQty(); }
+  var ab = document.getElementById('archBtn');
+  if (ab) ab.style.display = isCur ? '' : 'none';
+  var nb = document.getElementById('nextWeekBtn');
+  if (nb) nb.disabled = isCur;
+}
+function loadSummary(p) {
+  var el = document.getElementById('sumTable');
+  document.getElementById('sumLabel').textContent = '加载中...';
+  var url = '/api/water/summary?period=' + p;
+  if (p === 'week') url += '&date=' + curDate;
+  if (p === 'quarter') url += '&date=' + quarterDate(curQ);
+  if (p === 'half') url += '&date=' + (curH === 1 ? '2026-03-01' : '2026-09-01');
+  fetch(url, { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.ok) { document.getElementById('sumLabel').textContent = '加载失败'; return; }
+      // 季度/半年/全年：日期明细（Excel形式：几月几号几科几桶+每日合计+总计）2026.8.12业务方需求
+      if (p !== 'week') {
+        document.getElementById('sumLabel').textContent = j.label;
+        var mbx = document.getElementById('missingBox');
+        if (mbx) mbx.innerHTML = '';
+        var cbx0 = document.getElementById('cancelBox');
+        if (cbx0) cbx0.innerHTML = '';
+        if (j.dates && j.dates.length) {
+          renderDaily(el, j);
+        } else {
+          el.innerHTML = '<div class="empty">暂无申领记录</div>';
+        }
+        return;
+      }
+      document.getElementById('sumLabel').textContent = j.label + ' · 合计 ' + j.total + ' 桶';
+      // 未申领科室提醒（2026.8.11业务方需求：一眼看出哪个科室没领，领了刷新自动变已领）
+      var mb = document.getElementById('missingBox');
+      if (mb) {
+        if (j.is_admin && j.missing_depts && j.missing_depts.length) {
+          var tags = '';
+          for (var m = 0; m < j.missing_depts.length; m++) {
+            var md = j.missing_depts[m];
+            tags += '<span class="missing-tag">' + esc(md.dept) + (md.staff_count ? '（' + md.staff_count + '人）' : '') + '</span>';
+          }
+          mb.innerHTML = '<div class="missing-card"><div class="missing-title"><i class="ri-alarm-warning-fill"></i>' + j.missing_depts.length + ' 个科室未申领：</div><div class="missing-tags">' + tags + '</div></div>';
+        } else if (j.is_admin) {
+          mb.innerHTML = '<div class="missing-ok"><i class="ri-checkbox-circle-fill"></i>全部科室已申领</div>';
+        } else {
+          mb.innerHTML = '';
+        }
+      }
+      // 2026.12.01业务方：点过「不要」的科室单列一栏，跟「未申领」分开
+      var cb = document.getElementById('cancelBox');
+      if (cb) {
+        if (j.is_admin && j.cancel_depts && j.cancel_depts.length) {
+          var ctags = '';
+          for (var n = 0; n < j.cancel_depts.length; n++) {
+            var cd = j.cancel_depts[n];
+            ctags += '<span class="cancel-tag">' + esc(cd.dept) + (cd.staff_count ? '（' + cd.staff_count + '人）' : '') + '</span>';
+          }
+          cb.innerHTML = '<div class="cancel-card"><div class="cancel-title"><i class="ri-close-circle-line"></i>' + j.cancel_depts.length + ' 个科室本周不订水：</div><div class="cancel-tags">' + ctags + '</div></div>';
+        } else {
+          cb.innerHTML = '';
+        }
+      }
+      // 管理员所有周都可编辑（含历史/归档周，防意外）；职工只读
+      var canPick = (p === 'week') && j.is_admin;
+      var isWeekView = (p === 'week');
+      if (!j.rows.length) { el.innerHTML = '<div class="empty">暂无申领记录</div>'; return; }
+      // 领水合计：已选领水人的科室桶数（2026.8.12业务方需求：合计栏一眼看出还有多少没领）
+      var pickedTotal = 0;
+      for (var i = 0; i < j.rows.length; i++) { if (j.rows[i].picker) pickedTotal += j.rows[i].qty; }
+      var h;
+      if (isWeekView) {
+        h = '<table class="wt-table"><tr><th>科室</th><th class="qty-h">桶数</th><th>申领人</th>' + (canPick ? '<th>领水人</th>' : '') + '</tr>';
+      } else {
+        // 季度/半年/全年：只显示科室+桶数（2026.8.12业务方需求，去掉申领人）
+        h = '<table class="wt-table"><tr><th>科室</th><th>桶数</th></tr>';
+      }
+      for (var i = 0; i < j.rows.length; i++) {
+        var r = j.rows[i];
+        if (!isWeekView) {
+          h += '<tr><td>' + esc(r.dept) + '</td><td>' + r.qty + '</td></tr>';
+          continue;
+        }
+        var qtyTxt = (r.qty > 0) ? r.qty : '不要';
+        var qtyCell = canPick
+          ? '<td class="qty-cell pick' + (r.qty > 0 ? '' : ' none') + '" onclick="adjustQty(' + i + ')">' + qtyTxt + '</td>'
+          : '<td class="qty-cell' + (r.qty > 0 ? '' : ' none') + '">' + qtyTxt + '</td>';
+        h += '<tr><td>' + esc(r.dept) + '</td>' + qtyCell + '<td style="font-size:11px;color:#64748b">' + (esc(r.users) || '<span style="color:#c3ccd8">—</span>') + '</td>';
+        if (canPick) {
+          h += '<td style="min-width:92px"><select class="picker-select" id="pk_' + i + '" onchange="savePicker(' + i + ')"><option value="">未选</option>';
+          var staff = r.staff || [];
+          for (var k = 0; k < staff.length; k++) {
+            h += '<option value="' + esc(staff[k]) + '"' + (staff[k] === r.picker ? ' selected' : '') + '>' + esc(staff[k]) + '</option>';
+          }
+          h += '</select></td>';
+        } else if (p === 'week' && r.picker) {
+          h += '<td style="font-size:12px;color:#64748b">' + esc(r.picker) + '</td>';
+        }
+        h += '</tr>';
+      }
+      if (isWeekView) {
+        if (canPick) {
+          var remain = j.total - pickedTotal;
+          h += '<tr class="wt-total"><td>合计</td><td class="qty-cell">' + j.total + '</td>' +
+               '<td style="font-size:12px;color:#0284c7">领水 ' + pickedTotal + ' 桶</td>' +
+               '<td style="font-size:12px;color:' + (remain > 0 ? '#ff5e62' : '#34c759') + '">未领 ' + remain + ' 桶</td></tr>';
+        } else {
+          h += '<tr class="wt-total"><td>合计</td><td class="qty-cell">' + j.total + '</td><td colspan="2"></td></tr>';
+        }
+      } else {
+        h += '<tr class="wt-total"><td>合计</td><td>' + j.total + '</td></tr>';
+      }
+      h += '</table>';
+      el.innerHTML = h;
+      window._sumRows = j.rows;
+    })
+    .catch(function () { document.getElementById('sumLabel').textContent = '加载失败'; });
+}
+// 周期矩阵渲染：和Excel一样，行=科室、列=领水日、横向滑动，每列合计、右下总计（2026.8.12业务方需求）
+function fmtShort(d) {
+  var p = d.split('-');
+  return parseInt(p[1], 10) + '.' + parseInt(p[2], 10);
+}
+function renderDaily(el, j) {
+  var h = '<div class="hscroll"><table class="wt-table matrix"><tr><th class="col-dept">科室</th>';
+  for (var i = 0; i < j.dates.length; i++) h += '<th>' + fmtShort(j.dates[i]) + '</th>';
+  h += '</tr>';
+  for (var r = 0; r < j.depts.length; r++) {
+    h += '<tr><td class="col-dept">' + esc(j.depts[r]) + '</td>';
+    for (var c = 0; c < j.grid[r].length; c++) {
+      var v = j.grid[r][c];
+      h += '<td>' + (v === '' || v === null ? '' : v) + '</td>';
+    }
+    h += '</tr>';
+  }
+  h += '<tr class="wt-total"><td class="col-dept">合计</td>';
+  for (var c = 0; c < j.day_totals.length; c++) h += '<td>' + j.day_totals[c] + '</td>';
+  h += '</tr></table></div>';
+  h += '<div class="grand-total"><i class="ri-bar-chart-fill" style="vertical-align:-1px"></i> 总计 ' + j.grand_total + ' 桶</div>';
+  el.innerHTML = h;
+}
+function savePicker(i) {
+  var row = window._sumRows[i];
+  var val = document.getElementById('pk_' + i).value;
+  fetch('/api/water/picker', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dept: row.dept, picker: val, date: curDate }), credentials: 'same-origin'
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.ok) {
+      row.picker = val;  // 前端同步，合计行立即更新
+      updatePickTotal();
+    }
+    toast(j.ok ? '✓ ' + row.dept + ' 领水人：' + (val || '未选') : '保存失败');
+  }).catch(function () { toast('保存失败'); });
+}
+// 合计行即时刷新：领水X桶 / 未领Y桶（2026.8.12业务方需求）
+function updatePickTotal() {
+  var rows = window._sumRows || [];
+  var total = 0, picked = 0;
+  for (var i = 0; i < rows.length; i++) {
+    total += rows[i].qty;
+    if (rows[i].picker) picked += rows[i].qty;
+  }
+  var tds = document.querySelectorAll('.wt-total td');
+  if (tds.length >= 4) {
+    tds[2].textContent = '领水 ' + picked + ' 桶';
+    tds[3].textContent = '未领 ' + (total - picked) + ' 桶';
+    tds[3].style.color = (total - picked > 0 ? '#ff5e62' : '#34c759');
+  }
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.opacity = 1;
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function () { t.style.opacity = 0; }, 1600);
+}
+function archiveWeek() {
+  if (!confirm('确认归档本周？\n归档后：职工无法再申领，页面切到新周期。\n归档周数据你仍可通过「上一周」进入修改（防意外）。')) return;
+  fetch('/api/water/archive', { method: 'POST', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      alert(j.msg || '操作失败');
+      if (j.ok) {
+        // SPA切到下一周（新周期），无刷新无闪白
+        var d = new Date(curDate + 'T00:00:00');
+        d.setDate(d.getDate() + 7);
+        curDate = fmtDate(d);
+        try { history.replaceState(null, '', '/water?date=' + curDate); } catch (e) {}
+        document.getElementById('weekNavLabel').textContent = curDate.slice(5, 7) + '月' + curDate.slice(8, 10) + '日 周三（新周期）';
+        updatePageState();
+        loadSummary('week');
+      }
+    })
+    .catch(function () { alert('操作失败'); });
+}
+function adjustQty(i) {
+  var row = window._sumRows[i];
+  window._adjRow = row;
+  document.getElementById('sheetTitle').textContent = '修改「' + row.dept + '」申领桶数（当前 ' + (row.qty > 0 ? row.qty + ' 桶' : '不要') + '）';
+  var list = document.getElementById('sheetList');
+  var h = '';
+  for (var v = 0; v <= 50; v++) {
+    h += '<div class="sheet-item' + (v === row.qty ? ' on' : '') + '" onclick="pickQty(' + v + ')">' + (v === 0 ? '不要水' : v + ' 桶') + '</div>';
+  }
+  list.innerHTML = h;
+  document.getElementById('qtySheet').style.display = 'flex';
+  // 滚到当前值居中
+  var items = list.querySelectorAll('.sheet-item');
+  if (items[row.qty]) {
+    setTimeout(function () { items[row.qty].scrollIntoView({ block: 'center' }); }, 50);
+  }
+}
+function pickQty(v) {
+  closeSheet();
+  var row = window._adjRow;
+  fetch('/api/water/adjust', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dept: row.dept, qty: v, date: curDate }), credentials: 'same-origin'
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    toast(j.msg || j.error || '操作失败');
+    if (j.ok) loadSummary('week');
+  }).catch(function () { toast('操作失败'); });
+}
+function closeSheet() {
+  document.getElementById('qtySheet').style.display = 'none';
+}
+function exportExcel() {
+  // 2026.10.14：改「另开窗口」导出。
+  // 原因：大桶水是主页壳里的 iframe 子页面，窗口顶层网址一直是主页；
+  // 原来的 fetch+blob 页面内下载会触发微信文件预览页（在WPS打开/更多），
+  // 关掉那一页时只能落回窗口顶层地址=主页，回不到大桶水（业务方实测）。
+  // 改成新窗口走文件流程后，关掉文件页时本窗口还停在大桶水。
+  // 2026.8.12：季度/半年带date参数，保证导出的是正在看的周期（所见即所得）
+  var url = '/api/water/export?period=' + curPeriod;
+  if (curPeriod === 'week') url += '&date=' + curDate;
+  if (curPeriod === 'quarter') url += '&date=' + quarterDate(curQ);
+  if (curPeriod === 'half') url += '&date=' + (curH === 1 ? '2026-03-01' : '2026-09-01');
+  if (window.SF && SF.canShare) { SF.open(url, '大桶水_' + curPeriod + '_' + curDate + '.xlsx'); return; }
+  var w = null;
+  try { w = (window.top || window).open(url, '_blank'); } catch (e) { w = null; }
+  if (w) return;                 // 新窗口打开成功：本页面不动，关掉文件页仍在大桶水
+  downloadExcelLegacy(url);      // 新窗口被拦（极少见）→ 回退原来的页面内下载
+}
+function downloadExcelLegacy(url) {
+  // 原「页面内下载」兜底（2026.8.12 版）：fetch 拿 blob + a.download 触发保存
+  fetch(url, { credentials: 'same-origin' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('导出失败');
+      return r.blob();
+    })
+    .then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'water_' + curPeriod + '_' + curDate + '.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    })
+    .catch(function (e) { alert(e.message); });
+}
+// 下拉刷新（同主页交互，触发SPA局部刷新不整页跳转）
+(function(){
+  var startY = 0, pulling = false, moved = 0;
+  var pr = document.getElementById('pullHint');
+  if (!pr) return;
+  var icon = document.getElementById('pullIcon');
+  var txt = document.getElementById('pullText');
+  document.addEventListener('touchstart', function(e){
+    if (window.scrollY > 5) return;
+    startY = e.touches[0].clientY;
+    pulling = true; moved = 0;
+  }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if (!pulling) return;
+    var dy = e.touches[0].clientY - startY;
+    if (dy > 0) {
+      moved = dy;
+      var pct = Math.min(dy / 80, 1);
+      pr.style.opacity = Math.min(pct * 1.5, 1);
+      pr.style.top = Math.min(dy - 70, 10) + 'px';
+      icon.style.transform = 'rotate(' + (pct * 360) + 'deg)';
+      txt.textContent = dy > 80 ? '松开刷新' : '下拉刷新';
+    }
+  }, {passive: true});
+  document.addEventListener('touchend', function(){
+    if (!pulling) return;
+    pulling = false;
+    if (moved > 80) {
+      txt.textContent = '刷新中…';
+      icon.style.animation = 'rot .6s linear infinite';
+      pr.style.top = '10px'; pr.style.opacity = '1';
+      setTimeout(function(){
+        pr.style.opacity = '0'; pr.style.top = '-70px';
+        icon.style.animation = ''; icon.style.transform = 'rotate(0deg)';
+        refreshData();
+      }, 400);
+    } else {
+      pr.style.opacity = '0'; pr.style.top = '-70px';
+      icon.style.transform = 'rotate(0deg)';
+    }
+  }, {passive: true});
+})();
+{% if is_admin %}loadSummary('week');{% endif %}
+</script>
+<script>
+/* 细置顶条：滚过首屏后出现 · 20261010 */
+(function(){
+  var strip=document.getElementById('tsStrip'); if(!strip) return;
+  var dEl=strip.querySelector('.ts-date'), vEl=strip.querySelector('.ts-val');
+  var T=130, shown=false, W='日一二三四五六'.split('');
+  function paint(){
+    try{
+      var t=new Date();
+      if(dEl){ dEl.innerHTML=(t.getMonth()+1)+'月'+t.getDate()+'日 <em>周'+W[t.getDay()]+'</em>'; }
+      if(vEl){
+      var d=document.getElementById('deptTotalNum');
+      var s2=d?(d.textContent||'').trim():'';
+      vEl.textContent = s2 ? ('本科室 '+s2+' 桶') : vEl.textContent;
+}
+    }catch(e){}
+  }
+  function upd(){
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    var want=y>T;
+    if(want!==shown){ shown=want; strip.classList.toggle('show',want); if(want) paint(); }
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd,{passive:true});
+  setTimeout(upd,300);
+})();
+</script>
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

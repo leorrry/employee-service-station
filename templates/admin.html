@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>后台管理 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 104px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+.nav-bar{background:rgba(242,245,249,0.92);padding: calc(50px + var(--sat, 0px)) 20px 12px;transition:background .35s}
+body.dark .nav-bar{background:rgba(15,23,42,0.92)}
+.nav-top{display:flex;justify-content:space-between;align-items:center}
+.nav-title{font-size:29px;font-weight:700;color:#0f172a;letter-spacing:-0.6px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff2d55,#ff6482);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(255,45,85,0.15)}
+
+/* 四大入口磁贴 */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px 16px 0}
+.tile{position:relative;height:116px;border-radius:21px;padding:15px 16px;color:#fff;text-decoration:none;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px rgba(15,23,42,.13);transition:transform .2s cubic-bezier(.22,.9,.35,1),box-shadow .2s;-webkit-tap-highlight-color:transparent;animation:tileIn .42s cubic-bezier(.22,.9,.35,1) both}
+.tile:nth-child(1){animation-delay:.02s}
+.tile:nth-child(2){animation-delay:.06s}
+.tile:nth-child(3){animation-delay:.10s}
+.tile:nth-child(4){animation-delay:.14s}
+.tile:active{transform:scale(.955);box-shadow:0 3px 10px rgba(15,23,42,.16)}
+.tile .wm{position:absolute;right:-16px;bottom:-20px;font-size:92px;opacity:.14;line-height:1;pointer-events:none}
+.tile .ico{font-size:23px;line-height:1;opacity:.96;position:relative}
+.tile .tt{font-size:15.5px;font-weight:700;letter-spacing:.5px;position:relative}
+.tile .go{position:absolute;right:13px;top:14px;font-size:15px;opacity:.6}
+.t-perm{background:linear-gradient(142deg,#ffb340,#ff8a00 52%,#f4511e)}
+.t-acct{background:linear-gradient(142deg,#ff6b6b,#ff2d55 52%,#d81b60)}
+.t-dev{background:linear-gradient(142deg,#8b7cff,#5b52d8 52%,#4527a0)}
+.t-vac{background:linear-gradient(142deg,#59dd7c,#2fc15a 52%,#00926d)}
+
+/* 在线用户 */
+.sec-card{background:rgba(255,255,255,0.86);border-radius:20px;padding:15px 16px 8px;margin:14px 16px 0;box-shadow:0 4px 14px rgba(15,23,42,.055);border:0.5px solid rgba(255,255,255,.7);transition:background .35s,border-color .35s;animation:tileIn .42s cubic-bezier(.22,.9,.35,1) .18s both}
+body.dark .sec-card{background:rgba(30,41,59,.86);border-color:rgba(255,255,255,.05)}
+.sec-title{font-size:13px;font-weight:600;color:#475569;display:flex;align-items:center;gap:6px;margin-bottom:4px;transition:color .35s}
+body.dark .sec-title{color:#94a3b8}
+.online-pill{margin-left:auto;font-size:11.5px;color:#34c759;font-weight:700;background:rgba(52,199,89,.11);padding:3px 9px;border-radius:8px}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:0.5px solid rgba(0,0,0,0.045);font-size:14px;transition:border-color .35s}
+.list-item:last-child{border-bottom:none}
+body.dark .list-item{border-bottom-color:rgba(255,255,255,.045)}
+.list-item .info{color:#0f172a;flex:1;min-width:0;transition:color .35s}
+body.dark .list-item .info{color:#e2e8f0}
+.list-item .info small{color:#8e8e93;margin-left:6px;transition:color .35s}
+body.dark .list-item .info small{color:#64748b}
+@keyframes tileIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+</style>
+<link id="stationMobileLayout" rel="stylesheet" href="/static/station-mobile-20261127-v3.css">
+</head>
+<body>
+<a class="station-back-button station-standalone-back" data-my-return href="/my" aria-label="返回我的"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></a>
+<script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="nav-bar">
+  <div class="nav-top">
+    <div class="nav-title">后台管理</div>
+    <div class="nav-avatar">管</div>
+  </div>
+</div>
+
+<div class="tiles">
+  <a class="tile t-perm" href="/admin/permissions">
+    <i class="ri-shield-keyhole-fill wm"></i><i class="ri-shield-keyhole-fill ico"></i>
+    <i class="ri-arrow-right-s-line go"></i>
+    <span class="tt">权限管理</span>
+  </a>
+  <a class="tile t-acct" href="/admin/accounts">
+    <i class="ri-team-fill wm"></i><i class="ri-team-fill ico"></i>
+    <i class="ri-arrow-right-s-line go"></i>
+    <span class="tt">账号管理</span>
+  </a>
+  <a class="tile t-dev" href="/admin/devices">
+    <i class="ri-smartphone-fill wm"></i><i class="ri-smartphone-fill ico"></i>
+    <i class="ri-arrow-right-s-line go"></i>
+    <span class="tt">设备绑定</span>
+  </a>
+  <a class="tile t-vac" href="/admin/vacations">
+    <i class="ri-umbrella-fill wm"></i><i class="ri-umbrella-fill ico"></i>
+    <i class="ri-arrow-right-s-line go"></i>
+    <span class="tt">假期管理</span>
+  </a>
+</div>
+
+<div class="sec-card">
+  <div class="sec-title"><i class="ri-user-follow-fill" style="color:#34c759"></i> 在线用户
+    <span id="onlineCount" class="online-pill">-- 人</span>
+  </div>
+  <div id="onlineList"><div style="text-align:center;padding:12px;color:#8e8e93;font-size:13px">加载中...</div></div>
+</div>
+
+<script>
+// 在线用户（30秒刷新）
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function loadOnline(){
+  fetch('/api/online_detail').then(function(r){return r.json()}).then(function(d){
+    if(!d.ok) return;
+    var c=document.getElementById('onlineCount');
+    if(c) c.textContent=d.count+' 人';
+    var box=document.getElementById('onlineList');
+    if(!box) return;
+    if(!d.users.length){
+      box.innerHTML='<div style="text-align:center;padding:12px;color:#8e8e93;font-size:13px">暂无人在线</div>';
+      return;
+    }
+    var html='';
+    d.users.forEach(function(u){
+      html+='<div class="list-item"><div class="info">'+escHtml(u.name)+(u.dept?'<small>'+escHtml(u.dept)+'</small>':'')+'</div><span style="color:#34c759;font-size:12px;flex-shrink:0">'+escHtml(u.last_active)+' 活跃</span></div>';
+    });
+    box.innerHTML=html;
+  }).catch(function(){});
+}
+loadOnline();
+setInterval(loadOnline,30000);
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

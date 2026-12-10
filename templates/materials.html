@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>物料查询 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+
+/* iOS大标题导航 */
+.nav-bar{
+  background:rgba(242,245,249,0.92);
+  
+  
+  padding: calc(50px + var(--sat, 0px)) 20px 10px;
+  position:sticky;top:0;z-index:50;
+  border-bottom:0.5px solid rgba(0,0,0,0.05);
+  transition:background .35s;
+}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:2px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-subtitle{font-size:13px;color:#8e8e93;margin-bottom:12px;font-weight:400;transition:color .35s}
+body.dark .nav-subtitle{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#007aff,#00a2ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(0,122,255,0.15)}
+
+/* iOS搜索框 */
+.search-wrap{position:relative;margin-bottom:4px}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px;pointer-events:none;z-index:1}
+.search-wrap input{
+  width:100%;padding:10px 12px 10px 36px;
+  background:rgba(118,118,128,0.12);
+  border:none;border-radius:10px;
+  font-size:15px;font-family:inherit;
+  outline:none;color:#0f172a;
+  transition:background .2s;
+}
+.search-wrap input:focus{background:rgba(118,118,128,0.18)}
+.search-wrap input::placeholder{color:#8e8e93}
+body.dark .search-wrap input{background:rgba(118,118,128,0.24);color:#f1f5f9}
+body.dark .search-wrap input::placeholder{color:#636366}
+
+/* 搜索结果信息行 */
+.result-info{
+  padding:16px 20px 4px;
+  font-size:13px;color:#8e8e93;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:color .35s;
+}
+body.dark .result-info{color:#636366}
+.result-info a{color:#007aff;text-decoration:none;font-weight:500;}
+
+/* 分类section标题 */
+.cat-header{
+  padding:20px 20px 6px;
+  font-size:13px;font-weight:600;
+  color:#8e8e93;text-transform:uppercase;
+  letter-spacing:0.5px;
+  transition:color .35s;
+}
+body.dark .cat-header{color:#636366}
+
+/* 物料卡片 - iOS风格毛玻璃 */
+.mat-card{
+  background:rgba(255,255,255,0.85);
+  
+  
+  border-radius:14px;
+  margin:0 16px 8px;
+  padding:14px 16px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.03);
+  border:0.5px solid rgba(255,255,255,0.7);
+  cursor:pointer;
+  display:flex;align-items:center;
+  transition:background .15s,transform .15s,border-color .35s,background .35s;
+  animation:fadeUp .35s ease-out both;
+  -webkit-tap-highlight-color:transparent;
+}
+.mat-card:active{transform:scale(0.97);background:rgba(0,0,0,0.02)}
+body.dark .mat-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+body.dark .mat-card:active{background:rgba(255,255,255,0.05)}
+
+/* 编码标识 - iOS风格角标 */
+.mat-badge{
+  width:64px;flex-shrink:0;
+  font-size:11px;font-family:"SF Mono",monospace;
+  color:#8e8e93;
+  padding:4px 6px;
+  background:rgba(118,118,128,0.08);
+  border-radius:6px;
+  text-align:center;
+  margin-right:12px;
+  transition:color .35s,background .35s;
+}
+body.dark .mat-badge{color:#64748b;background:rgba(118,118,128,0.12)}
+
+/* 信息区域 */
+.mat-info{flex:1;min-width:0}
+.mat-name{font-size:15px;font-weight:500;color:#0f172a;transition:color .35s}
+body.dark .mat-name{color:#f1f5f9}
+.mat-meta{font-size:12px;color:#94a3b8;margin-top:2px;transition:color .35s}
+body.dark .mat-meta{color:#64748b}
+
+/* 规格文本 */
+.mat-spec{
+  font-size:12px;color:#64748b;margin-top:2px;
+  transition:color .35s;
+}
+body.dark .mat-spec{color:#64748b}
+
+/* 单位标签 */
+.mat-unit{
+  font-size:12px;color:#94a3b8;
+  background:rgba(118,118,128,0.06);
+  padding:3px 10px;border-radius:12px;
+  flex-shrink:0;margin-left:8px;
+  transition:color .35s,background .35s;
+}
+body.dark .mat-unit{color:#64748b;background:rgba(118,118,128,0.1)}
+
+/* 分页 - iOS风格 */
+.pagination{
+  display:flex;justify-content:center;align-items:center;gap:6px;
+  padding:16px 16px 8px;flex-wrap:wrap;
+}
+.pagination a{
+  padding:8px 14px;border-radius:10px;
+  font-size:13px;text-decoration:none;
+  background:rgba(255,255,255,0.85);
+  
+  color:#007aff;font-weight:500;
+  border:0.5px solid rgba(255,255,255,0.5);
+  transition:all .2s;
+}
+body.dark .pagination a{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.pagination a:active{transform:scale(0.92)}
+.pagination .cur{background:#007aff;color:#fff;border-color:#007aff;box-shadow:0 2px 8px rgba(0,122,255,0.2)}
+.pagination .ellipsis{padding:8px 4px;color:#94a3b8;font-size:13px;}
+
+/* Toast提示 - iOS底部弹出 */
+.toast-wrap{position:fixed;left:0;right:0;bottom:120px;display:flex;justify-content:center;pointer-events:none;z-index:999}
+.toast{
+  background:rgba(0,0,0,0.78);
+  
+  
+  color:#fff;font-size:14px;font-weight:500;
+  padding:10px 24px;border-radius:12px;
+  opacity:0;transform:translateY(20px) scale(0.95);
+  transition:opacity .25s,transform .25s;
+}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 动画 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+/* 淡入动画 - 所有卡片同步淡入 */
+
+/* 无结果 */
+.empty-state{text-align:center;padding:60px 20px;color:#94a3b8}
+body.dark .empty-state{color:#64748b}
+.empty-state i{font-size:48px;color:#cbd5e1;margin-bottom:12px;display:block}
+body.dark .empty-state i{color:#334155}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- iOS大标题导航 -->
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">物料查询</div>
+      <div class="nav-subtitle">共 {{ total }} 条物料</div>
+    </div>
+    <div class="nav-avatar">管</div>
+  </div>
+  <form action="/materials" method="get" class="search-wrap" id="searchForm">
+    <i class="ri-search-line"></i>
+    <input type="text" name="q" placeholder="搜索编码、名称或分类" value="{{ q or '' }}" autocomplete="off">
+  </form>
+</div>
+
+{% if q %}
+<div class="result-info">
+  <span>搜索结果 "{{ q }}" · {{ total }} 条</span>
+  <a href="/materials">清除</a>
+</div>
+{% endif %}
+
+{% if materials %}
+  {% set last_cat = namespace(val='') %}
+  {% for m in materials %}
+    {% if m.category and m.category != last_cat.val %}
+    {% set last_cat.val = m.category %}
+    <div class="cat-header">{{ m.category }}</div>
+    {% endif %}
+    <div class="mat-card" onclick="copyMat('{{ m.code }}','{{ m.name|e }}')">
+      <div class="mat-badge">{{ m.code }}</div>
+      <div class="mat-info">
+        <div class="mat-name">{{ m.name }}</div>
+        {% if m.category %}<div class="mat-meta">{{ m.category }}</div>{% endif %}
+        {% if m.spec %}<div class="mat-spec">{{ m.spec }}</div>{% endif %}
+      </div>
+      {% if m.unit %}<div class="mat-unit">{{ m.unit }}</div>{% endif %}
+    </div>
+  {% endfor %}
+
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    {% if page > 1 %}
+    <a href="/materials?q={{ q }}&page={{ page-1 }}"><i class="ri-arrow-left-s-line"></i></a>
+    {% endif %}
+    {% for p in range(1, total_pages+1) %}
+      {% if p == page %}
+      <a class="cur" href="/materials?q={{ q }}&page={{ p }}">{{ p }}</a>
+      {% elif p <= 2 or p >= total_pages-1 or (p >= page-2 and p <= page+2) %}
+      <a href="/materials?q={{ q }}&page={{ p }}">{{ p }}</a>
+      {% elif p == 3 and page > 4 or p == total_pages-2 and page < total_pages-3 %}
+      <span class="ellipsis">⋯</span>
+      {% endif %}
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="/materials?q={{ q }}&page={{ page+1 }}"><i class="ri-arrow-right-s-line"></i></a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+{% else %}
+<div class="empty-state">
+  <i class="ri-inbox-line"></i>
+  {% if q %}未找到 "{{ q }}" 相关物料{% else %}暂无物料数据{% endif %}
+</div>
+{% endif %}
+
+<!-- Toast -->
+<div class="toast-wrap"><div class="toast" id="toast">已复制</div></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/materials" class="tab-item active"><i class="ri-database-2-fill"></i><span>物料</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+function copyMat(code, name) {
+  var text = code + ' ' + name;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast('已复制 ' + code);
+    }).catch(function() { fallbackCopy(text); });
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('已复制'); } catch(e) { showToast('复制失败'); }
+  document.body.removeChild(ta);
+}
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1500);
+}
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

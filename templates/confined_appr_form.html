@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>新建有限空间作业审批表 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 40px;min-height:100vh;-webkit-text-size-adjust:100%}
+body.dark{background:#0f172a}
+.fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0369a1 0%,#0284c7 45%,#0ea5e9 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark .fhero{background:linear-gradient(135deg,#0c4a6e 0%,#075985 55%,#0e7490 100%)}
+.fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%)}
+.fhero{text-align:center}
+.ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+.fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+.fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+.wrap{padding:0 12px}
+.scroll{overflow-x:visible!important;padding-bottom:0}
+.ptbl{table-layout:fixed;width:100%;border:1px solid #1e293b}
+.ptbl td,.ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+.ptbl .lb{white-space:normal;font-size:11px;line-height:1.3}
+.ptbl .vl{white-space:normal}
+.in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent}
+.in:focus{border-color:#0284c7;background:#fff}
+body.dark .in:focus{background:rgba(30,41,59,0.9)}
+.ptbl .sect{background:#e0f2fe;font-weight:800;letter-spacing:4px;text-align:center;color:#0369a1;padding:8px 4px!important}
+body.dark .ptbl .sect{background:rgba(3,105,161,0.15)}
+.ptbl .lb{background:#fff}
+body.dark .ptbl .lb{background:rgba(15,23,42,0.5)}
+.ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+.ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+.ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+.ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+.ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+.ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+body.dark .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark .ptbl .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark .ptbl .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+.ptbl .meas-row td{padding:3px 2px;font-size:11px}
+.ptbl .mk-cell{text-align:center;vertical-align:middle}
+.dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px}
+body.dark .dt-wrap{border-color:#334155;background:#1e293b}
+.dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:none;appearance:none;opacity:0}
+.dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+.dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+.dt-wrap.has-val .dt-icon,.dt-wrap.has-val .dt-hint{display:none}
+.dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+.req{color:#dc2626;font-weight:800}
+.auto{color:#16a34a;font-weight:700}
+.submit-btn{position:static;width:100%;display:block;margin:16px 0 4px;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800}
+.submit-btn:disabled{opacity:.5}
+.note{font-size:11px;color:#64748b;line-height:1.8;margin:8px 2px 0}
+body.dark .note{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="fhero">
+  <a class="fback" href="/confined/appr"><i class="ri-arrow-left-line"></i> 返回</a>
+  <div class="ftitle"><i class="ri-clipboard-line"></i> 有限空间作业审批表</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="fa" action="/confined/appr/create" method="POST">
+<div class="scroll">
+<table class="ptbl" style="table-layout:fixed">
+  <colgroup>
+    <col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%">
+  </colgroup>
+  <tr><td colspan="6" class="sect">有 限 空 间 作 业 审 批 表</td></tr>
+  <tr class="tb-row1">
+    <td class="lb">申请科室<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+    <td class="lb">作业编号<span class="req">*</span></td>
+    <td class="vl"><input class="in" name="work_no" placeholder="可留空自动生成"></td>
+    <td class="lb">工程编号</td>
+    <td class="vl"><input class="in" name="project_no" placeholder="工程编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业地点<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_place" placeholder="如：塔山水池"></td>
+    <td class="lb">作业名称<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_name" placeholder="如：塔山水池清洗"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业内容<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_content" placeholder="如：清洗消毒"></td>
+    <td class="lb">作业单位<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_unit" placeholder="劳务公司全称"></td>
+  </tr>
+  <tr>
+    <td class="lb">涉及发包<span class="req">*</span></td>
+    <td class="vl" style="text-align:center">
+      <label style="margin:0 3px"><input type="radio" name="involved" value="是" style="width:auto">是</label>
+      <label style="margin:0 3px"><input type="radio" name="involved" value="否" style="width:auto">否</label>
+    </td>
+    <td class="lb">发包单位</td>
+    <td colspan="3" class="vl"><input class="in" name="contract_unit" placeholder="发包单位全称"></td>
+  </tr>
+  <tr>
+    <td class="lb">申请时间<span class="req">*</span></td>
+    <td colspan="2" class="vl"><span class="dt-wrap" style="width:100%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="apply_time"><span class="dt-hint">点击选择时间</span></span></td>
+    <td class="lb">现场负责人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="site_leader" placeholder="劳务领工"></td>
+  </tr>
+  <tr>
+    <td class="lb">监护人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="guard" placeholder="劳务领工+施工管理人员"></td>
+    <td class="lb">作业人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="operator" value="{{ disp }}" placeholder="劳务人员（55周岁以下）"></td>
+  </tr>
+  <tr>
+    <td class="lb">安全交底人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in auto" name="discloser" value="{{ disp }}" placeholder="施工管理人员"></td>
+    <td class="lb">接受交底人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="discloser_to" placeholder="劳务人员（55周岁以下）"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业时间<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <span style="font-size:10px">自</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="start_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">至</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="end_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">止</span>
+    </td>
+  </tr>
+  <tr><td colspan="6" class="sect">作 业 现 场 情 况 说 明</td></tr>
+  <tr>
+    <td class="lb">有限空间结构<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="structure" placeholder="如 3m*2m*2m"></td>
+    <td class="lb">性质<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="nature" placeholder="如:现场存在窒息/中毒/其他"></td>
+  </tr>
+  <tr>
+    <td class="lb">检查井(座)<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="well" placeholder="如 1"></td>
+    <td class="lb">现场环境<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="site_env" placeholder="如:潜水/动火/高处/临时用电等"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">安 全 防 护 措 施</td></tr>
+  <tr>
+    <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全防护措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th>
+  </tr>
+  {% for m in measures %}
+  <tr class="meas-row">
+    <td class="vl">{{ loop.index }}</td>
+    <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+    <td class="vl mk-cell">
+      {% if loop.index==11 %}
+        <input class="in" name="other_measures" placeholder="无" style="width:100%">
+      {% else %}
+        <span class="mk" data-name="m_{{ loop.index }}" data-st=""><i class="ri-close-line"></i></span>
+        <input type="hidden" name="m_{{ loop.index }}" value="">
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+  <tr><td class="lb">科室负责人意见<span class="req">*</span></td><td colspan="5" class="vl" style="text-align:left;color:#94a3b8">待科室负责人审批</td></tr>
+  <tr><td class="lb">安全部意见<span class="req">*</span></td><td colspan="5" class="vl" style="text-align:left;color:#94a3b8">待安全部负责人审批</td></tr>
+  <tr><td class="lb">安全总监意见<span class="req">*</span></td><td colspan="5" class="vl" style="text-align:left;color:#94a3b8">待李四审批</td></tr>
+  <tr><td class="lb">分管领导意见<span class="req">*</span></td><td colspan="5" class="vl" style="text-align:left;color:#94a3b8">待分管领导审批</td></tr>
+</table>
+</div>
+<button type="submit" class="submit-btn" id="btn_appr"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#dc2626">*</span> 为必填项 · 提交后 → 科室负责人 → 安全部负责人 → 李四 → 分管领导 → 完工验收</div>
+</form>
+</div>
+<script>
+var _fa=document.getElementById('form_appr')||document.querySelector('form');
+function isApprValid(){
+  var f=document.querySelector('form');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('work_place')) return false;
+  if(!v('work_name')) return false;
+  if(!v('work_content')) return false;
+  if(!v('work_unit')) return false;
+  if(!f.querySelector('input[name="involved"]:checked')) return false;
+  if(!v('apply_time')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  if(!v('site_leader')) return false;
+  if(!v('guard')) return false;
+  if(!v('structure')) return false;
+  if(!v('nature')) return false;
+  if(!v('well')) return false;
+  if(!v('site_env')) return false;
+  for(var i=1;i<=10;i++){ var h=f.querySelector('[name="m_'+i+'"]'); if(!h || h.value==='') return false; }
+  return true;
+}
+function updateBtn(){
+  var b=document.getElementById('btn_appr');
+  if(b) b.disabled=!isApprValid();
+}
+function bindLive(){
+  var f=document.querySelector('form');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateBtn);
+    el.addEventListener('change', updateBtn);
+    if(el.type==='datetime-local'){ el.addEventListener('change', function(){ var w=el.closest('.dt-wrap'); if(w) w.classList.toggle('has-val', !!el.value); }); }
+  });
+  f.querySelectorAll('.mk').forEach(function(mk){
+    mk.addEventListener('click', function(){ setTimeout(updateBtn, 0); });
+  });
+}
+bindLive(); updateBtn();
+document.querySelector('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!isApprValid()){ alert('请填完所有必填项（红色*）再提交！'); updateBtn(); return; }
+  var btn=document.getElementById('btn_appr');
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(this);
+  fetch('/confined/appr/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/confined/appr/'+j.id; }
+      else { alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='提交审批'; }
+    });
+});
+/* 措施三态切换 */
+document.querySelectorAll('.mk').forEach(function(el){
+  el.addEventListener('click', function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){ st='1'; el.textContent='√'; el.classList.add('ok'); el.classList.remove('no'); }
+    else if(st==='1'){ st='0'; el.textContent='×'; el.classList.add('no'); el.classList.remove('ok'); }
+    else { st=''; el.textContent=''; el.classList.remove('ok','no'); }
+    el.setAttribute('data-st',st);
+    if(hid) hid.value=st;
+  });
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

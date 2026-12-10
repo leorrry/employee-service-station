@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>消消乐 - 职工娱乐</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+body.dark{background:#0f172a}
+.top{display:flex;align-items:center;padding:14px 16px 6px;gap:12px}
+.top .t-title{font-size:20px;font-weight:800;color:#0f172a;transition:color .35s}
+body.dark .top .t-title{color:#f1f5f9}
+.back-link{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.05);color:#0f172a;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;flex-shrink:0}
+body.dark .back-link{background:rgba(255,255,255,0.08);color:#f1f5f9}
+.score-bar{display:flex;gap:10px;padding:6px 16px}
+.score-box{flex:1;background:rgba(0,0,0,0.05);border-radius:14px;padding:8px 12px;text-align:center;position:relative;overflow:hidden}
+body.dark .score-box{background:rgba(255,255,255,0.06)}
+.score-box .lb{font-size:11px;color:#94a3b8}
+.score-box .vl{font-size:18px;font-weight:800;color:#0f172a;transition:color .35s}
+body.dark .score-box .vl{color:#f1f5f9}
+.score-box .vl.best{color:#7c3aed}
+body.dark .score-box .vl.best{color:#a78bfa}
+.score-box .vl.time{color:#ef4444}
+.time-bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#f59e0b,#ef4444);width:100%;transition:width 1s linear}
+.board-wrap{display:flex;justify-content:center;padding:12px 16px}
+.board{position:relative;width:92vw;max-width:430px;height:92vw;max-height:430px;background:rgba(0,0,0,0.05);border-radius:16px;overflow:hidden}
+body.dark .board{background:rgba(255,255,255,0.06)}
+.board.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-1px)}}
+.board.shake-strong{animation:shakeStrong .5s}
+@keyframes shakeStrong{0%,100%{transform:translate(0,0)}15%{transform:translate(-5px,3px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-4px,-3px)}60%{transform:translate(4px,3px)}75%{transform:translate(-2px,1px)}}
+/* 特殊宝石引爆特效：横扫光带+全屏闪光 */
+.beam-h{position:absolute;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);border-radius:3px;z-index:33;pointer-events:none;animation:beamH .45s ease-out}
+.beam-v{position:absolute;background:linear-gradient(180deg,transparent,rgba(255,255,255,.95),transparent);border-radius:3px;z-index:33;pointer-events:none;animation:beamV .45s ease-out}
+@keyframes beamH{0%{transform:scaleX(0);opacity:1}65%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes beamV{0%{transform:scaleY(0);opacity:1}65%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.flash{position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.45) 55%,transparent);z-index:34;pointer-events:none;animation:flashOut .5s ease-out}
+@keyframes flashOut{0%{opacity:1}100%{opacity:0}}
+.gem-pos{position:absolute;left:0;top:0;transition:transform .16s ease;will-change:transform;z-index:2}
+.gem-face{width:100%;height:100%;border-radius:32%;position:relative;transition:transform .12s;
+  --c1:#fda4af;--c2:#ef4444;--c3:#b91c1c;
+  background:radial-gradient(circle at 32% 28%,var(--c1),var(--c2) 58%,var(--c3))}
+.gem-face::after{content:'';position:absolute;left:16%;top:9%;width:30%;height:17%;border-radius:50%;background:rgba(255,255,255,0.6);transform:rotate(-24deg)}
+.g0{--c1:#fda4af;--c2:#ef4444;--c3:#b91c1c}
+.g1{--c1:#fdba74;--c2:#f97316;--c3:#c2410c}
+.g2{--c1:#fde047;--c2:#eab308;--c3:#a16207}
+.g3{--c1:#86efac;--c2:#22c55e;--c3:#15803d}
+.g4{--c1:#93c5fd;--c2:#3b82f6;--c3:#1d4ed8}
+.g5{--c1:#c4b5fd;--c2:#8b5cf6;--c3:#6d28d9}
+/* 特殊宝石：横条纹/竖条纹/彩虹 */
+.gem-face.s-h{background:repeating-linear-gradient(0deg,rgba(255,255,255,.92) 0 3px,transparent 3px 8px),radial-gradient(circle at 32% 28%,var(--c1),var(--c2) 58%,var(--c3));box-shadow:0 0 8px rgba(255,255,255,.4)}
+.gem-face.s-v{background:repeating-linear-gradient(90deg,rgba(255,255,255,.92) 0 3px,transparent 3px 8px),radial-gradient(circle at 32% 28%,var(--c1),var(--c2) 58%,var(--c3));box-shadow:0 0 8px rgba(255,255,255,.4)}
+.gem-face.rainbow{background:linear-gradient(135deg,#ef4444 0%,#f97316 18%,#eab308 36%,#22c55e 54%,#3b82f6 72%,#a855f7 90%,#ec4899 100%);box-shadow:0 0 14px rgba(255,255,255,.5)}
+.gem-pos.sel .gem-face{box-shadow:0 0 0 3px #f59e0b,0 0 16px rgba(245,158,11,0.55);transform:scale(1.08)}
+.gem-face.lifted{transform:scale(1.12);box-shadow:0 8px 18px rgba(0,0,0,0.28)}
+.gem-face.boom{animation:boom .22s ease-out forwards}
+@keyframes boom{0%{transform:scale(1);opacity:1}45%{transform:scale(1.28);opacity:1}100%{transform:scale(0);opacity:0}}
+.gem-face.special-pop{animation:specialPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes specialPop{0%{transform:scale(.3);opacity:.2}50%{transform:scale(1.28);opacity:1}100%{transform:scale(1)}}
+.gem-face.hint{animation:hintPulse 1s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 2px rgba(245,158,11,.25)}50%{box-shadow:0 0 0 4px rgba(245,158,11,.95)}}
+/* 特效层 */
+.particle{position:absolute;border-radius:50%;pointer-events:none;z-index:30;animation:burst .7s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+.float{position:absolute;transform:translateX(-50%);font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);font-size:15px;pointer-events:none;z-index:31;animation:floatUp .85s ease-out forwards;white-space:nowrap}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.ring{position:absolute;border-radius:50%;border:3px solid rgba(255,255,255,.95);pointer-events:none;z-index:32;animation:ringOut .5s ease-out forwards}
+@keyframes ringOut{0%{width:8px;height:8px;opacity:1}100%{width:74px;height:74px;opacity:0}}
+.combo{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:40;font-size:30px;font-weight:900;color:#f59e0b;text-shadow:0 0 22px rgba(245,158,11,.85),0 2px 8px rgba(0,0,0,.35);text-align:center;pointer-events:none;animation:comboPop 1.05s ease-out forwards;white-space:nowrap}
+.combo small{font-size:14px;color:#fff;display:block;margin-top:2px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+@keyframes comboPop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}30%{transform:translate(-50%,-50%) scale(1.18);opacity:1}55%{transform:translate(-50%,-50%) scale(.95);opacity:1}80%{transform:translate(-50%,-50%) scale(1.05);opacity:1}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
+.tips{text-align:center;font-size:12px;color:#94a3b8;padding:8px 16px;line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:none;align-items:center;justify-content:center;z-index:99}
+.overlay.show{display:flex}
+.over-box{background:#fff;border-radius:22px;padding:30px 34px;text-align:center;max-width:80vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:fadeUp .3s ease-out}
+body.dark .over-box{background:#1e293b}
+.over-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.over-score{font-size:16px;color:#64748b;margin-bottom:6px}
+body.dark .over-score{color:#94a3b8}
+.over-score b{font-size:26px;color:#7c3aed}
+body.dark .over-score b{color:#a78bfa}
+.over-tip{font-size:13px;color:#f59e0b;margin-bottom:18px;font-weight:600}
+.over-btns{display:flex;gap:10px;justify-content:center}
+.btn{padding:11px 22px;border-radius:14px;border:0;font-size:15px;font-weight:700;cursor:pointer}
+.btn-pri{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.btn-sec{background:rgba(0,0,0,0.06);color:#0f172a}
+body.dark .btn-sec{background:rgba(255,255,255,0.1);color:#f1f5f9}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/games" class="back-link"><i class="ri-arrow-left-line"></i></a>
+  <div class="t-title">消消乐</div>
+</div>
+<div class="score-bar">
+  <div class="score-box"><div class="lb">得分</div><div class="vl" id="score">0</div></div>
+  <div class="score-box"><div class="lb">我的最高</div><div class="vl best" id="best">0</div></div>
+  <div class="score-box"><div class="lb">剩余时间</div><div class="vl time" id="time">60</div><div class="time-bar" id="timebar"></div></div>
+</div>
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
+<div class="tips">三连消除 · 四个一排变<b>条纹宝石</b>（消除整行/列）· 五个一排变<b>彩虹宝石</b>（消除所有同色）<br>连锁消除分数翻倍，60秒内尽量多得分！</div>
+
+<div class="overlay" id="overlay">
+  <div class="over-box">
+    <div class="over-title">时间到！</div>
+    <div class="over-score">本局得分 <b id="overScore">0</b></div>
+    <div class="over-tip" id="overTip"></div>
+    <div class="over-btns">
+      <button class="btn btn-sec" onclick="location.href='/games'">看排行榜</button>
+      <button class="btn btn-pri" onclick="restart()">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var myBest={{ my_best|default(0) }};
+var N=8, TYPES=6, GAME_TIME=60;
+var board=document.getElementById('board');
+var grid=[];          // grid[r][c] = {type, color, el} or null  (type: 0-5普通, 6横条纹, 7竖条纹, 8彩虹)
+var cell=0, pad=5, gap=3;
+var score=0, timeLeft=GAME_TIME, submitted=false, locked=false, gameOver=false;
+var sel=null, combo=0, hintTimer=null;
+var GEMCOLOR=['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'];
+
+function randT(){ return Math.floor(Math.random()*TYPES); }
+function cellXY(r,c){ return {x:pad+c*(cell+gap), y:pad+r*(cell+gap)}; }
+function inBoard(r,c){ return r>=0&&r<N&&c>=0&&c<N; }
+function faceClass(ce){
+  if(ce.type===6)return 'gem-face g'+ce.color+' s-h';
+  if(ce.type===7)return 'gem-face g'+ce.color+' s-v';
+  if(ce.type===8)return 'gem-face rainbow';
+  return 'gem-face g'+ce.type;
+}
+function createGemEl(ce,r,c,fall){
+  var pos=document.createElement('div');
+  pos.className='gem-pos';
+  var face=document.createElement('div');
+  face.className=faceClass(ce);
+  pos.appendChild(face);
+  var p=cellXY(r,c);
+  var startY=fall?(p.y-cell-14):p.y;
+  pos.style.width=cell+'px'; pos.style.height=cell+'px';
+  pos.style.transform='translate('+p.x+'px,'+startY+'px)';
+  board.appendChild(pos);
+  return pos;
+}
+function syncPositions(){
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var ce=grid[r][c]; if(!ce)continue;
+    var p=cellXY(r,c);
+    if(ce.el){
+      ce.el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+    }else{
+      var el=createGemEl(ce,r,c,true);
+      ce.el=el;
+      void el.offsetHeight;
+      el.style.transition='transform .22s cubic-bezier(.3,.75,.4,1)';
+      el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+      (function(e){ setTimeout(function(){ e.style.transition='transform .16s ease'; },280); })(el);
+    }
+  }
+}
+function renderBoard(){
+  board.innerHTML='';
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var ce=grid[r][c]; if(!ce)continue;
+    var p=cellXY(r,c);
+    ce.el=createGemEl(ce,r,c,false);
+    ce.el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+  }
+}
+function isMatchAt(r,c,t){
+  if(c>=2&&grid[r][c-1]&&grid[r][c-1].type===t&&grid[r][c-2]&&grid[r][c-2].type===t)return true;
+  if(r>=2&&grid[r-1][c]&&grid[r-1][c].type===t&&grid[r-2][c]&&grid[r-2][c].type===t)return true;
+  return false;
+}
+function buildBoard(){
+  grid=[];
+  for(var r=0;r<N;r++){
+    grid[r]=[];
+    for(var c=0;c<N;c++){
+      var t;
+      do{ t=randT(); }while(isMatchAt(r,c,t));
+      grid[r][c]={type:t,color:t,el:null};
+    }
+  }
+  renderBoard();
+}
+/* 找所有匹配组（普通宝石+条纹宝石按color匹配，彩虹不参与），组={cells:[{r,c}],horizontal,type} */
+function findMatchGroups(){
+  var groups=[];
+  for(var r=0;r<N;r++){
+    for(var c=0;c<N-2;c++){
+      var t=grid[r][c]; if(!t||t.type>=8)continue;
+      var col=t.color;
+      var len=1;
+      while(c+len<N&&grid[r][c+len]&&grid[r][c+len].type<8&&grid[r][c+len].color===col)len++;
+      if(len>=3){
+        var cells=[];
+        for(var i=0;i<len;i++)cells.push({r:r,c:c+i});
+        groups.push({cells:cells,horizontal:true,type:col});
+        c+=len-1;
+      }
+    }
+  }
+  for(var c=0;c<N;c++){
+    for(var r=0;r<N-2;r++){
+      var t=grid[r][c]; if(!t||t.type>=8)continue;
+      var col=t.color;
+      var len=1;
+      while(r+len<N&&grid[r+len][c]&&grid[r+len][c].type<8&&grid[r+len][c].color===col)len++;
+      if(len>=3){
+        var cells=[];
+        for(var i=0;i<len;i++)cells.push({r:r+i,c:c});
+        groups.push({cells:cells,horizontal:false,type:col});
+        r+=len-1;
+      }
+    }
+  }
+  return groups;
+}
+/* 收集消除集合（BFS，特殊宝石级联激活），skip=特殊宝石生成点（跳过不消），rainbowColor=彩虹指定颜色 */
+function collectClears(seed, skip, rainbowColor){
+  var queue=seed.slice(), cleared={};
+  while(queue.length){
+    var p=queue.shift(), key=p.r*N+p.c;
+    if(cleared[key]||!inBoard(p.r,p.c)||!grid[p.r][p.c])continue;
+    if(skip&&skip[key])continue;
+    cleared[key]=true;
+    var t=grid[p.r][p.c].type;
+    if(t===6){ for(var c=0;c<N;c++)queue.push({r:p.r,c:c}); }
+    else if(t===7){ for(var r=0;r<N;r++)queue.push({r:r,c:p.c}); }
+    else if(t===8){
+      var col=rainbowColor!==undefined?rainbowColor:mostCommonColor();
+      for(var rr=0;rr<N;rr++)for(var cc=0;cc<N;cc++)
+        if(grid[rr][cc]&&grid[rr][cc].type===col)queue.push({r:rr,c:cc});
+    }
+  }
+  return cleared;
+}
+function mostCommonColor(){
+  var cnt=[0,0,0,0,0,0];
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var t=grid[r][c]; if(t&&t.type<6)cnt[t.type]++;
+  }
+  var best=0;
+  for(var i=1;i<6;i++)if(cnt[i]>cnt[best])best=i;
+  return best;
+}
+function applyGravity(){
+  for(var c=0;c<N;c++){
+    var write=N-1;
+    for(var r=N-1;r>=0;r--){
+      if(grid[r][c]){
+        if(write!==r){ grid[write][c]=grid[r][c]; grid[r][c]=null; }
+        write--;
+      }
+    }
+    for(;write>=0;write--){ var t2=randT(); grid[write][c]={type:t2,color:t2,el:null}; }
+  }
+}
+/* ---------- 特效 ---------- */
+function spawnBurst(r,c,colorHex,dense){
+  var p=cellXY(r,c), cx=p.x+cell/2, cy=p.y+cell/2;
+  var n=dense?4:7;
+  for(var i=0;i<n;i++){
+    var el=document.createElement('div');
+    el.className='particle';
+    var ang=Math.random()*Math.PI*2, dist=cell*(0.45+Math.random()*0.9);
+    var sz=4+Math.random()*5;
+    el.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+sz+'px;height:'+sz+'px;background:'+colorHex+';--dx:'+(Math.cos(ang)*dist).toFixed(1)+'px;--dy:'+(Math.sin(ang)*dist).toFixed(1)+'px;';
+    board.appendChild(el);
+    (function(e){setTimeout(function(){e.remove();},720);})(el);
+  }
+}
+function spawnFloat(r,c,txt){
+  var p=cellXY(r,c);
+  var el=document.createElement('div');
+  el.className='float';
+  el.textContent=txt;
+  el.style.cssText='left:'+(p.x+cell/2)+'px;top:'+(p.y-4)+'px;';
+  board.appendChild(el);
+  (function(e){setTimeout(function(){e.remove();},880);})(el);
+}
+function spawnRing(r,c){
+  var p=cellXY(r,c);
+  var el=document.createElement('div');
+  el.className='ring';
+  el.style.cssText='left:'+(p.x+cell/2-4)+'px;top:'+(p.y+cell/2-4)+'px;';
+  board.appendChild(el);
+  (function(e){setTimeout(function(){e.remove();},520);})(el);
+}
+function showComboText(n){
+  var txt=n>=6?'Unbelievable!':n>=5?'Amazing!':n>=4?'Awesome!':n>=3?'Great!':n>=2?'Good!':'';
+  var el=document.createElement('div');
+  el.className='combo';
+  el.innerHTML=txt+'<small>连击 ×'+n+'</small>';
+  board.appendChild(el);
+  (function(e){setTimeout(function(){e.remove();},1080);})(el);
+}
+function boardShake(strong){
+  board.classList.add(strong?'shake-strong':'shake');
+  setTimeout(function(){board.classList.remove(strong?'shake-strong':'shake');},strong?520:320);
+}
+function spawnBeam(r,c,dir){
+  var el=document.createElement('div');
+  el.className=dir==='h'?'beam-h':'beam-v';
+  var p=cellXY(r,c);
+  el.style.cssText = dir==='h'
+    ? 'left:0;top:'+(p.y+cell/2-3)+'px;width:100%;height:6px;'
+    : 'left:'+(p.x+cell/2-3)+'px;top:0;width:6px;height:100%;';
+  board.appendChild(el);
+  (function(e){setTimeout(function(){e.remove();},460);})(el);
+}
+function spawnFlash(){
+  var el=document.createElement('div');
+  el.className='flash';
+  board.appendChild(el);
+  (function(e){setTimeout(function(){e.remove();},520);})(el);
+}
+/* ---------- 主消除流程 ---------- */
+function fireClear(seed, allowSpecial, rainbowColor){
+  var skip=null;
+  if(allowSpecial){
+    var groups=findMatchGroups();
+    if(groups.length){
+      skip={};
+      groups.forEach(function(g){
+        // 生成点选组内第一个普通宝石格（条纹格保持消除+引爆）
+        var p=g.cells[0];
+        for(var i=0;i<g.cells.length;i++){
+          var ce=grid[g.cells[i].r][g.cells[i].c];
+          if(ce&&ce.type<6){ p=g.cells[i]; break; }
+        }
+        if(g.cells.length>=5)skip[p.r*N+p.c]=8;
+        else if(g.cells.length===4)skip[p.r*N+p.c]=g.horizontal?6:7;
+      });
+    }
+  }
+  var cleared=collectClears(seed, skip, rainbowColor);
+  doClear(cleared, skip);
+}
+function doClear(cleared, skip){
+  var keys=Object.keys(cleared).map(Number);
+  var count=keys.length;
+  if(count<=0){ if(gameOver)endGame(); else locked=false; scheduleHint(); return; }
+  var gain=10*count*(combo>1?Math.pow(2,combo-1):1);
+  score+=gain; updateUI();
+  // 检查被消的特殊宝石（引爆特效：条纹横扫光带/彩虹全屏闪光）
+  var hasStripe=false, hasRainbow=false;
+  keys.forEach(function(k){
+    var ce=grid[Math.floor(k/N)][k%N];
+    if(ce&&(ce.type===6||ce.type===7))hasStripe=true;
+    else if(ce&&ce.type===8)hasRainbow=true;
+  });
+  boardShake(hasRainbow||count>16);
+  var dense=count>20;
+  keys.forEach(function(k){
+    var r=Math.floor(k/N), c=k%N, ce=grid[r][c];
+    spawnBurst(r,c,GEMCOLOR[ce.color]||GEMCOLOR[Math.floor(Math.random()*6)],dense);
+    if(ce.type===6)spawnBeam(r,c,'h');
+    else if(ce.type===7)spawnBeam(r,c,'v');
+    else if(ce.type===8){ spawnFlash(); spawnBeam(r,c,Math.random()<0.5?'h':'v'); }
+    if(ce.el)ce.el.querySelector('.gem-face').classList.add('boom');
+  });
+  var per=Math.round(gain/count), shown=0;
+  for(var i=0;i<keys.length&&shown<8;i++){
+    var k=keys[i]; spawnFloat(Math.floor(k/N),k%N,'+'+per); shown++;
+  }
+  if(combo>=2)showComboText(combo);
+  // 特殊宝石生成点：先消失再原地变身
+  var specs=[];
+  if(skip)for(var k2 in skip){
+    var rr=Math.floor(k2/N), cc=k2%N;
+    specs.push({r:rr,c:cc,type:skip[k2]});
+    var ce=grid[rr][cc];
+    if(ce&&ce.el)ce.el.querySelector('.gem-face').classList.add('boom');
+  }
+  setTimeout(function(){
+    keys.forEach(function(k){
+      var r=Math.floor(k/N), c=k%N, ce=grid[r][c];
+      if(ce){ if(ce.el)ce.el.remove(); grid[r][c]=null; }
+    });
+    specs.forEach(function(s){
+      var old=grid[s.r][s.c];
+      if(old&&old.el)old.el.remove();
+      var nc={type:s.type, color:(old?old.color:0), el:null};
+      if(s.type===8)nc.color=0;
+      grid[s.r][s.c]=nc;
+      var p=cellXY(s.r,s.c);
+      var el=createGemEl(nc,s.r,s.c,false);
+      el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+      nc.el=el;
+      el.querySelector('.gem-face').classList.add('special-pop');
+      spawnRing(s.r,s.c);
+    });
+    applyGravity();
+    syncPositions();
+    setTimeout(function(){
+      var groups=findMatchGroups();
+      if(groups.length){
+        combo++;
+        // 连锁波：seed=所有匹配组格子，不生成特殊宝石
+        var seed=[];
+        groups.forEach(function(g){ seed=seed.concat(g.cells); });
+        fireClear(seed,false);
+      }else{
+        combo=0;
+        if(!hasMove())shuffleBoard();
+        if(gameOver)endGame(); else locked=false;
+        scheduleHint();
+      }
+    },270);
+  },220);
+}
+/* ---------- 交互 ---------- */
+function trySwap(r1,c1,r2,c2){
+  if(locked||gameOver)return;
+  if(!inBoard(r1,c1)||!inBoard(r2,c2)||!grid[r1][c1]||!grid[r2][c2])return;
+  clearSel(); clearHint(); scheduleHint();
+  var a=grid[r1][c1], b=grid[r2][c2];
+  // 特殊宝石组合交换（糖果传奇式）：条纹+条纹=十字爆炸、彩虹+条纹=全场同色、彩虹+彩虹=清场
+  if(a.type>=6&&b.type>=6){
+    swapCells(r1,c1,r2,c2);
+    locked=true; combo=1;
+    var seed=[];
+    if(a.type===8&&b.type===8){
+      for(var rr=0;rr<N;rr++)for(var cc=0;cc<N;cc++)if(grid[rr][cc])seed.push({r:rr,c:cc});
+      fireClear(seed,false);
+    }else if(a.type===8||b.type===8){
+      var stripe=(a.type===8?b:a);
+      var stripeRC=(a.type===8?[r2,c2]:[r1,c1]);
+      var rainbowRC=(a.type===8?[r1,c1]:[r2,c2]);
+      for(var rr=0;rr<N;rr++)for(var cc=0;cc<N;cc++)
+        if(grid[rr][cc]&&grid[rr][cc].color===stripe.color)seed.push({r:rr,c:cc});
+      seed.push({r:stripeRC[0],c:stripeRC[1]});
+      seed.push({r:rainbowRC[0],c:rainbowRC[1]});
+      fireClear(seed,false,stripe.color);
+    }else{
+      // 条纹+条纹：collectClears级联自动出十字/平行线
+      seed.push({r:r1,c:c1}); seed.push({r:r2,c:c2});
+      fireClear(seed,false);
+    }
+    return;
+  }
+  // 彩虹宝石交换：消除所有目标色+彩虹+对方
+  if(a.type===8||b.type===8){
+    var target=(a.type===8?b.type:a.type);
+    swapCells(r1,c1,r2,c2);
+    locked=true; combo=1;
+    var seed=[{r:r1,c:c1},{r:r2,c:c2}];
+    for(var rr=0;rr<N;rr++)for(var cc=0;cc<N;cc++)
+      if(grid[rr][cc]&&grid[rr][cc].type===target)seed.push({r:rr,c:cc});
+    fireClear(seed,false);
+    return;
+  }
+  swapCells(r1,c1,r2,c2);
+  var groups=findMatchGroups();
+  if(groups.length){
+    locked=true; combo=1;
+    var seed=[];
+    groups.forEach(function(g){ seed=seed.concat(g.cells); });
+    fireClear(seed,true);
+  }else{
+    setTimeout(function(){ swapCells(r1,c1,r2,c2); },160);
+  }
+}
+function swapCells(r1,c1,r2,c2){
+  var a=grid[r1][c1], b=grid[r2][c2];
+  grid[r1][c1]=b; grid[r2][c2]=a;
+  syncPositions();
+}
+function hasMove(){
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    if(c+1<N&&swapCreatesMatch(r,c,r,c+1))return true;
+    if(r+1<N&&swapCreatesMatch(r,c,r+1,c))return true;
+  }
+  return false;
+}
+function swapCreatesMatch(r1,c1,r2,c2){
+  var a=grid[r1][c1], b=grid[r2][c2];
+  grid[r1][c1]=b; grid[r2][c2]=a;
+  var ok=findMatchGroups().length>0;
+  grid[r1][c1]=a; grid[r2][c2]=b;
+  return ok;
+}
+function findMovePair(){
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    if(c+1<N&&swapCreatesMatch(r,c,r,c+1))return {r1:r,c1:c,r2:r,c2:c+1};
+    if(r+1<N&&swapCreatesMatch(r,c,r+1,c))return {r1:r,c1:c,r2:r+1,c2:c};
+  }
+  return null;
+}
+function shuffleBoard(){
+  var el=document.createElement('div');
+  el.textContent='没有可消除的，重新洗牌！';
+  el.style.cssText='position:absolute;left:50%;top:34%;transform:translateX(-50%);z-index:50;font-size:16px;font-weight:800;color:#f59e0b;text-shadow:0 2px 10px rgba(0,0,0,0.3);pointer-events:none;background:rgba(255,255,255,0.92);padding:8px 16px;border-radius:12px;animation:comboPop 1.2s ease-out forwards';
+  board.appendChild(el);
+  setTimeout(function(){ el.remove(); },1300);
+  do{ buildBoard(); }while(!hasMove());
+}
+function clearSel(){ if(sel){ var ce=grid[sel.r][sel.c]; if(ce&&ce.el)ce.el.classList.remove('sel'); } sel=null; }
+function pick(r,c){
+  if(locked||gameOver)return;
+  if(!inBoard(r,c)||!grid[r][c])return;
+  clearHint(); scheduleHint();
+  if(sel){
+    if(Math.abs(sel.r-r)+Math.abs(sel.c-c)===1){ trySwap(sel.r,sel.c,r,c); return; }
+    clearSel();
+  }
+  sel={r:r,c:c};
+  var ce=grid[r][c];
+  if(ce&&ce.el)ce.el.classList.add('sel');
+}
+/* 提示：3秒无操作高亮可消除对 */
+function scheduleHint(){ clearTimeout(hintTimer); hintTimer=setTimeout(showHint,3000); }
+function showHint(){
+  if(locked||gameOver||submitted)return;
+  var pair=findMovePair();
+  if(!pair)return;
+  var a=grid[pair.r1][pair.c1], b=grid[pair.r2][pair.c2];
+  if(a&&a.el)a.el.querySelector('.gem-face').classList.add('hint');
+  if(b&&b.el)b.el.querySelector('.gem-face').classList.add('hint');
+}
+function clearHint(){
+  document.querySelectorAll('.gem-face.hint').forEach(function(el){el.classList.remove('hint');});
+}
+function updateUI(){
+  document.getElementById('score').textContent=score;
+  if(score>myBest){ myBest=score; document.getElementById('best').textContent=myBest; }
+  document.getElementById('time').textContent=timeLeft;
+  document.getElementById('timebar').style.width=(timeLeft/GAME_TIME*100)+'%';
+}
+function endGame(){
+  if(submitted)return; submitted=true;
+  clearSel(); clearHint(); clearTimeout(hintTimer);
+  document.getElementById('overScore').textContent=score;
+  if(score<=0){ document.getElementById('overlay').classList.add('show'); return; }
+  fetch('/api/games/score',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({game:'match3',score:score})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){
+        var tip = (d.best===score)?'🏆 这是你的历史最高分，上榜了！':'成绩已记录，再接再厉！';
+        document.getElementById('overTip').textContent=tip;
+      }
+      document.getElementById('overlay').classList.add('show');
+    }).catch(function(){document.getElementById('overlay').classList.add('show');});
+}
+function restart(){
+  score=0; timeLeft=GAME_TIME; submitted=false; locked=false; gameOver=false; sel=null; combo=0;
+  clearHint(); clearTimeout(hintTimer);
+  var bw=Math.min(window.innerWidth*0.92,430);
+  cell=Math.floor((bw-pad*2-gap*(N-1))/N);
+  board.style.width=bw+'px'; board.style.height=bw+'px';
+  board.querySelectorAll('.particle,.float,.ring,.combo').forEach(function(e){e.remove();});
+  buildBoard();
+  updateUI();
+  document.getElementById('overlay').classList.remove('show');
+  scheduleHint();
+}
+var timer=null;
+function startTimer(){
+  if(timer)clearInterval(timer);
+  timer=setInterval(function(){
+    if(gameOver||submitted)return;
+    timeLeft--;
+    updateUI();
+    if(timeLeft<=0){ gameOver=true; locked=true; endGame(); clearInterval(timer); }
+  },1000);
+}
+/* 拖动交互：按住宝石→跟手拖动→松手判定交换（糖果传奇式） */
+var drag=null;
+function startDrag(r,c){
+  if(locked||gameOver||!inBoard(r,c)||!grid[r][c])return;
+  drag={r:r,c:c,dir:null,dx:0,dy:0,el:grid[r][c].el};
+  if(drag.el){
+    drag.el.style.transition='none';
+    var face=drag.el.querySelector('.gem-face');
+    if(face)face.classList.add('lifted');
+  }
+}
+function moveDrag(dx,dy){
+  if(!drag)return;
+  if(!drag.dir){
+    if(Math.abs(dx)<cell*0.15&&Math.abs(dy)<cell*0.15)return;
+    drag.dir=Math.abs(dx)>Math.abs(dy)?'h':'v';
+  }
+  var ox=0, oy=0;
+  if(drag.dir==='h')ox=Math.max(-cell*1.2,Math.min(cell*1.2,dx));
+  else oy=Math.max(-cell*1.2,Math.min(cell*1.2,dy));
+  drag.dx=ox; drag.dy=oy;
+  if(drag.el){
+    var p=cellXY(drag.r,drag.c);
+    drag.el.style.transform='translate('+(p.x+ox)+'px,'+(p.y+oy)+'px)';
+  }
+}
+function endDrag(){
+  if(!drag)return;
+  var d=drag; drag=null;
+  if(d.el){
+    d.el.style.transition='';
+    var face=d.el.querySelector('.gem-face');
+    if(face)face.classList.remove('lifted');
+  }
+  var moved=d.dir&&(Math.abs(d.dx)>cell*0.45||Math.abs(d.dy)>cell*0.45);
+  if(!moved){ pick(d.r,d.c); return; }
+  var tr=d.r, tc=d.c;
+  if(d.dir==='h')tc+=d.dx>0?1:-1;
+  else tr+=d.dy>0?1:-1;
+  if(inBoard(tr,tc)&&grid[tr][tc]){
+    trySwap(d.r,d.c,tr,tc);
+  }else{
+    var p=cellXY(d.r,d.c);
+    d.el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+  }
+}
+board.addEventListener('touchstart',function(e){
+  if(locked||gameOver)return;
+  var t=e.touches[0], rect=board.getBoundingClientRect();
+  var c=Math.floor((t.clientX-rect.left-pad)/(cell+gap));
+  var r=Math.floor((t.clientY-rect.top-pad)/(cell+gap));
+  if(!inBoard(r,c))return;
+  board._ts={x:t.clientX-rect.left, y:t.clientY-rect.top};
+  startDrag(r,c);
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+  if(!drag||!board._ts)return;
+  var t=e.touches[0], rect=board.getBoundingClientRect();
+  moveDrag(t.clientX-rect.left-board._ts.x, t.clientY-rect.top-board._ts.y);
+  if(drag&&drag.dir)e.preventDefault();
+},{passive:false});
+document.addEventListener('touchend',function(e){
+  board._ts=null;
+  endDrag();
+},{passive:true});
+board.addEventListener('mousedown',function(e){
+  if(locked||gameOver)return;
+  var rect=board.getBoundingClientRect();
+  var c=Math.floor((e.clientX-rect.left-pad)/(cell+gap));
+  var r=Math.floor((e.clientY-rect.top-pad)/(cell+gap));
+  if(!inBoard(r,c))return;
+  board._ms={x:e.clientX-rect.left,y:e.clientY-rect.top};
+  startDrag(r,c);
+});
+document.addEventListener('mousemove',function(e){
+  if(!drag||!board._ms)return;
+  var rect=board.getBoundingClientRect();
+  moveDrag(e.clientX-rect.left-board._ms.x, e.clientY-rect.top-board._ms.y);
+});
+document.addEventListener('mouseup',function(){
+  board._ms=null;
+  endDrag();
+});
+window.addEventListener('load',function(){ restart(); startTimer(); });
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

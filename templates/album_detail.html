@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>{{ title }} - 职工相册</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色（夜间深色/白天浅色），不等CSS和body脚本
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;background:#f2f5f9;min-height:100vh;transition:background .35s;padding-bottom:60px}
+/* Banner：渐变+深色过渡层+柔和光晕（吸顶固定，滚动时一直显示） */
+.banner{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 45%,#3b82f6 75%,#60a5fa 100%);padding: calc(50px + var(--sat, 0px)) 20px 30px;position:fixed;top:0;left:0;right:0;z-index:40;overflow:hidden}
+.banner::before{content:'';position:absolute;width:180px;height:180px;top:-50px;right:-30px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,220,100,0.3) 0%,rgba(255,220,100,0.08) 40%,transparent 72%);z-index:1;animation:glowBreath 5s ease-in-out infinite}
+.banner::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#0c0e2b 0%,#1a1040 40%,#0f172a 100%);opacity:0;transition:opacity .45s ease;z-index:0}
+body.dark .banner::after{opacity:1}
+@keyframes glowBreath{0%,100%{transform:scale(0.85)}50%{transform:scale(1.2)}}
+.banner-inner{display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
+.banner h1{color:#fff;font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:85%}
+.banner p{color:rgba(255,255,255,0.7);font-size:13px;margin-top:2px;text-align:center}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);border:0.5px solid rgba(255,255,255,0.15);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,0.1),inset 0 1px 0 rgba(255,255,255,0.2);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px 4px 70px}
+.photo-item{overflow:hidden;border-radius:4px;background:#e2e8f0;position:relative;aspect-ratio:1}
+.photo-item img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;transition:transform .15s}
+.photo-item:active img{transform:scale(1.06)}
+.empty{text-align:center;padding:80px 20px;color:#64748b}
+.empty i{font-size:48px;display:block;margin-bottom:12px}
+
+/* 全屏查看器 - 苹果相册风格 */
+.viewer{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:999}
+.viewer.active{display:block}
+.viewer-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:50px 16px 12px;background:linear-gradient(rgba(0,0,0,0.55),transparent);z-index:10}
+.viewer-top button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.15);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.viewer-top button:active{transform:scale(0.9)}
+.viewer-top .count{color:rgba(255,255,255,0.85);font-size:14px;font-weight:500;letter-spacing:0.5px}
+.viewer-bottom{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;padding:12px 16px 40px;background:linear-gradient(transparent,rgba(0,0,0,0.55));z-index:10}
+.viewer-bottom .save-btn{display:flex;align-items:center;gap:6px;padding:11px 24px;background:rgba(255,255,255,0.15);border:0.5px solid rgba(255,255,255,0.18);border-radius:24px;color:#fff;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,0.2);transition:transform .15s}
+.viewer-bottom .save-btn:active{transform:scale(0.95);background:rgba(255,255,255,0.28)}
+.viewer-slider{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;-webkit-touch-action:pan-y}
+.viewer-slider img{max-width:100%;max-height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;will-change:transform;transition:none}
+
+/* 左右箭头 */
+.arrow-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.arrow-btn:active{background:rgba(255,255,255,0.25);transform:translateY(-50%) scale(0.92)}
+.arrow-left{left:12px}
+.arrow-right{right:12px}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item i{font-size:22px}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 暗色模式 */
+body.dark{background:#0f172a}
+/* html.dark 由head防闪白脚本设置：页面加载瞬间body就是正确背景色（不依赖body脚本） */
+html.dark body{background:#0f172a}
+body.dark .photo-item{background:#1e293b}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="banner">
+  <a href="/album" class="back-btn" id="detailBack"><i class="ri-arrow-left-s-line"></i></a>
+  <div class="banner-inner"><h1>{{ title }}</h1></div>
+  <p>{{ count }}张照片</p>
+</div>
+
+<div class="photo-grid" id="photoGrid">
+  {% for photo in photos %}
+  <div class="photo-item" onclick="openViewer({{ loop.index0 }})">
+    <img data-src="{{ (photo.thumb or photo.url) }}?v={{ v }}" data-base="{{ (photo.thumb or photo.url) }}?v={{ v }}" data-fb="{{ photo.url }}?v={{ v }}" alt="" loading="lazy" decoding="async" onerror="thumbRetry(this)">
+  </div>
+  {% endfor %}
+</div>
+
+{% if not photos %}
+<div class="empty">
+  <i class="ri-image-line"></i>
+  暂无照片
+</div>
+{% endif %}
+
+<!-- 全屏查看器（苹果相册风格滑动） -->
+<div class="viewer" id="viewer">
+  <div class="viewer-top">
+    <button onclick="closeViewer()"><i class="ri-close-line"></i></button>
+    <span class="count" id="viewerCount">1 / {{ count }}</span>
+    <button onclick="closeViewer()"><i class="ri-home-5-line"></i></button>
+  </div>
+  <div class="viewer-slider" id="viewerSlider">
+    <img id="viewerNext" src="" alt="" style="position:absolute;max-width:100%;max-height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;transition:none">
+    <img id="viewerImg" src="" alt="" style="max-width:100%;max-height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;transition:none;position:relative;z-index:2">
+    <div class="arrow-btn arrow-left" onclick="showPrev()"><i class="ri-arrow-left-s-line"></i></div>
+    <div class="arrow-btn arrow-right" onclick="showNext()"><i class="ri-arrow-right-s-line"></i></div>
+  </div>
+  <div class="viewer-bottom">
+    <button class="save-btn" onclick="saveOriginal()"><i class="ri-download-2-line"></i> 保存图片</button>
+  </div>
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span></a>
+</div>
+
+<script>
+// 吸顶banner：内容区让出banner高度（适配不同机型状态栏）
+(function(){
+  var b = document.querySelector('.banner');
+  if (b) document.body.style.paddingTop = b.offsetHeight + 'px';
+})();
+// 返回键：嵌套iframe内回相册列表（postMessage给列表页隐藏详情=零导航零白屏），独立访问正常导航
+(function(){
+  var b = document.getElementById('detailBack');
+  if (!b) return;
+  b.onclick = function(e){
+    e.preventDefault();
+    if (window.self !== window.top) {
+      try { window.parent.postMessage({cmd:'albumBack'}, '*'); return; } catch(err){}
+    }
+    location.href = '/album';
+  };
+})();
+
+var PHOTOS = [
+  {% for photo in photos %}
+  { url: "{{ photo.url }}", original: "{{ photo.original }}" },
+  {% endfor %}
+];
+var currentIdx = 0;
+var animating = false;
+
+// ---- 缩略图懒加载 + 并发限流（穿透通道并发有限，同时最多拉6张；失败由 thumbRetry 重试再退大图）----
+(function(){
+  var QUEUE = [], RUNNING = 0, MAX = 6;
+  function pump(){
+    while (RUNNING < MAX && QUEUE.length) {
+      var img = QUEUE.shift();
+      var src = img.getAttribute('data-base');
+      if (!src) continue;
+      RUNNING++;
+      (function(im){
+        im.onload = function(){ RUNNING--; pump(); };
+        var prevErr = im.onerror;
+        im.onerror = function(e){ RUNNING--; if (prevErr) prevErr.call(im, e); pump(); };
+        im.src = src;
+      })(img);
+      img.removeAttribute('data-src');
+    }
+  }
+  function enqueue(img){ if (QUEUE.indexOf(img) < 0) QUEUE.push(img); pump(); }
+  var imgs = document.querySelectorAll('#photoGrid img[data-src]');
+  if (!('IntersectionObserver' in window)) {
+    for (var i = 0; i < imgs.length; i++) enqueue(imgs[i]);
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].isIntersecting) { enqueue(entries[i].target); io.unobserve(entries[i].target); }
+    }
+  }, { rootMargin: '200px 0px' });
+  for (var j = 0; j < imgs.length; j++) io.observe(imgs[j]);
+
+  function forceLoadVisible(){
+    var vis = document.querySelectorAll('#photoGrid img[data-src]');
+    for (var k = 0; k < vis.length; k++) {
+      var r = vis[k].getBoundingClientRect();
+      if (r.top < window.innerHeight + 200 && r.bottom > -200) { enqueue(vis[k]); io.unobserve(vis[k]); }
+    }
+  }
+  window.addEventListener('message', function(e){
+    if (e.data && e.data.cmd === 'forceLazyLoad') forceLoadVisible();
+  });
+  if (document.visibilityState === 'visible') setTimeout(forceLoadVisible, 50);
+})();
+
+// ---- 图片缓存 + 预加载（滑动顺畅关键）----
+var imgCache = {};
+function cachedImg(url) {
+  if (imgCache[url]) return imgCache[url];
+  var im = new Image();
+  im.src = url;
+  imgCache[url] = im;
+  return im;
+}
+function preloadNearby(idx) {
+  // 预加载当前±3张（快速连滑也不卡）
+  for (var i = Math.max(0, idx - 3); i <= Math.min(PHOTOS.length - 1, idx + 3); i++) {
+    cachedImg(PHOTOS[i].url);
+  }
+}
+
+// ---- 双缓冲角色交换：切换后不碰主图src，滑入的新图直接转正为主图，旧图退为备用 ----
+function swapViewerRoles(dir) {
+  // dir: 1=向前(下一张) -1=向后(上一张)，决定备用元素待命位置
+  var a = document.getElementById('viewerImg');   // 旧主图（刚滑出，屏幕外）
+  var b = document.getElementById('viewerNext');  // 新图（刚滑入，屏幕中央）
+  var tmpId = a.id; a.id = b.id; b.id = tmpId;
+  // b 现在是新主图（viewerImg），a 是新备用（viewerNext）
+  b.style.position = 'relative'; b.style.zIndex = '2';
+  b.style.transform = 'translateX(0)'; b.style.transition = 'none';
+  a.style.position = 'absolute'; a.style.zIndex = '1';
+  a.style.transform = 'translateX(' + (dir * window.innerWidth) + 'px)';
+  a.style.transition = 'none';
+}
+
+// ---- 切换照片（箭头/滑动共用）：等next元素自身解码完成再动画（X5换src后未解码完成会显示旧帧）----
+function switchTo(newIdx, dir, animMs) {
+  // dir: 1=新图从右滑入(下一张) -1=新图从左滑入(上一张)
+  animating = true;
+  var w = window.innerWidth;
+  var img = document.getElementById('viewerImg');
+  var next = document.getElementById('viewerNext');
+  var target = cachedImg(PHOTOS[newIdx].url);
+  next.style.display = 'block';
+  next.src = target.src;
+  function go() {
+    next.style.transition = 'none';
+    next.style.transform = 'translateX(' + (dir * w) + 'px)';
+    void next.offsetHeight;
+    next.style.zIndex = '2'; img.style.zIndex = '1';
+    img.style.transition = 'transform ' + animMs + 'ms cubic-bezier(.25,.46,.45,.94)';
+    next.style.transition = 'transform ' + animMs + 'ms cubic-bezier(.25,.46,.45,.94)';
+    img.style.transform = 'translateX(' + (-dir * w) + 'px)';
+    next.style.transform = 'translateX(0)';
+    document.getElementById('viewerCount').textContent = (newIdx + 1) + ' / ' + PHOTOS.length;
+    preloadNearby(newIdx);
+    setTimeout(function() {
+      currentIdx = newIdx; dx = 0; scale = 1;
+      swapViewerRoles(dir);
+      // 新备用（屏幕外）预解码再下一张/上一张，下次切换无感
+      var nn = document.getElementById('viewerNext');
+      if (dir === 1 && currentIdx + 1 < PHOTOS.length) nn.src = cachedImg(PHOTOS[currentIdx + 1].url).src;
+      if (dir === -1 && currentIdx - 1 >= 0) nn.src = cachedImg(PHOTOS[currentIdx - 1].url).src;
+      animating = false;
+    }, animMs + 40);
+  }
+  // 元素自身解码完成才动画；未完成等onload（有兜底超时，防止卡死）
+  if (next.complete && next.naturalWidth > 0) { go(); }
+  else {
+    var done = false;
+    next.onload = function() { if (!done) { done = true; go(); } };
+    next.onerror = function() { if (!done) { done = true; go(); } };
+    setTimeout(function() { if (!done) { done = true; go(); } }, 2000);
+  }
+}
+
+function showNext() {
+  if (animating || currentIdx >= PHOTOS.length - 1) return;
+  switchTo(currentIdx + 1, 1, 300);
+}
+function showPrev() {
+  if (animating || currentIdx <= 0) return;
+  switchTo(currentIdx - 1, -1, 300);
+}
+
+// ---- 状态 ----
+var dx = 0, scale = 1, drag = false, startX = 0;
+var pinching = false, pinchDist = 0, pinchScale = 1;
+
+function updTransform() {
+  var img = document.getElementById('viewerImg');
+  if (scale === 1 && dx === 0) {
+    img.style.transform = 'translateX(0)';
+  } else if (scale === 1) {
+    img.style.transform = 'translateX(' + dx + 'px)';
+  } else {
+    img.style.transform = 'translateX(' + dx + 'px) scale(' + scale + ')';
+  }
+}
+
+// ---- 双指缩放 ----
+document.getElementById('viewerSlider').addEventListener('touchstart', function(e) {
+  if (e.target.closest('.viewer-top') || e.target.closest('.viewer-bottom') || e.target.closest('.arrow-btn')) return;
+  if (animating) return;
+  
+  if (e.touches.length === 2) {
+    pinching = true; drag = false;
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    pinchDist = Math.sqrt(dx*dx + dy*dy);
+    pinchScale = scale;
+    return;
+  }
+  
+  drag = true; startX = e.touches[0].clientX;
+  // 预加载相邻照片（前后都预加载：左滑看下一张、右滑看上一张都要就绪，否则X5旧帧残留）
+  var n = document.getElementById('viewerNext');
+  if (currentIdx < PHOTOS.length - 1) { cachedImg(PHOTOS[currentIdx + 1].url); n.src = cachedImg(PHOTOS[currentIdx + 1].url).src; }
+  if (currentIdx > 0) { cachedImg(PHOTOS[currentIdx - 1].url); }
+}, {passive: true});
+
+document.getElementById('viewerSlider').addEventListener('touchmove', function(e) {
+  if (e.touches.length === 2 && pinching) {
+    e.preventDefault();
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    var dist = Math.sqrt(dx*dx + dy*dy);
+    scale = Math.max(1, Math.min(4, pinchScale * (dist / pinchDist)));
+    updTransform();
+    return;
+  }
+  if (!drag || animating || pinching) return;
+  
+  var d = e.touches[0].clientX - startX;
+  var img = document.getElementById('viewerImg');
+  // 跟手阶段只移动当前主图（带阻尼），不碰next元素的src（避免X5换src显示旧帧）
+  // next的加载统一由switchTo在touchend时处理（先等解码完成再动画）
+  img.style.transition = 'none';
+  img.style.transform = 'translateX(' + (d * 0.5) + 'px)';
+}, {passive: true});
+
+document.getElementById('viewerSlider').addEventListener('touchend', function(e) {
+  if (pinching) {
+    pinching = false; drag = false;
+    if (scale < 1.1) { scale = 1; dx = 0; updTransform(); }
+    return;
+  }
+  if (!drag || animating) return; drag = false;
+  
+  var d = e.changedTouches[0].clientX - startX;
+  var w = window.innerWidth;
+  var img = document.getElementById('viewerImg');
+  
+  if (d < -w * 0.2 && currentIdx < PHOTOS.length - 1) {
+    // 左滑（下一张）：统一走switchTo（等next解码完成再动画，杜绝旧帧闪现）
+    switchTo(currentIdx + 1, 1, 250);
+  } else if (d > w * 0.2 && currentIdx > 0) {
+    // 右滑（上一张）：统一走switchTo
+    switchTo(currentIdx - 1, -1, 250);
+  } else {
+    // 未达阈值：回弹
+    dx = 0; img.style.transition = 'transform .2s ease'; img.style.transform = 'translateX(0)';
+  }
+}, {passive: true});
+
+// ---- 打开/关闭查看器 ----
+function openViewer(idx) {
+  if (idx < 0 || idx >= PHOTOS.length) return;
+  currentIdx = idx;
+  var img = document.getElementById('viewerImg');
+  img.src = cachedImg(PHOTOS[idx].url).src;
+  preloadNearby(idx);
+  img.style.transition = 'none';
+  img.style.transform = 'translateX(0)';
+  // 预加载下一张到next元素（第一次点箭头也秒切，不等待解码）
+  var next = document.getElementById('viewerNext');
+  if (idx + 1 < PHOTOS.length) next.src = cachedImg(PHOTOS[idx + 1].url).src;
+  document.getElementById('viewerCount').textContent = (idx + 1) + ' / ' + PHOTOS.length;
+  document.getElementById('viewer').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeViewer() {
+  document.getElementById('viewer').classList.remove('active');
+  document.body.style.overflow = '';
+  animating = false;
+}
+
+// ---- 保存图片（长按当前图片保存到手机相册，所见即所得）----
+function saveOriginal() {
+  var p = PHOTOS[currentIdx];
+  if (!p || !p.url) return;
+  // 当前显示的就是要保存的图（压缩图），长按即可保存
+  showToast('长按图片即可保存到手机');
+}
+
+// ---- Toast提示 ----
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.75);color:#fff;padding:10px 22px;border-radius:10px;font-size:14px;z-index:9999;transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.style.opacity = '0'; }, 2000);
+}
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+<script>
+function thumbRetry(img){
+  var n = +(img.dataset.r || 0), base = img.getAttribute('data-base') || '';
+  if (n < 2 && base) { img.dataset.r = n + 1; img.src = base + '&r=' + (n + 1); return; }
+  var fb = img.dataset.fb;
+  if (fb) { img.dataset.fb = ''; img.src = fb; return; }
+  img.style.visibility = 'hidden';
+}
+</script>
+</body>
+</html>

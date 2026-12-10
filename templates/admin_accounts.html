@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>账号管理 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 34px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+
+/* 页头 */
+.nav-bar{background:transparent;padding:calc(50px + var(--sat,0px)) 20px 4px;border-bottom:none}
+.nav-top{display:flex;justify-content:space-between;align-items:center}
+.nav-title{font-size:29px;font-weight:700;color:#0f172a;letter-spacing:-.6px;line-height:1.15;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-sub{margin-top:7px;font-size:12.5px;color:#8e8e93;letter-spacing:.2px;transition:color .35s}
+body.dark .nav-sub{color:#64748b}
+.nav-sub b{color:#2563eb;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .nav-sub b{color:#7db3ff}
+.nav-avatar{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#ff7b9c,#c2185b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:600;flex-shrink:0;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(194,24,91,.2)}
+
+.content{padding:14px 16px 0}
+
+/* 卡片 */
+.sec-card{background:rgba(255,255,255,.88);border-radius:20px;padding:16px;margin-bottom:12px;border:.5px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(15,23,42,.055);transition:background .35s,border-color .35s;animation:fadeUp .38s cubic-bezier(.22,.9,.35,1) both}
+body.dark .sec-card{background:rgba(30,41,59,.88);border-color:rgba(255,255,255,.05);box-shadow:none}
+.sec-title{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:14px;display:flex;align-items:center;gap:7px;letter-spacing:.2px;transition:color .35s}
+body.dark .sec-title{color:#e2e8f0}
+.sec-title i{font-size:16px}
+
+/* 表单 */
+.form-group{margin-bottom:11px}
+.form-label{display:block;font-size:12px;color:#6b7280;margin-bottom:6px;font-weight:500;letter-spacing:.2px;transition:color .35s}
+body.dark .form-label{color:#94a3b8}
+.form-input{width:100%;padding:11px 13px;background:rgba(118,118,128,.065);border:1px solid rgba(15,23,42,.055);border-radius:12px;font-size:14.5px;font-family:inherit;outline:none;color:#0f172a;transition:background .2s,border-color .2s}
+.form-input::placeholder{color:#adb5c2}
+.form-input:focus{background:#fff;border-color:rgba(37,99,235,.3);box-shadow:0 0 0 3px rgba(37,99,235,.07)}
+body.dark .form-input{background:rgba(118,118,128,.14);border-color:rgba(255,255,255,.06);color:#f1f5f9}
+body.dark .form-input:focus{background:rgba(118,118,128,.2);border-color:rgba(96,165,250,.4)}
+select.form-input{font-size:13.5px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e8e93' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
+.form-btn{padding:11px 22px;background:#2563eb;color:#fff;border:none;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,opacity .2s;display:inline-flex;align-items:center;gap:5px;letter-spacing:.3px;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+.form-btn:active{transform:scale(.96);opacity:.9}
+.hint{font-size:11.5px;color:#a0a8b4;margin-top:10px;line-height:1.6;transition:color .35s}
+.pack-desc{font-size:11.5px;color:#9aa3af;margin-top:7px;line-height:1.55;transition:color .35s}
+body.dark .pack-desc{color:#5b6b80}
+body.dark .hint{color:#5b6b80}
+
+/* 提示 */
+.msg{border-radius:12px;padding:11px 14px;font-size:13px;margin-bottom:12px;line-height:1.5}
+.msg.ok{background:rgba(52,199,89,.12);color:#1a7f37;border:.5px solid rgba(52,199,89,.25)}
+.msg.bad{background:rgba(255,45,85,.1);color:#c9184a;border:.5px solid rgba(255,45,85,.22)}
+body.dark .msg.ok{color:#4ade80;background:rgba(52,199,89,.14)}
+body.dark .msg.bad{color:#ff8fa8;background:rgba(255,45,85,.14)}
+
+/* 列表 */
+.count-pill{margin-left:auto;font-size:12px;color:#2563eb;font-weight:700;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+body.dark .count-pill{color:#7db3ff}
+.searchbox{display:flex;align-items:center;gap:9px;background:rgba(118,118,128,.065);border:1px solid rgba(15,23,42,.055);border-radius:12px;padding:10px 13px;margin-bottom:8px;transition:background .2s,border-color .2s}
+.searchbox:focus-within{background:#fff;border-color:rgba(37,99,235,.3);box-shadow:0 0 0 3px rgba(37,99,235,.07)}
+.searchbox i{font-size:15px;color:#a8b2c0;flex-shrink:0}
+.searchbox input{flex:1;border:none;outline:none;background:transparent;font-size:14.5px;font-family:inherit;color:inherit;-webkit-appearance:none;min-width:0}
+.searchbox input::placeholder{color:#adb5c2}
+body.dark .searchbox{background:rgba(118,118,128,.14);border-color:rgba(255,255,255,.06)}
+.dept-group{border-bottom:.5px solid rgba(15,23,42,.055)}
+.dept-group:last-child{border-bottom:none}
+body.dark .dept-group{border-bottom-color:rgba(255,255,255,.05)}
+.dg-head{display:flex;align-items:center;gap:8px;padding:13px 2px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.dg-head:active{opacity:.55}
+.dg-name{font-size:14px;font-weight:600;color:#0f172a;letter-spacing:.2px;transition:color .35s}
+body.dark .dg-name{color:#e2e8f0}
+.dg-n{font-size:11px;font-weight:700;color:#8e8e93;font-variant-numeric:tabular-nums}
+body.dark .dg-n{color:#64748b}
+.dg-arrow{margin-left:auto;font-size:16px;color:#c7ccd6;transition:transform .28s cubic-bezier(.22,.9,.35,1)}
+body.dark .dg-arrow{color:#475569}
+.dept-group.open .dg-arrow{transform:rotate(180deg)}
+.dg-body{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.22,.9,.35,1)}
+.acct-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:.5px solid rgba(15,23,42,.04);transition:border-color .35s}
+body.dark .acct-row{border-bottom-color:rgba(255,255,255,.04)}
+.acct-row:last-child{border-bottom:none}
+.acct-main{flex:1;min-width:0}
+.acct-name{font-size:14.5px;font-weight:600;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap;letter-spacing:.2px;transition:color .35s}
+body.dark .acct-name{color:#e2e8f0}
+.acct-sub{font-size:11px;color:#a0a8b4;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .35s}
+body.dark .acct-sub{color:#64748b}
+.role-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:7px;line-height:1.45;letter-spacing:.2px}
+.role-badge.r-admin{background:rgba(255,59,48,.1);color:#d70015}
+.role-badge.r-leader{background:rgba(255,149,0,.12);color:#b25000}
+.role-badge.r-staff{background:rgba(118,118,128,.1);color:#7c7c82}
+body.dark .role-badge.r-admin{background:rgba(255,69,58,.18);color:#ff8f86}
+body.dark .role-badge.r-leader{background:rgba(255,159,10,.18);color:#ffc46b}
+body.dark .role-badge.r-staff{background:rgba(118,118,128,.2);color:#a1a1a6}
+.lock-tag{font-size:9.5px;color:#8e8e93;border:.5px solid rgba(142,142,147,.35);border-radius:6px;padding:1px 5px;letter-spacing:.2px}
+.acct-act{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.acct-act select{padding:6px 24px 6px 9px;font-size:11.5px;border-radius:9px;border:1px solid rgba(15,23,42,.05);background:rgba(118,118,128,.06);color:#0f172a;font-family:inherit;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238e8e93' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+body.dark .acct-act select{color:#e2e8f0;background-color:rgba(118,118,128,.2);border-color:rgba(255,255,255,.06)}
+.del-btn{background:rgba(255,45,85,.08);color:#c9184a;border:1px solid rgba(255,45,85,.14);border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s}
+.del-btn:active{background:rgba(255,45,85,.18)}
+body.dark .del-btn{background:rgba(255,45,85,.13);color:#ff8fa8;border-color:rgba(255,45,85,.2)}
+.muted{font-size:11.5px;color:#c7c7cc}
+
+/* 返回 */
+.back-link{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px auto 0;width:fit-content;color:#6b7280;background:rgba(255,255,255,.8);border:.5px solid rgba(255,255,255,.7);text-decoration:none;font-size:13px;font-weight:500;padding:10px 20px;border-radius:999px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.back-link:active{opacity:.6}
+body.dark .back-link{background:rgba(30,41,59,.8);color:#94a3b8;border-color:rgba(255,255,255,.05)}
+
+/* 弹层 */
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:flex-end;justify-content:center;z-index:300;backdrop-filter:blur(2px)}
+.modal-mask.show{display:flex}
+.modal-box{width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:sheetIn .24s cubic-bezier(.22,.9,.35,1) both}
+body.dark .modal-box{background:#1e293b}
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.modal-title{font-size:17px;font-weight:700;color:#0f172a;margin-bottom:8px}
+body.dark .modal-title{color:#f1f5f9}
+.modal-desc{font-size:12.5px;color:#6b7280;line-height:1.7;margin-bottom:14px}
+body.dark .modal-desc{color:#94a3b8}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.modal-btns button{flex:1;padding:12px 0;border-radius:14px;border:none;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.btn-cancel{background:rgba(118,118,128,.1);color:#4b5563}
+body.dark .btn-cancel{background:rgba(118,118,128,.24);color:#e2e8f0}
+.btn-danger{background:#ff3b30;color:#fff;box-shadow:0 4px 12px rgba(255,59,48,.2)}
+.btn-danger:disabled{opacity:.35;box-shadow:none}
+</style>
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">账号管理</div>
+      <div class="nav-sub"><b>{{ users|length }}</b> 人 · <b>{{ dept_groups|length }}</b> 个科室</div>
+    </div>
+    <div class="nav-avatar">管</div>
+  </div>
+</div>
+
+<div class="content">
+  {% if flash %}<div class="msg ok">{{ flash }}</div>{% endif %}
+  {% if err %}<div class="msg bad">{{ err }}</div>{% endif %}
+
+  <div class="sec-card">
+    <div class="sec-title"><i class="ri-user-add-line" style="color:#34c759"></i> 新增账号</div>
+    <form method="post" action="/admin/accounts/add">
+      <div class="form-group">
+        <label class="form-label">姓名</label>
+        <input class="form-input" name="display_name" id="fName" required value="{{ form.display_name or '' }}" placeholder="如 张三">
+      </div>
+      <div class="form-group">
+        <label class="form-label">登录名（字母开头的小写字母/数字）</label>
+        <input class="form-input" name="username" id="fUser" required value="{{ form.username or '' }}" placeholder="如 zhangsan" autocapitalize="off" autocorrect="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">科室</label>
+        <input class="form-input" name="dept" value="{{ form.dept or '' }}" placeholder="如 工程科">
+      </div>
+      <div class="form-group">
+        <label class="form-label">权限包</label>
+        <select class="form-input" name="role" id="fRole">
+          {% for k,label,desc in packs %}
+          <option value="{{ k }}" data-desc="{{ desc }}" {% if (form.role or 'staff') == k %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <div class="pack-desc" id="fRoleDesc"></div>
+      </div>
+      <button class="form-btn" type="submit"><i class="ri-add-line"></i> 新增账号</button>
+      <div class="hint">初始密码以添加成功提示为准，请单独告知本人；细致权限到「权限管理」里设。</div>
+    </form>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-title"><i class="ri-team-fill" style="color:#007aff"></i> 全部账号
+      <span class="count-pill">{{ users|length }} 人</span>
+    </div>
+    <div class="searchbox"><i class="ri-search-line"></i><input id="acctSearch" placeholder="搜姓名 / 登录名 / 科室" oninput="filterAcct()" autocapitalize="off" autocorrect="off"></div>
+    <div id="acctList">
+      {% for g in dept_groups %}
+      <div class="dept-group">
+        <div class="dg-head" onclick="tgGroup(this)">
+          <span class="dg-name">{{ g.name }}</span>
+          <span class="dg-n">{{ g.users|length }}</span>
+          <i class="ri-arrow-down-s-line dg-arrow"></i>
+        </div>
+        <div class="dg-body">
+      {% for u in g.users %}
+      <div class="acct-row" data-k="{{ (u.display_name ~ ' ' ~ u.username ~ ' ' ~ (u.dept or ''))|lower }}">
+        <div class="acct-main">
+          <div class="acct-name">{{ u.display_name }}
+            <span class="role-badge r-{{ u.role }}">{{ role_label.get(u.role, u.role) }}</span>
+            {% if u.username == 'admin' %}<span class="lock-tag">内置</span>{% endif %}
+          </div>
+          <div class="acct-sub">{{ u.username }}{% if u.dept %} · {{ u.dept }}{% endif %}</div>
+        </div>
+        <div class="acct-act">
+          {% if u.username == 'admin' %}
+          <span class="muted">固定</span>
+          {% else %}
+          <form method="post" action="/admin/accounts/role" style="margin:0">
+            <input type="hidden" name="username" value="{{ u.username }}">
+            <select name="role" onchange="if(this.value!=='{{ u.role }}'){this.form.submit()}">
+              {% for k,label,desc in packs %}
+              <option value="{{ k }}" {% if u.role == k %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </form>
+          <button type="button" class="del-btn" data-u="{{ u.username }}" data-n="{{ u.display_name }}" onclick="askDelete(this)">删</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <a href="/admin" class="back-link"><i class="ri-arrow-left-line"></i>返回后台</a>
+</div>
+
+<div class="modal-mask" id="delMask">
+  <div class="modal-box">
+    <div class="modal-title">删除账号</div>
+    <div class="modal-desc">要把 <b id="delWho"></b> 删掉。账号一删就登不上了；他之前报的饭、发的点评这些历史记录还留着。<br>确认的话，把登录名敲一遍。</div>
+    <form method="post" action="/admin/accounts/delete" id="delForm" style="margin:0">
+      <input type="hidden" name="username" id="delUser">
+      <input class="form-input" name="confirm" id="delConfirm" placeholder="请输入登录名" autocomplete="off" autocapitalize="off" autocorrect="off" oninput="checkDel()">
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="closeDelete()">取消</button>
+        <button type="submit" class="btn-danger" id="delSubmit" disabled>确认删除</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  var sel = document.getElementById('fRole'), out = document.getElementById('fRoleDesc');
+  if(!sel || !out) return;
+  function sync(){
+    var o = sel.options[sel.selectedIndex];
+    out.textContent = o ? (o.getAttribute('data-desc') || '') : '';
+  }
+  sel.addEventListener('change', sync);
+  sync();
+})();
+function tgGroup(head){
+  var g = head.parentNode, b = g.querySelector('.dg-body');
+  clearTimeout(b.__t);
+  if(g.classList.contains('open')){
+    b.style.maxHeight = b.scrollHeight + 'px';
+    void b.offsetHeight;
+    g.classList.remove('open');
+    b.style.maxHeight = '0px';
+  } else {
+    g.classList.add('open');
+    b.style.maxHeight = b.scrollHeight + 'px';
+    b.__t = setTimeout(function(){ if(g.classList.contains('open')) b.style.maxHeight = 'none'; }, 320);
+  }
+}
+function filterAcct(){
+  var q = (document.getElementById('acctSearch').value || '').trim().toLowerCase();
+  var groups = document.querySelectorAll('#acctList .dept-group');
+  for(var i=0;i<groups.length;i++){
+    var g = groups[i], hit = 0;
+    var rows = g.querySelectorAll('.acct-row');
+    for(var j=0;j<rows.length;j++){
+      var k = rows[j].getAttribute('data-k') || '';
+      var ok = (!q || k.indexOf(q) >= 0);
+      rows[j].style.display = ok ? '' : 'none';
+      if(ok) hit++;
+    }
+    g.style.display = hit ? '' : 'none';
+    var b = g.querySelector('.dg-body');
+    if(q && hit){
+      g.classList.add('open');
+      b.style.maxHeight = 'none';
+    } else if(!q){
+      if(g.classList.contains('open')) b.style.maxHeight = 'none';
+      else b.style.maxHeight = '0px';
+    }
+  }
+}
+function askDelete(btn){
+  var u = btn.getAttribute('data-u'), n = btn.getAttribute('data-n');
+  document.getElementById('delWho').textContent = n + '（' + u + '）';
+  document.getElementById('delUser').value = u;
+  document.getElementById('delConfirm').value = '';
+  document.getElementById('delSubmit').disabled = true;
+  document.getElementById('delMask').classList.add('show');
+}
+function closeDelete(){
+  document.getElementById('delMask').classList.remove('show');
+}
+function checkDel(){
+  var u = document.getElementById('delUser').value;
+  var v = (document.getElementById('delConfirm').value || '').trim();
+  document.getElementById('delSubmit').disabled = (v !== u);
+}
+</script>
+</body>
+</html>

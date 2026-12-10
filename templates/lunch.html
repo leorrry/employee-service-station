@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>午餐快送 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色（夜间深色/白天浅色），不等CSS和body脚本
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+
+/* 顶部渐变横幅 */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#34c759 0%,#30d158 45%,#00a2ff 100%);
+  padding: calc(52px + var(--sat, 0px)) 24px 44px;
+}
+.hero::before{
+  content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  top:-70px;right:-50px;
+  background:radial-gradient(circle,rgba(255,255,255,0.25) 0%,rgba(255,255,255,0.06) 45%,transparent 70%);
+  animation:glowBreath 5s ease-in-out infinite;
+}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+/* hero 饭香粒子（2026.9.17 业务方定：照大桶水/工地天气那套图标粒子，碗往上飘） */
+.hero-food{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hf{position:absolute;color:rgba(255,255,255,0.5);animation:hfFloat linear infinite;opacity:0;text-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.hf.f1{left:7%;top:72%;font-size:22px;animation-duration:9.5s}
+.hf.f2{left:24%;top:84%;font-size:15px;animation-duration:12s;animation-delay:1.6s}
+.hf.f3{left:41%;top:66%;font-size:28px;animation-duration:8.5s;animation-delay:.7s}
+.hf.f4{left:58%;top:86%;font-size:17px;animation-duration:11s;animation-delay:2.4s}
+.hf.f5{left:74%;top:70%;font-size:25px;animation-duration:9s;animation-delay:1.1s}
+.hf.f6{left:90%;top:80%;font-size:14px;animation-duration:13s;animation-delay:3.2s}
+@keyframes hfFloat{0%{transform:translateY(0) scale(.9);opacity:0}12%{opacity:.75}85%{opacity:.4}100%{transform:translateY(-230px) scale(1.15);opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.hf{animation:none;opacity:0}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(255,255,255,0.9);
+  background:rgba(255,255,255,0.16);
+  border:0.5px solid rgba(255,255,255,0.25);
+  padding:4px 14px;border-radius:20px;margin-bottom:14px;
+  animation:fadeUp .4s .08s ease-out both;
+}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.back-btn{
+  position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.18);
+  border:0.5px solid rgba(255,255,255,0.2);color:#fff;font-size:18px;
+  display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s;
+}
+.back-btn:active{transform:scale(0.9)}
+
+/* 订饭主卡 */
+.lunch-card{
+  background:rgba(255,255,255,0.9);
+  border-radius:22px;
+  margin:18px 16px 14px;
+  padding:22px 20px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(52,199,89,0.08);
+  border:1px solid rgba(255,255,255,0.75);
+  position:relative;z-index:4;
+  transition:background .25s,border-color .25s;
+  animation:cardIn .45s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+body.dark .lunch-card{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05);box-shadow:0 14px 34px rgba(0,0,0,0.16)}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* 我的科室 */
+.dept-row{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:0.5px solid rgba(0,0,0,0.05)}
+body.dark .dept-row{border-bottom-color:rgba(255,255,255,0.06)}
+.dept-ico{
+  width:42px;height:42px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,#34c759,#30d158);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.3),0 3px 10px rgba(52,199,89,0.25);
+}
+.dept-text{flex:1}
+.dept-label{font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:1px;transition:color .35s}
+body.dark .dept-label{color:#64748b}
+.dept-name{font-size:18px;font-weight:700;color:#0f172a;margin-top:2px;transition:color .35s}
+body.dark .dept-name{color:#f1f5f9}
+
+/* 人数选择 */
+.count-row{display:flex;align-items:center;gap:14px;padding:18px 0 4px}
+.count-label{font-size:14px;font-weight:600;color:#0f172a;flex-shrink:0;transition:color .35s}
+body.dark .count-label{color:#f1f5f9}
+.count-label small{display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px}
+body.dark .count-label small{color:#64748b}
+.count-ctrl{display:flex;align-items:center;gap:16px;margin-left:auto}
+.count-btn{
+  width:40px;height:40px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#34c759,#30d158);color:#fff;font-size:20px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(52,199,89,0.25);transition:transform .15s;
+}
+.count-btn:active{transform:scale(0.88)}
+.count-btn.minus{background:rgba(148,163,184,0.25);color:#64748b;box-shadow:none}
+body.dark .count-btn.minus{background:rgba(148,163,184,0.18);color:#94a3b8}
+.count-num{font-size:28px;font-weight:700;color:#0f172a;min-width:40px;text-align:center;transition:color .35s}
+body.dark .count-num{color:#f1f5f9}
+.count-num.unit{font-size:13px;color:#94a3b8;font-weight:500;min-width:auto;margin-left:-10px}
+body.dark .count-num.unit{color:#64748b}
+
+/* 提交按钮 */
+.submit-btn{
+  width:100%;margin-top:20px;padding:14px;
+  border:none;border-radius:16px;cursor:pointer;
+  background:linear-gradient(135deg,#34c759,#30d158);color:#fff;
+  font-size:16px;font-weight:700;letter-spacing:3px;
+  box-shadow:0 6px 18px rgba(52,199,89,0.3);
+  transition:transform .15s,opacity .2s;
+}
+.submit-btn:active{transform:scale(0.97)}
+.submit-btn:disabled{opacity:0.55}
+.submit-btn.sent{background:rgba(148,163,184,0.3);color:#94a3b8;box-shadow:none}
+body.dark .submit-btn.sent{background:rgba(148,163,184,0.15)}
+
+/* 备注输入（选填） */
+.remark-row{
+  margin-top:14px;display:flex;align-items:center;gap:8px;
+  background:rgba(245,158,11,0.07);border:0.5px solid rgba(245,158,11,0.22);
+  border-radius:12px;padding:10px 12px;
+}
+body.dark .remark-row{background:rgba(245,158,11,0.09);border-color:rgba(245,158,11,0.25)}
+.remark-row i{color:#f59e0b;font-size:16px;flex-shrink:0}
+.remark-row input{
+  flex:1;border:none;outline:none;background:transparent;
+  font-size:14px;color:#0f172a;min-width:0;
+}
+body.dark .remark-row input{color:#f1f5f9}
+.remark-row input::placeholder{color:#94a3b8}
+
+/* 列表中的备注标签（2026.8.4修复：独占一行横向完整显示；原行内布局在窄屏被按钮挤压成竖排） */
+.order-remark{
+  width:100%;display:flex;align-items:flex-start;gap:4px;margin-top:8px;
+  font-size:12px;font-weight:500;color:#b45309;
+  background:rgba(245,158,11,0.12);padding:4px 10px;border-radius:8px;
+  line-height:1.55;white-space:normal;word-break:break-word;
+}
+body.dark .order-remark{color:#fbbf24;background:rgba(245,158,11,0.16)}
+
+/* 管理员删除按钮 */
+.del-btn{
+  width:30px;height:30px;border-radius:10px;border:none;cursor:pointer;
+  background:rgba(255,45,85,0.08);color:#ff2d55;font-size:15px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .2s,transform .15s;
+}
+.del-btn:active{transform:scale(0.85);background:rgba(255,45,85,0.2)}
+body.dark .del-btn{background:rgba(255,45,85,0.14);color:#fb7185}
+/* 订饭确认（2026.8.4业务方需求：管理员确认收到，职工收回执） */
+.confirm-btn{
+  border:none;border-radius:10px;padding:7px 12px;cursor:pointer;flex-shrink:0;
+  background:linear-gradient(135deg,#34c759,#30d158);color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;gap:3px;transition:transform .15s,opacity .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.confirm-btn:active{transform:scale(0.9)}
+.confirm-btn:disabled{opacity:0.5}
+.confirm-badge{
+  flex-shrink:0;font-size:11px;font-weight:700;color:#34c759;
+  background:rgba(52,199,89,0.1);padding:5px 10px;border-radius:10px;
+  display:flex;align-items:center;gap:3px;white-space:nowrap;
+}
+.confirm-tip{margin:10px 18px 0;font-size:11px;color:#94a3b8;text-align:center}
+/* 订单已确认大横幅（2026.8.4升级：外卖"商家已接单"式醒目反馈）
+   2026.8.11压缩间距/字号：390px窄屏下文字断行碎（标题断成两行、正文单字换行），调紧凑 */
+.confirm-hero{
+  margin:12px 16px 0;border-radius:18px;padding:14px 14px;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;
+  box-shadow:0 8px 24px rgba(34,197,94,0.35);
+  animation:confirmPop .45s cubic-bezier(.34,1.3,.64,1) both;
+}
+body.dark .confirm-hero{background:linear-gradient(135deg,#16a34a,#15803d)}
+.confirm-hero .ch-ico{
+  width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.22);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  animation:chPulse 2.2s ease-in-out infinite;
+}
+.confirm-hero .ch-text{flex:1;min-width:0}
+.confirm-hero .ch-title{font-size:16px;font-weight:800;letter-spacing:0.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.confirm-hero .ch-sub{font-size:12px;opacity:0.95;margin-top:4px;line-height:1.5}
+.confirm-hero .ch-time{font-size:11px;opacity:0.85;white-space:nowrap;flex-shrink:0;margin-top:2px}
+@keyframes confirmPop{from{opacity:0;transform:translateY(14px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes chPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* 今日已订状态 */
+.my-status{
+  margin:0 16px;
+  background:rgba(255,255,255,0.7);
+  border-radius:16px;padding:13px 18px;
+  display:flex;align-items:center;gap:10px;
+  font-size:14px;color:#0f172a;
+  border:1px solid rgba(255,255,255,0.6);
+  transition:background .25s,color .25s;
+  position:relative;z-index:4;
+}
+body.dark .my-status{background:rgba(30,41,59,0.6);border-color:rgba(255,255,255,0.05);color:#f1f5f9}
+.my-status i{color:#34c759;font-size:17px}
+.my-status .st-num{font-weight:700;color:#34c759}
+.adj-ctrl{display:flex;gap:8px;flex-shrink:0}
+.adj-btn{
+  width:32px;height:32px;border-radius:11px;border:none;cursor:pointer;
+  background:rgba(52,199,89,0.12);color:#34c759;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s,background .2s;
+}
+.adj-btn:active{transform:scale(0.88)}
+.adj-btn.minus{background:rgba(148,163,184,0.15);color:#64748b}
+body.dark .adj-btn{background:rgba(52,199,89,0.2);color:#4ade80}
+body.dark .adj-btn.minus{background:rgba(148,163,184,0.15);color:#94a3b8}
+.adj-btn.cancel{background:rgba(255,45,85,0.1);color:#ff2d55}
+body.dark .adj-btn.cancel{background:rgba(255,45,85,0.18);color:#fb7185}
+
+/* 管理员统计 */
+.admin-head{display:flex;align-items:baseline;gap:10px;margin:18px 18px 10px;position:relative;z-index:4}
+.admin-title{font-size:18px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .admin-title{color:#f1f5f9}
+.admin-date{font-size:12px;color:#94a3b8;font-weight:500;transition:color .35s}
+body.dark .admin-date{color:#64748b}
+.total-card{
+  margin:0 16px 14px;
+  background:linear-gradient(135deg,#34c759,#00a2ff);
+  border-radius:20px;padding:18px 20px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 10px 26px rgba(52,199,89,0.22);
+  position:relative;overflow:hidden;
+}
+.total-card::before{content:'';position:absolute;width:120px;height:120px;border-radius:50%;top:-50px;right:-30px;background:radial-gradient(circle,rgba(255,255,255,0.2) 0%,transparent 70%)}
+.total-ico{
+  width:46px;height:46px;border-radius:15px;flex-shrink:0;
+  background:rgba(255,255,255,0.22);
+  border:1px solid rgba(255,255,255,0.25);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;
+}
+.total-text{position:relative;z-index:2}
+.total-label{font-size:11px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,0.85)}
+.total-num{font-size:32px;font-weight:800;color:#fff;line-height:1.2;text-shadow:0 2px 12px rgba(0,0,0,0.1)}
+.total-num small{font-size:14px;font-weight:600;opacity:0.85;margin-left:4px}
+
+/* 明细列表 */
+.order-list{display:flex;flex-direction:column;gap:8px;padding:0 16px}
+.order-item{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  background:rgba(255,255,255,0.88);
+  border-radius:16px;padding:12px 16px;
+  border:1px solid rgba(255,255,255,0.7);
+  box-shadow:0 1px 2px rgba(0,0,0,0.02),0 6px 18px rgba(30,58,138,0.05);
+  transition:background .25s,border-color .25s;
+  animation:cardIn .4s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+body.dark .order-item{background:rgba(30,41,59,0.8);border-color:rgba(255,255,255,0.06)}
+.order-avatar{
+  width:36px;height:36px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,#34c759,#30d158);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;
+}
+.order-info{flex:1;min-width:0}
+.order-name{font-size:15px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .order-name{color:#f1f5f9}
+.order-dept{font-size:11px;color:#94a3b8;margin-top:2px;transition:color .35s}
+body.dark .order-dept{color:#64748b}
+.order-count{
+  font-size:17px;font-weight:700;color:#34c759;flex-shrink:0;
+  background:rgba(52,199,89,0.1);padding:4px 12px;border-radius:12px;
+}
+.order-time{font-size:11px;color:#cbd5e1;flex-shrink:0;transition:color .35s}
+body.dark .order-time{color:#334155}
+.empty-tip{text-align:center;padding:40px 20px;color:#94a3b8;font-size:13px}
+body.dark .empty-tip{color:#64748b}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#34c759}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#34c759,#30d158);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* Toast */
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:10px;font-size:14px;z-index:9999;transition:opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+
+/* ===== 饭点日历·订饭统计（2026.9.15 业务方定：内嵌订饭页下方，色系同订饭页；仅 admin 可见）===== */
+.stats-sec{margin:24px 16px 8px;position:relative;z-index:4}
+.stats-title{display:flex;align-items:center;gap:8px;margin:0 2px 12px}
+.stats-title h2{font-size:18px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:7px;transition:color .35s}
+body.dark .stats-title h2{color:#f1f5f9}
+.stats-title span{margin-left:auto;font-size:11px;color:#94a3b8}
+body.dark .stats-title span{color:#64748b}
+.st-hero{background:linear-gradient(135deg,#34c759 0%,#30d158 45%,#00a2ff 100%);border-radius:22px;padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(52,199,89,0.22)}
+.st-hero::before{content:'';position:absolute;width:140px;height:140px;border-radius:50%;top:-56px;right:-30px;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%)}
+.st-label{font-size:11px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,0.88);position:relative;z-index:2}
+.st-num{display:flex;align-items:flex-end;gap:6px;margin-top:5px;position:relative;z-index:2}
+.st-num b{font-size:44px;font-weight:800;color:#fff;line-height:1;letter-spacing:-1px;text-shadow:0 2px 12px rgba(0,0,0,0.1)}
+.st-num span{font-size:14px;font-weight:600;color:rgba(255,255,255,0.92);padding-bottom:4px}
+.st-sub{font-size:11.5px;color:rgba(255,255,255,0.95);margin-top:9px;position:relative;z-index:2;line-height:1.55;font-weight:500}
+.st-monthbar{display:flex;align-items:center;gap:10px;margin:16px 2px 10px}
+.st-mbtn{width:34px;height:34px;border-radius:12px;border:none;background:rgba(52,199,89,0.18);color:#2eb85c;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .2s}
+.st-mbtn:active{transform:scale(0.9)}
+.st-mbtn:disabled{opacity:0.22}
+body.dark .st-mbtn{background:rgba(52,199,89,0.2);color:#4ade80}
+.st-mtitle{font-size:16px;font-weight:700;color:#0f172a;letter-spacing:0.5px;transition:color .35s}
+body.dark .st-mtitle{color:#f1f5f9}
+.st-mnote{margin-left:auto;font-size:10.5px;color:#94a3b8}
+body.dark .st-mnote{color:#64748b}
+.st-cal-card{background:rgba(255,255,255,0.9);border-radius:22px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,0.75);box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(52,199,89,0.08);transition:background .25s,border-color .25s}
+body.dark .st-cal-card{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.st-cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px}
+.st-cal-head div{text-align:center;font-size:10.5px;font-weight:600;color:#94a3b8}
+body.dark .st-cal-head div{color:#64748b}
+.st-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.st-cell{aspect-ratio:1/1;border-radius:12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid transparent;transition:transform .14s;background:#f4f7fa;color:#0f172a}
+.st-cell:active{transform:scale(0.93)}
+.st-cell .st-dnum{font-size:10.5px;font-weight:600;opacity:.75;line-height:1}
+.st-cell .st-cnum{font-size:14px;font-weight:700;line-height:1;margin-top:3px}
+.st-cell .st-cnum s{text-decoration:none;font-size:8px;font-weight:600;opacity:.7;margin-left:1px}
+.st-cell.st-none{background:#f4f7fa;color:#94a3b8}
+body.dark .st-cell{background:#1e293b}
+body.dark .st-cell.st-none{background:#1e293b;color:#475569}
+.st-cell.st-sel{border-color:#34c759;border-width:2px;box-shadow:0 0 0 2.5px rgba(52,199,89,0.28)}
+.st-cell.st-sel::after{content:'';position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid #34c759}
+.st-cell.st-today .st-dnum::after{content:'';display:block;width:4px;height:4px;background:#34c759;border-radius:50%;margin:2px auto 0}
+.st-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:12px;font-size:10px;font-weight:600;color:#94a3b8}
+.st-legend .st-sw{width:17px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,0.05)}
+body.dark .st-legend .st-sw{border-color:rgba(255,255,255,0.08)}
+.st-daycard{margin-top:14px;background:rgba(255,255,255,0.9);border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,0.75);box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(52,199,89,0.08);transition:background .25s,border-color .25s}
+body.dark .st-daycard{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.st-dhead{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:0.5px solid rgba(0,0,0,0.05);background:rgba(52,199,89,0.06)}
+body.dark .st-dhead{background:rgba(52,199,89,0.1);border-bottom-color:rgba(255,255,255,0.06)}
+.st-dt{font-size:14.5px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .st-dt{color:#f1f5f9}
+.st-wd{font-size:11px;font-weight:500;color:#94a3b8}
+.st-tt{margin-left:auto;font-size:11.5px;font-weight:700;color:#34c759}
+.st-dbody{padding:2px 16px 10px}
+.st-orow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:0.5px dashed rgba(148,163,184,0.22)}
+.st-orow:last-child{border-bottom:none}
+.st-avatar{width:29px;height:29px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.st-nm{font-size:13.5px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .st-nm{color:#f1f5f9}
+.st-dp{font-size:10px;font-weight:500;color:#94a3b8;background:rgba(148,163,184,0.12);padding:2px 7px;border-radius:7px}
+body.dark .st-dp{color:#94a3b8;background:rgba(148,163,184,0.16)}
+.st-rm{font-size:11px;color:#b45309;background:rgba(245,158,11,0.12);padding:2px 7px;border-radius:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}
+body.dark .st-rm{color:#fbbf24;background:rgba(245,158,11,0.16)}
+.st-ct{margin-left:auto;font-size:15px;font-weight:700;color:#34c759;flex-shrink:0}
+.st-ct s{text-decoration:none;font-size:9.5px;font-weight:600;color:#94a3b8;margin-left:1px}
+.st-none-tip{padding:20px 16px;font-size:12.5px;color:#94a3b8;font-weight:500;text-align:center}
+.st-dept-sec{margin-top:16px;background:rgba(255,255,255,0.9);border-radius:22px;padding:16px;border:1px solid rgba(255,255,255,0.75);box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(52,199,89,0.08);transition:background .25s,border-color .25s}
+body.dark .st-dept-sec{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.st-dept-title{font-size:13.5px;font-weight:700;color:#0f172a;margin-bottom:11px;display:flex;align-items:center;gap:7px;transition:color .35s}
+body.dark .st-dept-title{color:#f1f5f9}
+.st-stacked{display:flex;height:20px;border-radius:10px;overflow:hidden;background:#f4f7fa}
+.st-stacked div{height:100%}
+.st-stacked div+div{border-left:2px solid #fff}
+body.dark .st-stacked div+div{border-left-color:#0f172a}
+.st-drow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;font-weight:500;color:#0f172a;transition:color .35s}
+body.dark .st-drow{color:#f1f5f9}
+.st-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.st-pc{font-size:10px;color:#94a3b8;font-weight:600;margin-left:auto}
+.st-v{font-weight:700;color:#34c759;width:52px;text-align:right}
+.st-export{width:100%;margin-top:16px;padding:14px;border:none;border-radius:16px;background:linear-gradient(135deg,#34c759,#30d158);color:#fff;font-size:15px;font-weight:700;letter-spacing:2px;box-shadow:0 6px 18px rgba(52,199,89,0.3);cursor:pointer;transition:transform .15s;font-family:inherit}
+.st-export:active{transform:scale(0.97)}
+/* 年度视图（2026.9.15 追加：全年按钮 + 12 月格子） */
+.st-year{flex:none;border:1.5px solid #34c759;background:rgba(52,199,89,0.10);color:#1a9c46;font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;font-family:inherit;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s,color .2s}
+.st-year:active{transform:scale(0.94)}
+.st-year.on{background:#34c759;color:#fff}
+body.dark .st-year{border-color:#30d158;background:rgba(48,209,88,0.14);color:#5fd68c}
+body.dark .st-year.on{background:#30d158;color:#0f172a}
+.st-cal-grid.st-ygrid{grid-template-columns:repeat(4,1fr);gap:9px}
+.st-cell.st-ycell{aspect-ratio:1/0.92;cursor:pointer}
+.st-cell.st-ycell .st-cnum{font-size:17px}
+.st-cell.st-ycell .st-dnum{font-size:11.5px;opacity:.85;font-weight:700}
+</style><style>
+/* ===== 细置顶条（滚过首屏后出现）· 20261010 ===== */
+.top-strip{position:fixed;top:0;left:0;right:0;z-index:60;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);transform:translateY(-102%);transition:transform .3s cubic-bezier(.32,.72,0,1),box-shadow .3s;will-change:transform;background:linear-gradient(100deg,rgba(52,199,89,.15) 0%,rgba(48,209,88,.10) 42%,rgba(0,162,255,.09) 100%);-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);border-bottom:.5px solid rgba(52,199,89,.20)}
+.top-strip::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#34c759,#00a2ff)}
+.top-strip.show{transform:translateY(0);box-shadow:0 6px 22px rgba(52,199,89,.13)}
+.ts-left{display:flex;align-items:center;gap:10px;min-width:0}
+.ts-ico{color:#1f9d46;font-size:20px;width:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ts-name{font-size:16px;font-weight:800;letter-spacing:1px;color:#0b3b22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.ts-sep{width:1px;height:14px;background:#0b3b22;opacity:.16;flex-shrink:0}
+.ts-date{font-size:12.5px;font-weight:600;letter-spacing:.4px;color:#3d6b53;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-date em{font-style:normal;font-weight:800;color:#1f9d46}
+.ts-right{display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:12.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;background:linear-gradient(135deg,rgba(52,199,89,.18),rgba(48,209,88,.12));color:#1a8a3f;padding:6px 13px;border-radius:20px;box-shadow:inset 0 0 0 .5px rgba(52,199,89,.22);max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.ts-right i{font-size:13px;flex-shrink:0}
+body.dark .top-strip{background:linear-gradient(100deg,rgba(52,199,89,.20) 0%,rgba(48,209,88,.13) 42%,rgba(0,162,255,.12) 100%);border-bottom-color:rgba(74,222,128,.22)}
+body.dark .ts-name{color:#dcfce7}
+body.dark .ts-date{color:#86efac}
+body.dark .ts-date em{color:#4ade80}
+body.dark .ts-sep{background:#86efac}
+body.dark .ts-right{background:rgba(74,222,128,.18);color:#86efac;box-shadow:inset 0 0 0 .5px rgba(74,222,128,.28)}
+body.dark .ts-ico{color:#4ade80}
+@media (prefers-reduced-motion:reduce){.top-strip{transition:none}}
+</style>
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<div class="top-strip" id="tsStrip">
+  <span class="ts-left">
+    <span class="ts-ico"><i class="ri-bowl-fill"></i></span>
+    <span class="ts-name">订饭</span>
+    <span class="ts-sep"></span>
+    <span class="ts-date"></span>
+  </span>
+  <span class="ts-right"><i class="ri-checkbox-circle-fill"></i><span class="ts-val">{% if my_confirmed_at %}我订了 {{ my_count }} 人份{% else %}还没订{% endif %}</span></span>
+</div>
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-bowl-fill"></i>职工餐饮 · 午餐快送</div>
+    <div class="hero-title">工地回不来？一键订饭</div>
+    <div class="hero-sub">食堂给你留着热乎饭</div>
+  </div>
+  <div class="hero-food">
+    <i class="ri-bowl-fill hf f1"></i><i class="ri-bowl-fill hf f2"></i><i class="ri-bowl-fill hf f3"></i><i class="ri-bowl-fill hf f4"></i><i class="ri-bowl-fill hf f5"></i><i class="ri-bowl-fill hf f6"></i>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+{% if is_admin %}
+<!-- ===== 管理员视图 ===== -->
+<div class="admin-head">
+  <span class="admin-title">今日订饭</span>
+  <span class="admin-date">{{ now_date }}</span>
+</div>
+<div class="total-card">
+  <div class="total-ico"><i class="ri-restaurant-2-fill"></i></div>
+  <div class="total-text">
+    <div class="total-label">今日订饭总人数</div>
+    <div class="total-num">{{ total }}<small>人份</small></div>
+  </div>
+</div>
+<!-- 管理员也能订饭 -->
+<div class="lunch-card" style="margin-top:0;margin-bottom:14px;padding:18px 20px">
+  <div class="count-row" style="padding-top:0">
+    <div class="count-label">我也要订饭<small>我这边几个人吃？</small></div>
+    <div class="count-ctrl">
+      <button class="count-btn minus" onclick="step(-1)"><i class="ri-subtract-line"></i></button>
+      <span class="count-num" id="countNum">{% if my_count %}{{ my_count }}{% else %}1{% endif %}</span><span class="count-num unit">人</span>
+      <button class="count-btn plus" onclick="step(1)"><i class="ri-add-line"></i></button>
+    </div>
+  </div>
+  <div class="remark-row">
+    <i class="ri-chat-smile-line"></i>
+    <input type="text" id="remarkInput" maxlength="50" placeholder="备注（选填）：如 3份打一个包装">
+  </div>
+  <button class="submit-btn" id="submitBtn" onclick="submitOrder()"><i class="ri-send-plane-fill" style="margin-right:6px;vertical-align:-1px"></i>提交我的订饭</button>
+  <div class="my-status" id="myStatus" {% if not my_count %}style="display:none"{% endif %}>
+    <i class="ri-checkbox-circle-fill"></i>
+    <span style="flex:1">我已订 <span class="st-num">{{ my_count }}</span> 人份{% if my_confirmed %}<span class="confirm-badge" style="display:inline-flex;margin-left:8px;vertical-align:1px"><i class="ri-check-double-fill"></i>综合部已确认订单</span>{% endif %}</span>
+    <span class="adj-ctrl">
+      <button class="adj-btn" onclick="adjust(1)" title="加一份"><i class="ri-add-line"></i></button>
+      <button class="adj-btn" onclick="adjust(-1)" title="减一份"><i class="ri-subtract-line"></i></button>
+      <button class="adj-btn cancel" onclick="cancelOrder()" title="取消订饭"><i class="ri-close-line"></i></button>
+    </span>
+  </div>
+  {% if my_confirmed %}
+  <div class="confirm-hero" id="confirmHero">
+    <div class="ch-ico"><i class="ri-checkbox-circle-fill"></i></div>
+    <div class="ch-text">
+      <div class="ch-title">综合部已确认订单</div>
+      <div class="ch-sub">食堂已收到您的订饭（{{ my_count }}人份），请按时就餐</div>
+    </div>
+    <div class="ch-time"><i class="ri-time-line"></i> {{ my_confirmed_at }}</div>
+  </div>
+  {% endif %}
+</div>
+{% if rows %}
+<div class="order-list">
+  {% for r in rows %}
+  <div class="order-item" style="animation-delay:{{ loop.index0 * 0.04 }}s" data-id="{{ r['id'] }}" data-u="{{ r['username'] }}">
+    <div class="order-avatar">{{ r['display_name'][0] }}</div>
+    <div class="order-info">
+      <div class="order-name">{{ r['display_name'] }}{% if r['dept'] %}<span style="font-size:11px;color:#94a3b8;margin-left:6px;font-weight:400;white-space:nowrap;flex-shrink:0">{{ r['dept'] }}</span>{% endif %}</div>
+      <div class="order-dept">{{ r['username'] }}</div>
+    </div>
+    <span class="order-count">{{ r['people_count'] }}人</span>
+    <span class="order-time">{{ r['tm'] }}</span>
+    {% if r['confirmed'] %}
+    <span class="confirm-badge"><i class="ri-check-double-fill"></i>综合部已确认</span>
+    {% else %}
+    <button class="confirm-btn" onclick="confirmOrder({{ r['id'] }}, this)" title="确认收到这份订饭"><i class="ri-check-line"></i>确认</button>
+    {% endif %}
+    <button class="del-btn" onclick="delOrder({{ r['id'] }})" title="删除这条订饭"><i class="ri-delete-bin-line"></i></button>
+    {% if r['remark'] %}<div class="order-remark"><i class="ri-chat-smile-line"></i>{{ r['remark'] }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+<div class="confirm-tip">👆 食堂确认收到订饭后点「确认」，职工会收到回执</div>
+{% else %}
+<div class="empty-tip"><i class="ri-inbox-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>今天还没有人订饭</div>
+{% endif %}
+
+{% if session.username in ADMINS %}
+<!-- ===== 饭点日历·订饭统计（2026.9.15 业务方定：内嵌订饭页下方；仅 admin 可见）===== -->
+<div class="stats-sec" id="statsSec">
+  <div class="stats-title">
+    <h2><i class="ri-calendar-check-line" style="color:#34c759"></i>饭点日历</h2>
+    <span>点格子看当天订了谁</span>
+  </div>
+  <div class="st-hero">
+    <div class="st-label" id="stHeroLabel">本月订饭总份数</div>
+    <div class="st-num"><b id="stNum">—</b><span>份</span></div>
+    <div class="st-sub" id="stSub">加载中…</div>
+  </div>
+  <div class="st-monthbar">
+    <button class="st-mbtn" id="stPrev"><i class="ri-arrow-left-s-line"></i></button>
+    <div class="st-mtitle" id="stMTitle">—</div>
+    <button class="st-mbtn" id="stNext"><i class="ri-arrow-right-s-line"></i></button>
+    <div class="st-mnote">左右切月份</div>
+    <button class="st-year" id="stYear" title="看全年统计">全年</button>
+  </div>
+  <div class="st-cal-card">
+    <div class="st-cal-head" id="stCalHead"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+    <div class="st-cal-grid" id="stGrid"></div>
+    <div class="st-legend" id="stLegend"></div>
+  </div>
+  <div class="st-daycard">
+    <div class="st-dhead"><span class="st-dt" id="stDDate">—</span><span class="st-wd" id="stDWd"></span><span class="st-tt" id="stDTotal"></span></div>
+    <div class="st-dbody" id="stDBody"></div>
+  </div>
+  <div class="st-dept-sec">
+    <div class="st-dept-title" id="stDeptTitle"><i class="ri-pie-chart-2-line" style="color:#34c759"></i>本月科室占比</div>
+    <div class="st-stacked" id="stStacked"></div>
+    <div id="stDeptList"></div>
+  </div>
+  <button class="st-export" id="stExportBtn" onclick="stExport()"><i class="ri-download-2-line"></i> 导出这个月 Excel</button>
+</div>
+{% endif %}
+
+{% else %}
+<!-- ===== 职工视图 ===== -->
+<div class="lunch-card">
+  <div class="dept-row">
+    <div class="dept-ico"><i class="ri-team-fill"></i></div>
+    <div class="dept-text">
+      <div class="dept-label">我的科室（自动识别）</div>
+      <div class="dept-name">{{ dept or '未设置' }}</div>
+    </div>
+  </div>
+  <div class="count-row">
+    <div class="count-label">订饭人数<small>几个人吃饭？</small></div>
+    <div class="count-ctrl">
+      <button class="count-btn minus" onclick="step(-1)"><i class="ri-subtract-line"></i></button>
+      <span class="count-num" id="countNum">1</span><span class="count-num unit">人</span>
+      <button class="count-btn plus" onclick="step(1)"><i class="ri-add-line"></i></button>
+    </div>
+  </div>
+  <div class="remark-row">
+    <i class="ri-chat-smile-line"></i>
+    <input type="text" id="remarkInput" maxlength="50" placeholder="备注（选填）：如 3份打一个包装">
+  </div>
+  <button class="submit-btn" id="submitBtn" onclick="submitOrder()">
+    <i class="ri-send-plane-fill" style="margin-right:6px;vertical-align:-1px"></i>提交订饭
+  </button>
+</div>
+<div class="my-status" id="myStatus" {% if not my_count %}style="display:none"{% endif %}>
+  <i class="ri-checkbox-circle-fill"></i>
+  <span style="flex:1">今天已订 <span class="st-num">{{ my_count }}</span> 人份{% if my_confirmed %}<span class="confirm-badge" style="display:inline-flex;margin-left:8px;vertical-align:1px"><i class="ri-check-double-fill"></i>综合部已确认订单</span>{% endif %}</span>
+  <span class="adj-ctrl">
+    <button class="adj-btn" onclick="adjust(1)" title="加一份"><i class="ri-add-line"></i></button>
+    <button class="adj-btn" onclick="adjust(-1)" title="减一份"><i class="ri-subtract-line"></i></button>
+    <button class="adj-btn cancel" onclick="cancelOrder()" title="取消订饭"><i class="ri-close-line"></i></button>
+  </span>
+</div>
+{% if my_confirmed %}
+<div class="confirm-hero" id="confirmHero">
+  <div class="ch-ico"><i class="ri-checkbox-circle-fill"></i></div>
+  <div class="ch-text">
+    <div class="ch-title">综合部已确认订单</div>
+    <div class="ch-sub">食堂已收到您的订饭（{{ my_count }}人份），请按时就餐</div>
+  </div>
+  <div class="ch-time"><i class="ri-time-line"></i> {{ my_confirmed_at }}</div>
+</div>
+{% endif %}
+{% endif %}
+
+<div id="toast"></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/lunch" class="tab-item active"><i class="ri-bowl-fill"></i><span>订饭</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 返回键
+document.addEventListener('DOMContentLoaded', function(){
+  var b = document.getElementById('lunchBack');
+  if (b) b.onclick = function(e){
+    e.preventDefault();
+    if (window.self !== window.top) {
+      try { window.top.postMessage({cmd:'hideAll'}, '*'); return; } catch(err){}
+    }
+    location.href = '/';
+  };
+});
+// 人数步进
+var cur = {{ my_count if my_count else 1 }};
+function step(d){
+  cur = Math.max(1, Math.min(30, cur + d));
+  document.getElementById('countNum').textContent = cur;
+}
+// 提交
+var MY_USER = '{{ session.username }}';
+var MY_NAME = '{{ my_name }}';
+var MY_DEPT = '{{ dept }}';
+var IS_ADMIN = {{ 'true' if is_admin else 'false' }};
+function submitOrder(){
+  var btn = document.getElementById('submitBtn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  var ri = document.getElementById('remarkInput');
+  var remark = ri ? ri.value.trim() : '';
+  fetch('/lunch', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'count=' + cur + '&remark=' + encodeURIComponent(remark)
+  }).then(function(r){ return r.json(); }).then(function(data){
+    btn.disabled = false;
+    if (data.ok) {
+      showToast('订饭成功：' + data.count + ' 人份' + (data.confirmed === false ? '，待综合部重新确认' : ' ✅'));
+      var st = document.getElementById('myStatus');
+      if (st) { st.style.display = 'flex'; st.querySelector('.st-num').textContent = data.count; }
+      // 管理员视图：局部更新总数+列表（不整页刷新，避免白屏）
+      var tn = document.querySelector('.total-num');
+      if (tn && data.total !== undefined) {
+        tn.innerHTML = data.total + '<small>人份</small>';
+      }
+      var row = document.querySelector('.order-item[data-u="' + MY_USER + '"]');
+      if (row) {
+        row.querySelector('.order-count').textContent = data.count + '人';
+        if (data.id) row.setAttribute('data-id', data.id);
+        var rm = row.querySelector('.order-remark');
+        if (rm) {
+          if (data.remark) rm.textContent = '';
+          else rm.remove();
+        }
+        if (data.remark) {
+          if (rm) rm.innerHTML = '<i class="ri-chat-smile-line"></i>' + esc(data.remark);
+          else {
+            var nrm = document.createElement('div');
+            nrm.className = 'order-remark';
+            nrm.innerHTML = '<i class="ri-chat-smile-line"></i>' + esc(data.remark);
+            row.appendChild(nrm);
+          }
+        }
+        var db = row.querySelector('.del-btn');
+        if (!db && data.id) {
+          db = document.createElement('button');
+          db.className = 'del-btn';
+          db.setAttribute('onclick', 'delOrder(' + data.id + ')');
+          db.setAttribute('title', '删除这条订饭');
+          db.innerHTML = '<i class="ri-delete-bin-line"></i>';
+          row.appendChild(db);
+        }
+      } else if (data.total > 0) {
+        var list = document.querySelector('.order-list');
+        if (list) {
+          var div = document.createElement('div');
+          div.className = 'order-item';
+          div.setAttribute('data-u', MY_USER);
+          if (data.id) div.setAttribute('data-id', data.id);
+          div.innerHTML = '<div class="order-avatar">' + (MY_NAME ? MY_NAME[0] : '我') + '</div>' +
+            '<div class="order-info"><div class="order-name">' + MY_NAME + (MY_DEPT ? '<span style="font-size:11px;color:#94a3b8;margin-left:6px;font-weight:400">' + MY_DEPT + '</span>' : '') + '</div><div class="order-dept">' + MY_USER + '</div></div>' +
+            '<span class="order-count">' + data.count + '人</span><span class="order-time">刚刚</span>' + (data.id ? '<button class="del-btn" onclick="delOrder(' + data.id + ')" title="删除这条订饭"><i class="ri-delete-bin-line"></i></button>' : '') + (data.remark ? '<div class="order-remark"><i class="ri-chat-smile-line"></i>' + esc(data.remark) + '</div>' : '');
+          list.appendChild(div);
+        }
+        var empty = document.querySelector('.empty-tip');
+        if (empty) empty.remove();
+      }
+      applyLunchConfirmed(data, data.id || null);
+      cur = data.count;
+    } else {
+      showToast('提交失败，请重试');
+    }
+  }).catch(function(){ btn.disabled = false; showToast('网络异常，请重试'); });
+}
+// 2026.11.30：份数一变，后端会把「综合部已确认」作废（confirmed=0 回到待确认）
+// 这里把页面上残留的确认标记同步清掉，否则职工会以为还确认着
+function applyLunchConfirmed(data, rid){
+  if (!data || data.confirmed !== false) return;   // 仍是已确认（例如只改备注）：什么都不动
+  var st = document.getElementById('myStatus');
+  var badge = st ? st.querySelector('.confirm-badge') : null;
+  if (badge) badge.remove();
+  var hero = document.getElementById('confirmHero');
+  if (hero) hero.remove();
+  var row = document.querySelector('.order-item[data-u="' + MY_USER + '"]');
+  if (row) {
+    var cb = row.querySelector('.confirm-badge');
+    var oid = rid || row.getAttribute('data-id');
+    if (cb && oid) {
+      var btn = document.createElement('button');
+      btn.className = 'confirm-btn';
+      btn.setAttribute('onclick', 'confirmOrder(' + oid + ', this)');
+      btn.setAttribute('title', '确认收到这份订饭');
+      btn.innerHTML = '<i class="ri-check-line"></i>确认';
+      cb.replaceWith(btn);
+    }
+    row.setAttribute('data-sig', '');   // 让 30 秒无感刷新重新渲染这一行
+  }
+}
+// 订饭后微调：加一份/减一份
+function adjust(delta){
+  fetch('/api/lunch_adjust', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'delta=' + delta
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (data.ok) {
+      showToast((delta > 0 ? '加了一份：' : '减了一份：') + data.count + ' 人份' + (data.confirmed === false ? '，待综合部重新确认' : ' ✅'));
+      // 更新我的状态
+      var st = document.getElementById('myStatus');
+      if (st) st.querySelector('.st-num').textContent = data.count;
+      // 管理员：总数+列表行
+      var tn = document.querySelector('.total-num');
+      if (tn && data.total !== undefined) tn.innerHTML = data.total + '<small>人份</small>';
+      var row = document.querySelector('.order-item[data-u="' + MY_USER + '"]');
+      if (row) row.querySelector('.order-count').textContent = data.count + '人';
+      // 表单计数同步
+      var cn = document.getElementById('countNum');
+      if (cn) cn.textContent = data.count;
+      applyLunchConfirmed(data, null);
+      cur = data.count;
+    } else {
+      showToast(data.error || '操作失败');
+    }
+  }).catch(function(){ showToast('网络异常，请重试'); });
+}
+// 取消订饭（带确认）
+function cancelOrder(){
+  if (!confirm('确定取消今天的订饭吗？')) return;
+  fetch('/api/lunch_cancel', {
+    method: 'POST'
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (data.ok) {
+      showToast('订饭已取消');
+      // 隐藏我的状态
+      var st = document.getElementById('myStatus');
+      if (st) st.style.display = 'none';
+      // 管理员：总数+移除列表行
+      var tn = document.querySelector('.total-num');
+      if (tn && data.total !== undefined) tn.innerHTML = data.total + '<small>人份</small>';
+      var row = document.querySelector('.order-item[data-u="' + MY_USER + '"]');
+      if (row) row.remove();
+      // 表单计数复位
+      var cn = document.getElementById('countNum');
+      if (cn) cn.textContent = '1';
+      cur = 1;
+    } else {
+      showToast(data.error || '取消失败');
+    }
+  }).catch(function(){ showToast('网络异常，请重试'); });
+}
+// 管理员确认收到订饭（2026.8.4业务方需求：职工收到"订单已确认"回执）
+function confirmOrder(id, btn){
+  if (!id || !btn) return;
+  btn.disabled = true;
+  fetch('/api/lunch_confirm', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'id=' + id
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (data.ok) {
+      showToast('已确认：' + (data.name || '') + ' 的订饭 ✅');
+      var b = document.createElement('span');
+      b.className = 'confirm-badge';
+      b.innerHTML = '<i class="ri-check-double-fill"></i>综合部已确认';
+      btn.replaceWith(b);
+      // 确认的是自己：立即插入"订单已确认"大横幅（无需刷新）
+      if (data.username && data.username === MY_USER) {
+        var st = document.getElementById('myStatus');
+        if (st && !document.getElementById('confirmHero')) {
+          var hero = document.createElement('div');
+          hero.className = 'confirm-hero';
+          hero.id = 'confirmHero';
+          hero.innerHTML = '<div class="ch-ico"><i class="ri-checkbox-circle-fill"></i></div>' +
+            '<div class="ch-text"><div class="ch-title">综合部已确认订单</div>' +
+            '<div class="ch-sub">食堂已收到您的订饭（' + data.count + '人份），请按时就餐</div></div>' +
+            '<div class="ch-time"><i class="ri-time-line"></i> 刚刚</div>';
+          var wrap = st.parentNode;
+          wrap.insertBefore(hero, st.nextSibling);
+        }
+      }
+    } else {
+      btn.disabled = false;
+      showToast(data.error || '确认失败');
+    }
+  }).catch(function(){ btn.disabled = false; showToast('网络异常，请重试'); });
+}
+// 管理员删除某条订饭记录（订错/重复订代删）
+function delOrder(id){
+  if (!id) return;
+  if (!confirm('确定删除这条订饭记录吗？')) return;
+  fetch('/api/lunch_delete', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'id=' + id
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (data.ok) {
+      showToast('已删除该条订饭');
+      var tn = document.querySelector('.total-num');
+      if (tn && data.total !== undefined) tn.innerHTML = data.total + '<small>人份</small>';
+      var row = document.querySelector('.order-item[data-id="' + id + '"]');
+      if (row) row.remove();
+      var cnt = document.querySelectorAll('.order-item').length;
+      if (cnt === 0) {
+        var list = document.querySelector('.order-list');
+        if (list) list.innerHTML = '<div class="empty-tip"><i class="ri-inbox-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>今天还没有人订饭</div>';
+      }
+    } else {
+      showToast(data.error || '删除失败');
+    }
+  }).catch(function(){ showToast('网络异常，请重试'); });
+}
+// 管理员：30秒无感刷新（有人订饭自动更新列表和总数，不用手动刷新）
+if (IS_ADMIN) {
+  var lastLunchKey = '';
+  // 2026.9.24 业务方「我点了确认 一切都是原来的样子」：
+  // 原来这里是 list.innerHTML='' 整表重建。重建出来的行**不带**服务端渲染时的 animation-delay
+  // 错峰值，导致 .order-item 的入场动画 cardIn 全体同时重播（实测重建瞬间整列 top 下移 18px
+  // 再弹回），手机上看着就是「点了确认，整个列表重排了一遍」。
+  // 改成**定点更新**：只增/删/改真正变化的那一行，其余 DOM 一动不动、动画不重播。
+  function _ordRowHtml(r){
+    return '<div class="order-avatar">' + (r.display_name ? r.display_name[0] : '?') + '</div>' +
+      '<div class="order-info"><div class="order-name">' + r.display_name + (r.dept ? '<span style="font-size:11px;color:#94a3b8;margin-left:6px;font-weight:400;white-space:nowrap;flex-shrink:0">' + r.dept + '</span>' : '') + '</div><div class="order-dept">' + r.username + '</div></div>' +
+      '<span class="order-count">' + r.people_count + '人</span><span class="order-time">' + r.tm + '</span>' +
+      (r.confirmed ? '<span class="confirm-badge"><i class="ri-check-double-fill"></i>综合部已确认</span>' : '<button class="confirm-btn" onclick="confirmOrder(' + r.id + ', this)" title="确认收到这份订饭"><i class="ri-check-line"></i>确认</button>') +
+      '<button class="del-btn" onclick="delOrder(' + r.id + ')" title="删除这条订饭"><i class="ri-delete-bin-line"></i></button>' +
+      (r.remark ? '<div class="order-remark"><i class="ri-chat-smile-line"></i>' + esc(r.remark) + '</div>' : '');
+  }
+  function _ordSig(r){
+    return [r.display_name, r.dept || '', r.username, r.people_count, r.tm, r.confirmed ? 1 : 0, r.remark || ''].join('\u0001');
+  }
+  function syncOrderList(list, rows){
+    var seen = {};
+    rows.forEach(function(r, i){
+      var id = String(r.id);
+      seen[id] = 1;
+      var el = list.querySelector('.order-item[data-id="' + id + '"]');
+      if (!el){
+        el = document.createElement('div');
+        el.className = 'order-item';
+        el.style.animation = 'none';   // 无感刷新新增的行也不播入场动画
+        el.setAttribute('data-id', id);
+        el.setAttribute('data-u', r.username);
+      }
+      var sig = _ordSig(r);
+      if (el.getAttribute('data-sig') !== sig){
+        el.setAttribute('data-sig', sig);
+        el.innerHTML = _ordRowHtml(r);
+      }
+      var cur = list.children[i];
+      if (cur !== el) list.insertBefore(el, cur || null);   // 位置不对才挪（挪动 DOM 会重启动画）
+    });
+    Array.prototype.slice.call(list.children, rows.length).forEach(function(el){
+      if (el.classList && el.classList.contains('order-item')) el.remove();
+    });
+  }
+  setInterval(function(){
+    fetch('/api/lunch_data').then(function(r){ return r.json(); }).then(function(d){
+      if (!d.ok) return;
+      var key = JSON.stringify(d);
+      if (key === lastLunchKey) return;
+      lastLunchKey = key;
+      var tn = document.querySelector('.total-num');
+      if (tn) tn.innerHTML = d.total + '<small>人份</small>';
+      var list = document.querySelector('.order-list');
+      if (list) {
+        if (d.rows.length) {
+          var emp = list.querySelector('.empty-tip');
+          if (emp) emp.remove();
+          syncOrderList(list, d.rows);
+        } else {
+          list.innerHTML = '<div class="empty-tip"><i class="ri-inbox-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1"></i>今天还没有人订饭</div>';
+        }
+      }
+    }).catch(function(){});
+  }, 30000);
+}
+// Toast
+var _tt;
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(_tt);
+  _tt = setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+}
+// 转义（备注内容进 innerHTML 前必须转义）
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+// ===== 饭点日历·订饭统计（2026.9.15 业务方定：内嵌订饭页下方；仅 admin 可见）=====
+(function(){
+  var sec = document.getElementById('statsSec');
+  if (!sec) return;
+  var DATA = null, sel = '', mi = 0, MAXV = 1;
+  var WD = ['周日','周一','周二','周三','周四','周五','周六'];
+  var DEPT_COLORS = ['#34c759','#00a2ff','#f5a623','#5ac8fa','#a5ecc0','#64d2ff'];
+  function $(id){ return document.getElementById(id); }
+  function pad2(n){ n = String(n); return n.length < 2 ? '0' + n : n; }
+  function nowStr(){ var t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth()+1) + '-' + pad2(t.getDate()); }
+  function isDark(){ return document.body.classList.contains('dark'); }
+  // 色阶：份数越多越深（白天=绿渐变；夜间=深绿到亮绿）
+  // 色阶按当月最大值动态分档（任何月份都能拉开高低）
+  function level(n){
+    if (!n) return null;
+    var r = n / MAXV;
+    if (isDark()){
+      if (r <= 0.3) return '#14532d';
+      if (r <= 0.5) return '#166534';
+      if (r <= 0.72) return '#15803d';
+      if (r <= 0.9) return '#22c55e';
+      return '#4ade80';
+    }
+    if (r <= 0.3) return '#d9f5e3';
+    if (r <= 0.5) return '#a5ecc0';
+    if (r <= 0.72) return '#5fd68c';
+    if (r <= 0.9) return '#12984a';
+    return '#0a6b33';
+  }
+  function textColor(n){
+    if (!n) return '';
+    var r = n / MAXV;
+    if (isDark()) return r > 0.9 ? '#0f172a' : '#eafaf0';
+    return r > 0.72 ? '#ffffff' : '#0f172a';
+  }
+  function byDateMap(){
+    var m = {};
+    (DATA.days || []).forEach(function(d){ m[d.date] = d; });
+    return m;
+  }
+  function renderLegend(scope){
+    var lv = [0.2, 0.4, 0.6, 0.8, 1];
+    var html = '<span>少</span>';
+    lv.forEach(function(r){ html += '<span class="st-sw" style="background:' + level(Math.max(1, Math.round(MAXV * r))) + '"></span>'; });
+    html += '<span>多</span><span style="margin-left:2px">（颜色越深' + (scope || '当天') + '订得越多，格内数字=份数）</span>';
+    $('stLegend').innerHTML = html;
+  }
+  function renderMonth(){
+    var ym = DATA.months[mi];
+    $('stMTitle').textContent = ym.slice(0,4) + ' 年 ' + (+ym.slice(5,7)) + ' 月';
+    $('stPrev').disabled = (mi <= 0);
+    $('stNext').disabled = (mi >= DATA.months.length - 1);
+    var daysInM = (DATA.days || []).filter(function(d){ return d.date.slice(0,7) === ym; });
+    var portions = 0, orders = 0, ppl = {}, depts = {};
+    daysInM.forEach(function(d){
+      portions += d.total; orders += d.orders.length;
+      d.orders.forEach(function(o){
+        ppl[o.u] = 1;
+        depts[o.dept] = (depts[o.dept] || 0) + o.c;
+      });
+    });
+    var people = Object.keys(ppl).length;
+    $('stNum').textContent = portions;
+    $('stSub').textContent = daysInM.length + ' 个用饭日 · ' + orders + ' 单 · ' + people + ' 人 · 日均 '
+      + (daysInM.length ? (portions / daysInM.length).toFixed(1) : '0') + ' 份';
+    // 日历格子
+    MAXV = Math.max.apply(null, daysInM.map(function(d){ return d.total; }).concat([1]));
+    var map = byDateMap();
+    var y = +ym.slice(0,4), mo = +ym.slice(5,7);
+    var firstDay = new Date(y, mo - 1, 1);
+    var total = new Date(y, mo, 0).getDate();
+    var lead = (firstDay.getDay() + 6) % 7;   // 周一为第一列
+    var today = nowStr();
+    var html = '';
+    for (var i = 0; i < lead; i++) html += '<div class="st-cell" style="visibility:hidden"></div>';
+    for (var dd = 1; dd <= total; dd++){
+      var ds = ym + '-' + pad2(dd);
+      var rec = map[ds];
+      var cls = 'st-cell' + (rec ? '' : ' st-none') + (ds === sel ? ' st-sel' : '') + (ds === today ? ' st-today' : '');
+      var bg = level(rec ? rec.total : 0);
+      var style = rec ? 'background:' + bg + ';color:' + textColor(rec.total) : '';
+      html += '<div class="' + cls + '" data-d="' + ds + '" style="' + style + '">'
+            + '<span class="st-dnum">' + dd + '</span>'
+            + '<span class="st-cnum">' + (rec ? rec.total + '<s>份</s>' : '—') + '</span></div>';
+    }
+    $('stGrid').innerHTML = html;
+    var cells = document.querySelectorAll('#stGrid .st-cell[data-d]');
+    for (var ci = 0; ci < cells.length; ci++){
+      cells[ci].onclick = function(){
+        sel = this.getAttribute('data-d');
+        var all = document.querySelectorAll('#stGrid .st-cell');
+        for (var k = 0; k < all.length; k++) all[k].classList.remove('st-sel');
+        this.classList.add('st-sel');
+        renderDay();
+      };
+    }
+    // 科室占比（月/年共用渲染函数）
+    renderDepts(Object.keys(depts).map(function(k){ return {dept:k, portions:depts[k]}; }), portions, '本月');
+    renderLegend();
+    renderDay();
+  }
+  // 科室占比渲染（label：本月 / 全年）
+  function renderDepts(list, total, label){
+    var entries = (list || []).slice().sort(function(a,b){ return b.portions - a.portions; });
+    var tot = total || 1;
+    $('stDeptTitle').innerHTML = '<i class="ri-pie-chart-2-line" style="color:#34c759"></i>' + (label || '本月') + '科室占比';
+    $('stStacked').innerHTML = entries.map(function(e, i){
+      return '<div style="width:' + (e.portions / tot * 100).toFixed(2) + '%;background:' + DEPT_COLORS[i % DEPT_COLORS.length] + '"></div>';
+    }).join('');
+    $('stDeptList').innerHTML = entries.map(function(e, i){
+      return '<div class="st-drow"><span class="st-dot" style="background:' + DEPT_COLORS[i % DEPT_COLORS.length] + '"></span>'
+        + e.dept + '<span class="st-pc">' + (e.portions / tot * 100).toFixed(0) + '%</span>'
+        + '<span class="st-v">' + e.portions + ' 份</span></div>';
+    }).join('') || '<div class="st-none-tip">' + (label || '本月') + '还没有订饭记录</div>';
+  }
+  // 年度视图（2026.9.15 业务方追加：12 个月格子，点某月回到该月明细）
+  function renderYear(){
+    var md = DATA.months_data || [];
+    $('stMTitle').textContent = DATA.ym + ' 年';
+    $('stPrev').disabled = true;
+    $('stNext').disabled = true;
+    $('stYear').textContent = '看本月';
+    $('stYear').classList.add('on');
+    $('stGrid').classList.add('st-ygrid');
+    $('stCalHead').style.display = 'none';
+    $('stHeroLabel').textContent = '全年订饭总份数';
+    $('stNum').textContent = DATA.total;
+    var avg = DATA.days_count ? (DATA.total / DATA.days_count).toFixed(1) : '0';
+    $('stSub').textContent = DATA.days_count + ' 个用饭日 · ' + DATA.orders + ' 单 · ' + DATA.people + ' 人 · 日均 ' + avg + ' 份';
+    MAXV = Math.max.apply(null, md.map(function(m){ return m.total; }).concat([1]));
+    var nowYm = nowStr().slice(0,7);
+    var html = '';
+    md.forEach(function(m){
+      var cls = 'st-cell st-ycell' + (m.total ? '' : ' st-none') + (m.ym === nowYm ? ' st-today' : '');
+      var style = m.total ? ('background:' + level(m.total) + ';color:' + textColor(m.total)) : '';
+      html += '<div class="' + cls + '" data-ym="' + m.ym + '" style="' + style + '">'
+            + '<span class="st-dnum">' + m.mm + '月</span>'
+            + '<span class="st-cnum">' + (m.total ? m.total + '<s>份</s>' : '—') + '</span></div>';
+    });
+    $('stGrid').innerHTML = html;
+    var ycells = document.querySelectorAll('#stGrid .st-ycell');
+    for (var yi = 0; yi < ycells.length; yi++){
+      ycells[yi].onclick = function(){ load(this.getAttribute('data-ym'), false); };
+    }
+    renderDepts(DATA.depts, DATA.total, '全年');
+    renderLegend('当月');
+    $('stDDate').textContent = '—';
+    $('stDWd').textContent = '';
+    $('stDTotal').textContent = DATA.days_count + ' 天有订饭';
+    $('stDBody').innerHTML = '<div class="st-none-tip">点上面任意一个月份，看那个月的明细</div>';
+    $('stExportBtn').innerHTML = '<i class="ri-download-2-line"></i> 导出这一年 Excel';
+  }
+  function renderDay(){
+    var map = byDateMap();
+    var rec = map[sel];
+    $('stDDate').textContent = sel ? ((+sel.slice(5,7)) + '月' + (+sel.slice(8,10)) + '日') : '—';
+    if (!sel){ $('stDWd').textContent = ''; $('stDTotal').textContent = ''; $('stDBody').innerHTML = '<div class="st-none-tip">点上面日历里的某一天看明细</div>'; return; }
+    var dt = new Date(sel + 'T00:00:00');
+    $('stDWd').textContent = WD[dt.getDay()];
+    $('stDTotal').textContent = rec ? (rec.people + ' 人 · ' + rec.total + ' 份') : '';
+    if (!rec){ $('stDBody').innerHTML = '<div class="st-none-tip">这天没有订饭记录</div>'; return; }
+    $('stDBody').innerHTML = rec.orders.map(function(o, i){
+      var col = DEPT_COLORS[(o.n.charCodeAt(0) + i) % DEPT_COLORS.length];
+      var nm = String(o.n || '').replace(/\s+/g, '');
+      return '<div class="st-orow"><span class="st-avatar" style="background:' + col + '">' + (nm[0] || '?') + '</span>'
+        + '<span class="st-nm">' + esc(o.n) + '</span><span class="st-dp">' + esc(o.dept) + '</span>'
+        + (o.r ? '<span class="st-rm" title="' + esc(o.r) + '">' + esc(o.r) + '</span>' : '')
+        + '<span class="st-ct">' + o.c + '<s>份</s></span></div>';
+    }).join('');
+  }
+  function load(ym, keepSel){
+    fetch('/api/lunch_stats?ym=' + ym).then(function(r){ return r.json(); }).then(function(d){
+      if (!d.ok) return;
+      DATA = d;
+      if (d.mode === 'year'){ renderYear(); return; }
+      $('stGrid').classList.remove('st-ygrid');
+      $('stCalHead').style.display = '';
+      $('stHeroLabel').textContent = '本月订饭总份数';
+      $('stYear').textContent = '全年';
+      $('stYear').classList.remove('on');
+      $('stExportBtn').innerHTML = '<i class="ri-download-2-line"></i> 导出这个月 Excel';
+      mi = d.months.indexOf(d.ym);
+      if (mi < 0) mi = Math.max(0, d.months.length - 1);
+      if (!keepSel || !byDateMap()[sel]){
+        var tk = nowStr();
+        if (tk.slice(0,7) === d.ym) sel = tk;
+        sel = byDateMap()[sel] ? sel : (d.days.length ? d.days[d.days.length-1].date : '');
+      }
+      renderMonth();
+    }).catch(function(){ $('stSub').textContent = '统计加载失败，下拉刷新重试'; });
+  }
+  $('stPrev').onclick = function(){ if (mi > 0) load(DATA.months[mi - 1], false); };
+  $('stNext').onclick = function(){ if (mi < DATA.months.length - 1) load(DATA.months[mi + 1], false); };
+  window.stExport = function(){
+    if (!DATA) return;
+    location.href = '/api/lunch_stats_export?ym=' + DATA.ym;
+  };
+  // 全年 <-> 月份 切换
+  $('stYear').onclick = function(){
+    if (DATA && DATA.mode === 'year') load(nowStr().slice(0,7), false);
+    else load(String(new Date().getFullYear()), false);
+  };
+  window.stRefresh = function(){ if (DATA) load(DATA.ym, true); };
+  load(nowStr().slice(0,7), false);
+})();
+</script>
+<script>
+/* 细置顶条：滚过首屏后出现 · 20261010 */
+(function(){
+  var strip=document.getElementById('tsStrip'); if(!strip) return;
+  var dEl=strip.querySelector('.ts-date'), vEl=strip.querySelector('.ts-val');
+  var T=130, shown=false, W='日一二三四五六'.split('');
+  function paint(){
+    try{
+      var t=new Date();
+      if(dEl){ dEl.innerHTML=(t.getMonth()+1)+'月'+t.getDate()+'日 <em>周'+W[t.getDay()]+'</em>'; }
+      if(vEl){
+      var u=(window.MY_USER||'');
+      if(u){
+        var row=document.querySelector('.order-item[data-u="'+u+'"]');
+        if(row){ var c=row.querySelector('.order-count'); var s=c?(c.textContent||'').trim():'';
+          vEl.textContent = s ? ('我订了 '+s) : '已订'; }
+        else { vEl.textContent='还没订'; }
+      }
+}
+    }catch(e){}
+  }
+  function upd(){
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    var want=y>T;
+    if(want!==shown){ shown=want; strip.classList.toggle('show',want); if(want) paint(); }
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd,{passive:true});
+  setTimeout(upd,300);
+})();
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

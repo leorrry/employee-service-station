@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>用餐上报 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+
+/* 顶部渐变横幅（职工餐饮·橙） */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#ff9500 0%,#ff7a00 45%,#ff5e62 100%);
+  padding: calc(52px + var(--sat, 0px)) 24px 44px;
+}
+.hero::before{
+  content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  top:-70px;right:-50px;
+  background:radial-gradient(circle,rgba(255,255,255,0.25) 0%,rgba(255,255,255,0.06) 45%,transparent 70%);
+  animation:glowBreath 5s ease-in-out infinite;
+}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+/* hero 名单粒子（2026.9.17 业务方定：照大桶水那套图标粒子，勾选项缓缓落下） */
+.hero-checks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hk{position:absolute;color:rgba(255,255,255,0.45);animation:hkFall linear infinite;opacity:0;text-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.hk.k1{left:6%;top:-26px;font-size:20px;animation-duration:7.5s}
+.hk.k2{left:22%;top:-34px;font-size:14px;animation-duration:9.5s;animation-delay:1.5s}
+.hk.k3{left:44%;top:-30px;font-size:26px;animation-duration:6.8s;animation-delay:.9s}
+.hk.k4{left:66%;top:-22px;font-size:16px;animation-duration:8.5s;animation-delay:2.6s}
+.hk.k5{left:86%;top:-28px;font-size:22px;animation-duration:7.8s;animation-delay:.4s}
+@keyframes hkFall{0%{transform:translateY(0) rotate(-6deg);opacity:0}15%{opacity:.8}100%{transform:translateY(240px) rotate(12deg);opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.hk{animation:none;opacity:0}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(255,255,255,0.9);
+  background:rgba(255,255,255,0.16);
+  border:0.5px solid rgba(255,255,255,0.25);
+  padding:4px 14px;border-radius:20px;margin-bottom:14px;
+  animation:fadeUp .4s .08s ease-out both;
+}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.back-btn{
+  position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.18);
+  border:0.5px solid rgba(255,255,255,0.2);color:#fff;font-size:18px;
+  display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s;
+}
+.back-btn:active{transform:scale(0.9)}
+
+/* 主卡 */
+.lunch-card{
+  background:rgba(255,255,255,0.9);
+  border-radius:22px;
+  margin:18px 16px 14px;
+  padding:22px 20px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(255,149,0,0.10);
+  border:1px solid rgba(255,255,255,0.75);
+  position:relative;z-index:4;
+  transition:background .25s,border-color .25s;
+  animation:cardIn .45s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+body.dark .lunch-card{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05);box-shadow:0 14px 34px rgba(0,0,0,0.16)}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.dept-row{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:0.5px solid rgba(0,0,0,0.05)}
+body.dark .dept-row{border-bottom-color:rgba(255,255,255,0.06)}
+.dept-ico{
+  width:42px;height:42px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,#ff9500,#ff7a00);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.3),0 3px 10px rgba(255,149,0,0.28);
+}
+.dept-text{flex:1}
+.dept-label{font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:1px;transition:color .35s}
+body.dark .dept-label{color:#64748b}
+.dept-name{font-size:18px;font-weight:700;color:#0f172a;margin-top:2px;transition:color .35s}
+body.dark .dept-name{color:#f1f5f9}
+
+/* ===== 日期条：今天/昨天/前几天，点哪天报哪天（2026.9.21 业务方「上报后没有地方修改」）===== */
+.dbar{display:flex;gap:7px;overflow-x:auto;padding:14px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dbar::-webkit-scrollbar{display:none}
+.dbar-item{flex:0 0 auto;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;
+  min-width:58px;padding:7px 10px;border-radius:13px;border:1px solid #e6e8ee;background:#fff;color:#64748b;
+  font-size:12.5px;font-weight:600;line-height:1.15;cursor:pointer;font-family:inherit;
+  transition:transform .15s,background .2s,color .2s,border-color .2s}
+.dbar-item .dbar-md{font-size:10.5px;opacity:.72;font-weight:500}
+.dbar-item.on{background:linear-gradient(135deg,#ff9500,#ff7a00);border-color:transparent;color:#fff;
+  box-shadow:0 4px 12px rgba(255,122,0,.32)}
+.dbar-item.on .dbar-md{opacity:.92}
+.dbar-item:active{transform:scale(0.94)}
+.dbar-dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#34c759}
+.dbar-item.on .dbar-dot{background:#fff}
+body.dark .dbar-item{background:#1e232b;border-color:#2b3138;color:#94a3b8}
+body.dark .dbar-item.on{background:linear-gradient(135deg,#ff9500,#ff7a00);color:#fff;border-color:transparent}
+.dbar-tip{font-size:11px;color:#94a3b8;padding:6px 0 0}
+body.dark .dbar-tip{color:#64748b}
+
+.count-row{display:flex;align-items:center;gap:14px;padding:18px 0 4px}
+.count-label{font-size:14px;font-weight:600;color:#0f172a;flex-shrink:0;transition:color .35s}
+body.dark .count-label{color:#f1f5f9}
+.count-label small{display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px}
+body.dark .count-label small{color:#64748b}
+.count-ctrl{display:flex;align-items:center;gap:6px;margin-left:auto}
+.count-num{font-size:28px;font-weight:700;color:#ff9500;min-width:40px;text-align:right;transition:color .35s}
+body.dark .count-num{color:#ffb020}
+.count-num.unit{font-size:13px;color:#94a3b8;font-weight:500;min-width:auto}
+
+/* 人员勾选行 */
+.mr-list{margin-top:6px}
+.mr-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:0.5px dashed rgba(148,163,184,0.22)}
+.mr-row:last-child{border-bottom:none}
+.mr-av{width:30px;height:30px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,#ff9500,#ff7a00);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.mr-nm{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#0f172a;transition:color .35s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dark .mr-nm{color:#f1f5f9}
+.mr-nm em{font-style:normal;font-size:10.5px;color:#94a3b8;font-weight:400;margin-left:6px}
+.mr-tg{border:none;border-radius:11px;padding:7px 15px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,#ff9500,#ff7a00);color:#fff;transition:transform .15s,background .2s;flex-shrink:0}
+.mr-tg:active{transform:scale(0.92)}
+.mr-row.off .mr-av{background:rgba(148,163,184,0.35)}
+.mr-row.off .mr-nm{color:#94a3b8;font-weight:500}
+body.dark .mr-row.off .mr-nm{color:#475569}
+.mr-row.off .mr-tg{background:rgba(148,163,184,0.25);color:#64748b}
+body.dark .mr-row.off .mr-tg{background:rgba(148,163,184,0.18);color:#94a3b8}
+
+.submit-btn{
+  width:100%;margin-top:20px;padding:14px;
+  border:none;border-radius:16px;cursor:pointer;
+  background:linear-gradient(135deg,#ff9500,#ff7a00);color:#fff;
+  font-size:16px;font-weight:700;letter-spacing:3px;
+  box-shadow:0 6px 18px rgba(255,149,0,0.3);
+  transition:transform .15s,opacity .2s;font-family:inherit;
+}
+.submit-btn:active{transform:scale(0.97)}
+.submit-btn:disabled{opacity:0.55}
+.remark-row{
+  margin-top:14px;display:flex;align-items:center;gap:8px;
+  background:rgba(255,149,0,0.07);border:0.5px solid rgba(255,149,0,0.22);
+  border-radius:12px;padding:10px 12px;
+}
+body.dark .remark-row{background:rgba(255,149,0,0.09);border-color:rgba(255,149,0,0.25)}
+.remark-row i{color:#ff9500;font-size:16px;flex-shrink:0}
+.remark-row input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:#0f172a;min-width:0}
+body.dark .remark-row input{color:#f1f5f9}
+.remark-row input::placeholder{color:#94a3b8}
+
+.my-status{
+  margin:0 16px;background:rgba(255,255,255,0.7);border-radius:16px;padding:13px 18px;
+  display:flex;align-items:center;gap:10px;font-size:14px;color:#0f172a;
+  border:1px solid rgba(255,255,255,0.6);transition:background .25s,color .25s;position:relative;z-index:4;
+}
+body.dark .my-status{background:rgba(30,41,59,0.6);border-color:rgba(255,255,255,0.05);color:#f1f5f9}
+.my-status i{color:#ff9500;font-size:17px}
+.my-status .st-num{font-weight:700;color:#ff9500}
+.empty-tip{text-align:center;padding:40px 20px;color:#94a3b8;font-size:13px}
+body.dark .empty-tip{color:#64748b}
+
+/* ===== 饭点日历·用餐汇总（照搬订饭页 2026.9.15 那套）===== */
+.stats-sec{margin:24px 16px 8px;position:relative;z-index:4}
+.stats-title{display:flex;align-items:center;gap:8px;margin:0 2px 12px}
+.stats-title h2{font-size:18px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:7px;transition:color .35s}
+body.dark .stats-title h2{color:#f1f5f9}
+.stats-title span{margin-left:auto;font-size:11px;color:#94a3b8}
+body.dark .stats-title span{color:#64748b}
+.st-hero{background:linear-gradient(135deg,#ff9500 0%,#ff7a00 45%,#ff5e62 100%);border-radius:22px;padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(255,149,0,0.22)}
+.st-hero::before{content:'';position:absolute;width:140px;height:140px;border-radius:50%;top:-56px;right:-30px;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%)}
+.st-label{font-size:11px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,0.88);position:relative;z-index:2}
+.st-num{display:flex;align-items:flex-end;gap:6px;margin-top:5px;position:relative;z-index:2}
+.st-num b{font-size:44px;font-weight:800;color:#fff;line-height:1;letter-spacing:-1px;text-shadow:0 2px 12px rgba(0,0,0,0.1)}
+.st-num span{font-size:14px;font-weight:600;color:rgba(255,255,255,0.92);padding-bottom:4px}
+.st-sub{font-size:11.5px;color:rgba(255,255,255,0.95);margin-top:9px;position:relative;z-index:2;line-height:1.55;font-weight:500}
+.st-monthbar{display:flex;align-items:center;gap:10px;margin:16px 2px 10px}
+.st-mbtn{width:34px;height:34px;border-radius:12px;border:none;background:rgba(255,149,0,0.18);color:#e08200;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .2s}
+.st-mbtn:active{transform:scale(0.9)}
+.st-mbtn:disabled{opacity:0.22}
+body.dark .st-mbtn{background:rgba(255,149,0,0.2);color:#ffb020}
+.st-mtitle{font-size:16px;font-weight:700;color:#0f172a;letter-spacing:0.5px;transition:color .35s}
+body.dark .st-mtitle{color:#f1f5f9}
+.st-mnote{margin-left:auto;font-size:10.5px;color:#94a3b8}
+body.dark .st-mnote{color:#64748b}
+.st-cal-card{background:rgba(255,255,255,0.9);border-radius:22px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,0.75);box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(255,149,0,0.08);transition:background .25s,border-color .25s}
+body.dark .st-cal-card{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.st-cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px}
+.st-cal-head div{text-align:center;font-size:10.5px;font-weight:600;color:#94a3b8}
+body.dark .st-cal-head div{color:#64748b}
+.st-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.st-cell{aspect-ratio:1/1;border-radius:12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid transparent;transition:transform .14s;background:#f4f7fa;color:#0f172a}
+.st-cell:active{transform:scale(0.93)}
+.st-cell .st-dnum{font-size:10.5px;font-weight:600;opacity:.75;line-height:1}
+.st-cell .st-cnum{font-size:14px;font-weight:700;line-height:1;margin-top:3px}
+.st-cell .st-cnum s{text-decoration:none;font-size:8px;font-weight:600;opacity:.7;margin-left:1px}
+.st-cell.st-none{background:#f4f7fa;color:#94a3b8}
+body.dark .st-cell{background:#1e293b}
+body.dark .st-cell.st-none{background:#1e293b;color:#475569}
+.st-cell.st-sel{border-color:#ff9500;border-width:2px;box-shadow:0 0 0 2.5px rgba(255,149,0,0.28)}
+.st-cell.st-sel::after{content:'';position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid #ff9500}
+.st-cell.st-today .st-dnum::after{content:'';display:block;width:4px;height:4px;background:#ff9500;border-radius:50%;margin:2px auto 0}
+.st-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:12px;font-size:10px;font-weight:600;color:#94a3b8}
+.st-legend .st-sw{width:17px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,0.05)}
+body.dark .st-legend .st-sw{border-color:rgba(255,255,255,0.08)}
+.st-daycard{margin-top:14px;background:rgba(255,255,255,0.9);border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,0.75);box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(255,149,0,0.08);transition:background .25s,border-color .25s}
+body.dark .st-daycard{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.st-dhead{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:0.5px solid rgba(0,0,0,0.05);background:rgba(255,149,0,0.06)}
+body.dark .st-dhead{background:rgba(255,149,0,0.1);border-bottom-color:rgba(255,255,255,0.06)}
+.st-dt{font-size:14.5px;font-weight:700;color:#0f172a;transition:color .35s}
+body.dark .st-dt{color:#f1f5f9}
+.st-wd{font-size:11px;font-weight:500;color:#94a3b8}
+.st-tt{margin-left:auto;font-size:11.5px;font-weight:700;color:#ff9500}
+.st-dbody{padding:2px 16px 10px}
+.st-orow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:0.5px dashed rgba(148,163,184,0.22)}
+.st-orow:last-child{border-bottom:none}
+.st-avatar{width:29px;height:29px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.st-nm{font-size:13.5px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .st-nm{color:#f1f5f9}
+.st-ct{margin-left:auto;font-size:12.5px;font-weight:700;color:#ff9500;flex-shrink:0}
+.st-no{color:#94a3b8!important;font-weight:600}
+.st-none-tip{padding:20px 16px;font-size:12.5px;color:#94a3b8;font-weight:500;text-align:center}
+.st-year{flex:none;border:1.5px solid #ff9500;background:rgba(255,149,0,0.10);color:#e08200;font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;font-family:inherit;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s,color .2s}
+.st-year:active{transform:scale(0.94)}
+.st-year.on{background:#ff9500;color:#fff}
+body.dark .st-year{border-color:#ffb020;background:rgba(255,176,32,0.14);color:#ffb020}
+body.dark .st-year.on{background:#ffb020;color:#0f172a}
+.st-cal-grid.st-ygrid{grid-template-columns:repeat(4,1fr);gap:9px}
+.st-cell.st-ycell{aspect-ratio:1/0.92}
+.st-cell.st-ycell .st-cnum{font-size:17px}
+.st-cell.st-ycell .st-dnum{font-size:11.5px;opacity:.85;font-weight:700}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#ff9500}
+.tab-item i{font-size:22px}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#ff9500,#ff7a00);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+.tab-item.active .tab-indicator{opacity:1}
+
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:10px;font-size:14px;z-index:9999;transition:opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+</style><style>
+/* ===== 细置顶条（滚过首屏后出现）· 20261010 ===== */
+.top-strip{position:fixed;top:0;left:0;right:0;z-index:60;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);transform:translateY(-102%);transition:transform .3s cubic-bezier(.32,.72,0,1),box-shadow .3s;will-change:transform;background:linear-gradient(100deg,rgba(255,149,0,.15) 0%,rgba(255,122,0,.10) 42%,rgba(255,94,98,.09) 100%);-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);border-bottom:.5px solid rgba(255,149,0,.20)}
+.top-strip::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#ff9500,#ff5e62)}
+.top-strip.show{transform:translateY(0);box-shadow:0 6px 22px rgba(255,149,0,.13)}
+.ts-left{display:flex;align-items:center;gap:10px;min-width:0}
+.ts-ico{color:#e07b00;font-size:20px;width:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ts-name{font-size:16px;font-weight:800;letter-spacing:1px;color:#5a2a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.ts-sep{width:1px;height:14px;background:#5a2a00;opacity:.16;flex-shrink:0}
+.ts-date{font-size:12.5px;font-weight:600;letter-spacing:.4px;color:#8a5a2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-date em{font-style:normal;font-weight:800;color:#e07b00}
+.ts-right{display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:12.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;background:linear-gradient(135deg,rgba(255,149,0,.18),rgba(255,122,0,.12));color:#b35f00;padding:6px 13px;border-radius:20px;box-shadow:inset 0 0 0 .5px rgba(255,149,0,.22);max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.ts-right i{font-size:13px;flex-shrink:0}
+body.dark .top-strip{background:linear-gradient(100deg,rgba(255,149,0,.20) 0%,rgba(255,122,0,.13) 42%,rgba(255,94,98,.12) 100%);border-bottom-color:rgba(251,146,60,.22)}
+body.dark .ts-name{color:#ffe8cc}
+body.dark .ts-date{color:#fdba74}
+body.dark .ts-date em{color:#fb923c}
+body.dark .ts-sep{background:#fdba74}
+body.dark .ts-right{background:rgba(251,146,60,.18);color:#fdba74;box-shadow:inset 0 0 0 .5px rgba(251,146,60,.28)}
+body.dark .ts-ico{color:#fb923c}
+@media (prefers-reduced-motion:reduce){.top-strip{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="top-strip" id="tsStrip">
+  <span class="ts-left">
+    <span class="ts-ico"><i class="ri-restaurant-2-fill"></i></span>
+    <span class="ts-name">用餐上报</span>
+    <span class="ts-sep"></span>
+    <span class="ts-date"></span>
+  </span>
+  <span class="ts-right"><i class="ri-checkbox-circle-fill"></i><span class="ts-val">{% if reported_at %}已报 {{ eat_count }} 人{% else %}还没报{% endif %}</span></span>
+</div>
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-restaurant-2-fill"></i>职工餐饮 · {% if is_kitchen %}用餐汇总{% else %}用餐上报{% endif %}</div>
+    <div class="hero-title">{{ unit or ('全站汇总' if is_kitchen else '用餐上报') }}</div>
+    <div class="hero-sub">{% if is_kitchen %}各单位报了多少人，一眼看全（只读）{% else %}谁今天吃、谁不吃，点一下就行{% endif %}</div>
+  </div>
+  <div class="hero-checks">
+    <i class="ri-checkbox-multiple-fill hk k1"></i><i class="ri-checkbox-multiple-fill hk k2"></i><i class="ri-checkbox-multiple-fill hk k3"></i><i class="ri-checkbox-multiple-fill hk k4"></i><i class="ri-checkbox-multiple-fill hk k5"></i>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+{% if is_admin and units %}
+<div class="lunch-card" style="padding:14px 16px;margin-bottom:0">
+  <div class="dept-row" style="padding-bottom:0;border-bottom:none;gap:10px">
+    <div class="dept-ico" style="width:34px;height:34px;border-radius:11px;font-size:16px"><i class="ri-building-2-fill"></i></div>
+    <div class="dept-text">
+      <div class="dept-label">切换单位（管理员）</div>
+      <select id="unitSel" onchange="switchUnit(this.value)"
+        style="margin-top:4px;border:none;outline:none;background:transparent;font-size:16px;font-weight:700;color:#0f172a;font-family:inherit;width:100%">
+        {% for u in units %}
+        <option value="{{ u.unit }}" {% if u.unit == unit %}selected{% endif %}>{{ u.unit }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if is_kitchen %}
+<div class="lunch-card">
+  <div class="dept-row">
+    <div class="dept-ico"><i class="ri-restaurant-2-fill"></i></div>
+    <div class="dept-text">
+      <div class="dept-label">今日全站用餐汇总 · {{ today_str }}</div>
+      <div class="dept-name">今天共 {{ summary_total }} 人用餐</div>
+    </div>
+  </div>
+  <div class="count-row">
+    <div class="count-label">已报单位<small>{{ summary_reported }} / {{ summary_rows|length }} 个单位已报，没报的标灰</small></div>
+    <div class="count-ctrl"><span class="count-num">{{ summary_total }}</span><span class="count-num unit">人</span></div>
+  </div>
+  <div class="mr-list">
+    {% for r in summary_rows %}
+    <div class="mr-row{% if not r.reported %} off{% endif %}">
+      <span class="mr-av">{{ r.unit[0] }}</span>
+      <span class="mr-nm">{{ r.unit }}{% if r.at %}<em>{{ r.at }} 报的</em>{% endif %}</span>
+      <span class="mr-tg" style="pointer-events:none">{% if r.reported %}{{ r.eat }} 人{% else %}未报{% endif %}</span>
+    </div>
+    {% endfor %}
+    {% if not summary_rows %}<div class="empty-tip">还没有设置报数单位</div>{% endif %}
+  </div>
+</div>
+{% elif not is_reporter %}
+<div class="lunch-card" style="text-align:center;padding:34px 22px">
+  <div style="font-size:40px;color:#cbd5e1;margin-bottom:12px"><i class="ri-user-location-line"></i></div>
+  <div class="dept-name" style="font-size:16px">{% if my_unit %}你的单位不在报数范围{% else %}还没认出你是哪个科室{% endif %}</div>
+  <div class="dept-label" style="margin-top:10px;line-height:1.7;letter-spacing:0">
+    {% if not units %}还没有设置报数单位，请联系综合部开通{% elif my_unit %}你所在的「{{ my_unit }}」不在职工食堂报数范围<br>如需用餐，请联系综合部临时订饭{% else %}你的账号还没填科室，请联系综合部帮你归到科室{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="lunch-card">
+  <div class="dept-row">
+    <div class="dept-ico"><i class="ri-team-fill"></i></div>
+    <div class="dept-text">
+      <div class="dept-label">我的报数单位 · <span id="ctag">{{ cur_label }}</span></div>
+      <div class="dept-name">{{ unit }}</div>
+    </div>
+  </div>
+  {% if date_bar|length > 1 %}
+  <div class="dbar" id="dbar">
+    {% for x in date_bar %}
+    <button class="dbar-item{% if x.d == cur_d %} on{% endif %}" data-d="{{ x.d }}" onclick="pickDate('{{ x.d }}')">
+      <span>{{ x.label }}</span><span class="dbar-md">{{ x.short }}</span>
+      {% if x.reported %}<span class="dbar-dot"></span>{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  <div class="dbar-tip">点日期可改那天的上报 · 有圆点＝那天已报过</div>
+  {% endif %}
+  <div class="count-row">
+    <div class="count-label"><span id="curLb">{{ cur_label }}</span>用餐<small>点名字右边的按钮切换 吃 / 不吃</small></div>
+    <div class="count-ctrl"><span class="count-num" id="eatNum">{{ eat_count }}</span><span class="count-num unit">/ {{ members|length }} 人</span></div>
+  </div>
+  <div class="mr-list" id="mrList">
+    {% for m in members %}
+    <div class="mr-row{% if not m.eating %} off{% endif %}" data-name="{{ m.name }}" data-user="{{ m.username }}">
+      <span class="mr-av">{{ m.name[0] }}</span>
+      <span class="mr-nm">{{ m.name }}{% if m.src == 'manual' %}<em>手工添加</em>{% elif m.username %}<em>{{ m.username }}</em>{% endif %}</span>
+      <button class="mr-tg" onclick="toggleRow(this)">{{ '吃' if m.eating else '不吃' }}</button>
+    </div>
+    {% endfor %}
+    {% if not members %}<div class="empty-tip">这个单位还没有人员名单</div>{% endif %}
+  </div>
+  <div class="remark-row">
+    <i class="ri-user-add-line"></i>
+    <input type="text" id="newName" maxlength="12" placeholder="名单里没人？输姓名回车加进来">
+  </div>
+  <button class="submit-btn" id="submitBtn" onclick="saveReport()"><i class="ri-send-plane-fill" style="margin-right:6px;vertical-align:-1px"></i><span id="btnTxt">{% if reported_at %}修改上报{% else %}提交上报{% endif %}</span></button>
+</div>
+<div class="my-status" id="myStatus" data-at="{{ reported_at }}">
+  <i class="ri-checkbox-circle-fill"></i>
+  <span style="flex:1"><span id="stText">{% if reported_at %}{{ cur_label }}已报 <span class="st-num" id="statEat">{{ eat_count }}</span> 人 · {{ reported_at }}{% else %}{{ cur_label }}还没报 · 现在 <span class="st-num" id="statEat">{{ eat_count }}</span> 人吃{% endif %}</span>
+  <small style="display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px" id="stHint">{% if reported_at %}报错了？点「吃/不吃」改完再点「修改上报」{% else %}勾好谁吃谁不吃，点下面的「提交上报」{% endif %}</small></span>
+</div>
+{% endif %}
+
+{% if is_admin or is_kitchen %}
+<!-- ===== 用餐日历（仅 admin + 厨房张三可见 · 2026.9.18 业务方定，随即纠正「张三也需要保留」）
+     其他人不渲染本块，下方 JS 的 var sec = document.getElementById('statsSec'); if(!sec) return; 会自动跳过
+     数据源 JS 已按 IS_KITCHEN 分流：业务方走 meal_report_data（单位明细），厨房走 meal_summary_data（全站汇总） ===== -->
+<div class="stats-sec" id="statsSec" data-unit="{{ unit }}">
+  <div class="stats-title">
+    <h2><i class="ri-calendar-check-line" style="color:#ff9500"></i>用餐日历</h2>
+    <span>点格子看当天谁吃谁不吃</span>
+  </div>
+  <div class="st-hero">
+    <div class="st-label" id="stHeroLabel">本月用餐总人次</div>
+    <div class="st-num"><b id="stNum">—</b><span>人次</span></div>
+    <div class="st-sub" id="stSub">加载中…</div>
+  </div>
+  <div class="st-monthbar">
+    <button class="st-mbtn" id="stPrev"><i class="ri-arrow-left-s-line"></i></button>
+    <div class="st-mtitle" id="stMTitle">—</div>
+    <button class="st-mbtn" id="stNext"><i class="ri-arrow-right-s-line"></i></button>
+    <div class="st-mnote">左右切月份</div>
+    <button class="st-year" id="stYear" title="看全年统计">全年</button>
+  </div>
+  <div class="st-cal-card">
+    <div class="st-cal-head" id="stCalHead"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+    <div class="st-cal-grid" id="stGrid"></div>
+    <div class="st-legend" id="stLegend"></div>
+  </div>
+  <div class="st-daycard">
+    <div class="st-dhead"><span class="st-dt" id="stDDate">—</span><span class="st-wd" id="stDWd"></span><span class="st-tt" id="stDTotal"></span></div>
+    <div class="st-dbody" id="stDBody"></div>
+  </div>
+</div>
+{% endif %}
+
+<div id="toast"></div>
+
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/meal_report" class="tab-item active"><i class="ri-restaurant-2-fill"></i><span>用餐上报</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+var UNIT = '{{ unit }}';
+var CUR_D = '{{ cur_d }}';
+var CAN_REPORT = {{ 'true' if is_reporter else 'false' }};
+var IS_KITCHEN = {{ 'true' if is_kitchen else 'false' }};
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+// ===== 切换单位：SPA 无刷新（不导航 = 不闪白）=====
+// 业务方 2026.9.17「我切换单位的时候怎么页面还闪白」——原来这里 location.href 整页跳转，
+// iframe 内整页重载必然白屏（防闪白脚本只解决"背景第一帧"，导航本身的白闪消不掉）。
+// 改法同大桶水周切换：拉接口 → 局部重渲染 → history.replaceState 静默更新地址，全程零导航。
+// ===== 换单位 / 换日期：都走这个（SPA 无刷新，页面不导航 = 不闪白）=====
+function loadUnit(u, d, done){
+  fetch('/api/meal_unit_info?unit=' + encodeURIComponent(u) + '&d=' + encodeURIComponent(d || CUR_D))
+    .then(function(r){ return r.json(); }).then(function(x){
+      if (!x || !x.ok){ showToast((x && x.error) || '加载失败'); if (done) done(x); return; }
+      applyUnit(x);
+      if (done) done(x);
+    }).catch(function(){ showToast('网络异常，请重试'); if (done) done(null); });
+}
+function switchUnit(u){
+  if (!u || u === UNIT) return;
+  var sel = document.getElementById('unitSel');
+  if (sel) sel.disabled = true;
+  var list = document.getElementById('mrList');
+  if (list) list.style.opacity = '.45';
+  loadUnit(u, CUR_D, function(x){
+    if (sel) sel.disabled = false;
+    if (list) list.style.opacity = '';
+    if (x && !x.ok && sel) sel.value = UNIT;
+  });
+}
+// 换日期（2026.9.21 业务方「上报后没有地方修改」）：点日期条 = 拉那天的名册与已报状态
+function pickDate(d){
+  if (!d || d === CUR_D) return;
+  var bar = document.getElementById('dbar'); if (bar) bar.style.opacity = '.5';
+  var list = document.getElementById('mrList'); if (list) list.style.opacity = '.45';
+  loadUnit(UNIT, d, function(){
+    if (bar) bar.style.opacity = '';
+    if (list) list.style.opacity = '';
+  });
+}
+// 日期条重画（换单位/换日期/提交后都要刷，绿点跟着变）
+function renderBar(dates){
+  var bar = document.getElementById('dbar');
+  if (!bar || !dates || !dates.length) return;
+  var h = '';
+  for (var i = 0; i < dates.length; i++){
+    var x = dates[i];
+    h += '<button class="dbar-item' + (x.cur ? ' on' : '') + '" data-d="' + esc(x.d) + '" onclick="pickDate(\'' + esc(x.d) + '\')">'
+       + '<span>' + esc(x.label) + '</span><span class="dbar-md">' + esc(x.short) + '</span>'
+       + (x.reported ? '<span class="dbar-dot"></span>' : '') + '</button>';
+  }
+  bar.innerHTML = h;
+}
+// 状态条 + 按钮文案：报过 = 「修改上报」，没报 = 「提交上报」
+function renderStatus(n, at, label){
+  label = label || '今天';
+  var t = document.getElementById('stText');
+  if (t) t.innerHTML = at
+    ? esc(label) + '已报 <span class="st-num" id="statEat">' + n + '</span> 人 · ' + esc(at)
+    : esc(label) + '还没报 · 现在 <span class="st-num" id="statEat">' + n + '</span> 人吃';
+  var h = document.getElementById('stHint');
+  if (h) h.textContent = at ? '报错了？点「吃/不吃」改完再点「修改上报」' : '勾好谁吃谁不吃，点下面的「提交上报」';
+  var b = document.getElementById('btnTxt'); if (b) b.textContent = at ? '修改上报' : '提交上报';
+  var lb = document.getElementById('curLb'); if (lb) lb.textContent = label;
+  var tg = document.getElementById('ctag'); if (tg) tg.textContent = label;
+  var st = document.getElementById('myStatus'); if (st) st.setAttribute('data-at', at || '');
+}
+function applyUnit(d){
+  UNIT = d.unit;
+  if (d.d) CUR_D = d.d;
+  var lb = d.label || '今天';
+  // ① 顶部标题
+  var ht = document.querySelector('.hero-title'); if (ht) ht.textContent = d.unit;
+  // ② 「我的报数单位」卡片
+  var dn = document.querySelector('.lunch-card .dept-name'); if (dn) dn.textContent = d.unit;
+  var sec = document.getElementById('statsSec'); if (sec) sec.setAttribute('data-unit', d.unit);
+  // ③ 人员名册（吃/不吃按那天已报状态回填，没报过的默认吃）
+  var list = document.getElementById('mrList');
+  if (list){
+    if (!d.members || !d.members.length){
+      list.innerHTML = '<div class="empty-tip">这个单位还没有人员名单</div>';
+    } else {
+      var html = '';
+      for (var i = 0; i < d.members.length; i++){
+        var m = d.members[i];
+        var sub = (m.src === 'manual') ? '<em>手工添加</em>'
+                : (m.username ? '<em>' + esc(m.username) + '</em>' : '');
+        html += '<div class="mr-row' + (m.eating ? '' : ' off') + '" data-name="' + esc(m.name)
+             + '" data-user="' + esc(m.username) + '" data-eat="' + (m.eating ? '1' : '0') + '">'
+             + '<span class="mr-av">' + esc(String(m.name || '?').charAt(0)) + '</span>'
+             + '<span class="mr-nm">' + esc(m.name) + sub + '</span>'
+             + '<button class="mr-tg" onclick="toggleRow(this)">' + (m.eating ? '吃' : '不吃') + '</button></div>';
+      }
+      list.innerHTML = html;
+    }
+  }
+  // ④ 日期条（今天的/昨天的/前几天的 + 绿点）
+  renderBar(d.dates);
+  // ⑤ 状态条与按钮：那天报过了就显示「修改上报」
+  renderStatus(d.eat_count, d.at, lb);
+  recalc();
+  // ⑥ 地址栏静默更新（iframe 内失败不影响功能）
+  try { history.replaceState(null, '', '/meal_report?unit=' + encodeURIComponent(d.unit)
+      + '&d=' + encodeURIComponent(CUR_D)); } catch(e){}
+  // ⑥b 下拉框选中项对齐（手动调 switchUnit 时也要同步）
+  var selx = document.getElementById('unitSel'); if (selx) selx.value = d.unit;
+  // ⑦ 用餐日历跟着换单位重载
+  if (window.stRefresh) window.stRefresh();
+  else if (typeof stLoad === 'function') stLoad();
+}
+
+// ===== 人员勾选 =====
+function recalc(){
+  var rows = document.querySelectorAll('#mrList .mr-row');
+  var n = 0;
+  for (var i = 0; i < rows.length; i++) if (rows[i].dataset.eat !== '0') n++;
+  var e = document.getElementById('eatNum'); if (e) e.textContent = n;
+  var s = document.getElementById('statEat'); if (s) s.textContent = n;
+  return n;
+}
+function toggleRow(btn){
+  var row = btn.closest('.mr-row');
+  var on = row.dataset.eat !== '0';
+  row.dataset.eat = on ? '0' : '1';
+  row.classList.toggle('off', on);
+  btn.textContent = on ? '不吃' : '吃';
+  recalc();
+}
+// 初始化 dataset（服务端渲染的默认状态）
+document.addEventListener('DOMContentLoaded', function(){
+  var rows = document.querySelectorAll('#mrList .mr-row');
+  for (var i = 0; i < rows.length; i++){
+    rows[i].dataset.eat = rows[i].classList.contains('off') ? '0' : '1';
+  }
+  recalc();
+  var inp = document.getElementById('newName');
+  if (inp) inp.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); addMember(); }
+  });
+});
+// 加人
+function addMember(){
+  if (!CAN_REPORT || !UNIT) return;
+  var inp = document.getElementById('newName');
+  var nm = (inp.value || '').replace(/\s+/g, '');
+  if (!nm){ showToast('请输入姓名'); return; }
+  fetch('/api/meal_member_add', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({unit: UNIT, name: nm})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (!d.ok){ showToast(d.error || '添加失败'); return; }
+    if (document.querySelector('#mrList .mr-row[data-name="' + nm + '"]')){ showToast('名单里已经有 ' + nm + ' 了'); inp.value = ''; return; }
+    var list = document.getElementById('mrList');
+    var empty = list.querySelector('.empty-tip'); if (empty) empty.remove();
+    var div = document.createElement('div');
+    div.className = 'mr-row';
+    div.dataset.name = nm; div.dataset.user = ''; div.dataset.eat = '1';
+    div.innerHTML = '<span class="mr-av">' + esc(nm[0] || '?') + '</span>'
+      + '<span class="mr-nm">' + esc(nm) + '<em>手工添加</em></span>'
+      + '<button class="mr-tg" onclick="toggleRow(this)">吃</button>';
+    list.appendChild(div);
+    inp.value = '';
+    recalc();
+    showToast('已加入名单：' + nm + '（记得点提交上报）');
+  }).catch(function(){ showToast('网络异常，请重试'); });
+}
+// 提交上报
+function saveReport(){
+  if (!CAN_REPORT || !UNIT) return;
+  var btn = document.getElementById('submitBtn');
+  if (btn.disabled) return;
+  var rows = document.querySelectorAll('#mrList .mr-row');
+  var items = [];
+  for (var i = 0; i < rows.length; i++){
+    items.push({name: rows[i].dataset.name, username: rows[i].dataset.user || '',
+                eating: rows[i].dataset.eat !== '0'});
+  }
+  if (!items.length){ showToast('还没有人员名单'); return; }
+  btn.disabled = true;
+  fetch('/api/meal_report_save', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({unit: UNIT, d: CUR_D, items: items})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (!d.ok){ btn.disabled = false; showToast(d.error || '上报失败'); return; }
+    showToast((d.is_today ? '已上报：今天 ' : '已修改：' + d.label + ' ') + d.eat + ' 人用餐 ✅');
+    // 提交后回读一次：按钮变「修改上报」、状态条刷新、日期条绿点亮起来
+    loadUnit(UNIT, CUR_D, function(){ btn.disabled = false; });
+  }).catch(function(){ btn.disabled = false; showToast('网络异常，请重试'); });
+}
+
+// ===== 用餐日历（结构照搬订饭页"饭点日历"）=====
+(function(){
+  var sec = document.getElementById('statsSec');
+  if (!sec) return;
+  var DATA = null, sel = '', mi = 0, MAXV = 1;
+  var WD = ['周日','周一','周二','周三','周四','周五','周六'];
+  function $(id){ return document.getElementById(id); }
+  function pad2(n){ n = String(n); return n.length < 2 ? '0' + n : n; }
+  function nowStr(){ var t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth()+1) + '-' + pad2(t.getDate()); }
+  function isDark(){ return document.body.classList.contains('dark'); }
+  function level(n){
+    if (!n) return null;
+    var r = n / MAXV;
+    if (isDark()){
+      if (r <= 0.3) return '#4a2c00';
+      if (r <= 0.5) return '#6b3d00';
+      if (r <= 0.72) return '#8a4f00';
+      if (r <= 0.9) return '#ff9500';
+      return '#ffb020';
+    }
+    if (r <= 0.3) return '#ffe9cc';
+    if (r <= 0.5) return '#ffd699';
+    if (r <= 0.72) return '#ffb84d';
+    if (r <= 0.9) return '#ff8c00';
+    return '#e06b00';
+  }
+  function textColor(n){
+    if (!n) return '';
+    var r = n / MAXV;
+    if (isDark()) return r > 0.9 ? '#0f172a' : '#fff7ea';
+    return r > 0.72 ? '#ffffff' : '#0f172a';
+  }
+  function byDateMap(){ var m = {}; (DATA.days || []).forEach(function(d){ m[d.date] = d; }); return m; }
+  function renderLegend(scope){
+    var lv = [0.2, 0.4, 0.6, 0.8, 1], html = '<span>少</span>';
+    lv.forEach(function(r){ html += '<span class="st-sw" style="background:' + level(Math.max(1, Math.round(MAXV * r))) + '"></span>'; });
+    html += '<span>多</span><span style="margin-left:2px">（颜色越深' + (scope || '当天') + '吃的人越多，格内数字=用餐人数）</span>';
+    $('stLegend').innerHTML = html;
+  }
+  function renderMonth(){
+    var ym = DATA.months[mi];
+    $('stMTitle').textContent = ym.slice(0,4) + ' 年 ' + (+ym.slice(5,7)) + ' 月';
+    $('stPrev').disabled = (mi <= 0);
+    $('stNext').disabled = (mi >= DATA.months.length - 1);
+    var daysInM = (DATA.days || []).filter(function(d){ return d.date.slice(0,7) === ym; });
+    var total = 0, days = 0;
+    daysInM.forEach(function(d){ total += d.total; if (d.total > 0) days++; });
+    $('stNum').textContent = total;
+    $('stSub').textContent = days + ' 个报数日 · ' + daysInM.length + ' 天有记录 · 日均 '
+      + (days ? (total / days).toFixed(1) : '0') + ' 人';
+    MAXV = Math.max.apply(null, daysInM.map(function(d){ return d.total; }).concat([1]));
+    var map = byDateMap();
+    var y = +ym.slice(0,4), mo = +ym.slice(5,7);
+    var firstDay = new Date(y, mo - 1, 1);
+    var totalDays = new Date(y, mo, 0).getDate();
+    var lead = (firstDay.getDay() + 6) % 7;
+    var today = nowStr();
+    var html = '';
+    for (var i = 0; i < lead; i++) html += '<div class="st-cell" style="visibility:hidden"></div>';
+    for (var dd = 1; dd <= totalDays; dd++){
+      var ds = ym + '-' + pad2(dd);
+      var rec = map[ds];
+      var cls = 'st-cell' + (rec ? '' : ' st-none') + (ds === sel ? ' st-sel' : '') + (ds === today ? ' st-today' : '');
+      var style = rec ? 'background:' + level(rec.total) + ';color:' + textColor(rec.total) : '';
+      html += '<div class="' + cls + '" data-d="' + ds + '" style="' + style + '">'
+            + '<span class="st-dnum">' + dd + '</span>'
+            + '<span class="st-cnum">' + (rec ? rec.total + '<s>人</s>' : '—') + '</span></div>';
+    }
+    $('stGrid').innerHTML = html;
+    var cells = document.querySelectorAll('#stGrid .st-cell[data-d]');
+    for (var ci = 0; ci < cells.length; ci++){
+      cells[ci].onclick = function(){
+        sel = this.getAttribute('data-d');
+        var all = document.querySelectorAll('#stGrid .st-cell');
+        for (var k = 0; k < all.length; k++) all[k].classList.remove('st-sel');
+        this.classList.add('st-sel');
+        renderDay();
+      };
+    }
+    renderLegend();
+    renderDay();
+  }
+  function renderYear(){
+    var md = DATA.months_data || [];
+    $('stMTitle').textContent = DATA.ym + ' 年';
+    $('stPrev').disabled = true;
+    $('stNext').disabled = true;
+    $('stYear').textContent = '看本月';
+    $('stYear').classList.add('on');
+    $('stGrid').classList.add('st-ygrid');
+    $('stCalHead').style.display = 'none';
+    $('stHeroLabel').textContent = '全年用餐总人次';
+    $('stNum').textContent = DATA.total;
+    $('stSub').textContent = DATA.days_count + ' 天有记录 · 共 ' + DATA.total + ' 人次';
+    MAXV = Math.max.apply(null, md.map(function(m){ return m.total; }).concat([1]));
+    var nowYm = nowStr().slice(0,7), html = '';
+    md.forEach(function(m){
+      var cls = 'st-cell st-ycell' + (m.total ? '' : ' st-none') + (m.ym === nowYm ? ' st-today' : '');
+      var style = m.total ? ('background:' + level(m.total) + ';color:' + textColor(m.total)) : '';
+      html += '<div class="' + cls + '" data-ym="' + m.ym + '" style="' + style + '">'
+            + '<span class="st-dnum">' + m.mm + '月</span>'
+            + '<span class="st-cnum">' + (m.total ? m.total + '<s>人</s>' : '—') + '</span></div>';
+    });
+    $('stGrid').innerHTML = html;
+    var ycells = document.querySelectorAll('#stGrid .st-ycell');
+    for (var yi = 0; yi < ycells.length; yi++){
+      ycells[yi].onclick = function(){ load(this.getAttribute('data-ym'), false); };
+    }
+    renderLegend('当月');
+    $('stDDate').textContent = '—'; $('stDWd').textContent = '';
+    $('stDTotal').textContent = DATA.days_count + ' 天有记录';
+    $('stDBody').innerHTML = '<div class="st-none-tip">点上面任意一个月份，看那个月的明细</div>';
+  }
+  function renderDay(){
+    var rec = byDateMap()[sel];
+    $('stDDate').textContent = sel ? ((+sel.slice(5,7)) + '月' + (+sel.slice(8,10)) + '日') : '—';
+    if (!sel){ $('stDWd').textContent = ''; $('stDTotal').textContent = '';
+      $('stDBody').innerHTML = '<div class="st-none-tip">点上面日历里的某一天看明细</div>'; return; }
+    var dt = new Date(sel + 'T00:00:00');
+    $('stDWd').textContent = WD[dt.getDay()];
+    $('stDTotal').textContent = rec ? (rec.total + ' 人用餐'
+      + (IS_KITCHEN ? ' · ' + rec.orders.length + ' 个单位已报' : '')) : '';
+    if (!rec){ $('stDBody').innerHTML = '<div class="st-none-tip">这天没有上报记录</div>'; return; }
+    if (IS_KITCHEN){
+      $('stDBody').innerHTML = rec.orders.map(function(o){
+        var col = o.e ? '#ff9500' : '#cbd5e1';
+        var nm = String(o.n || '').replace(/\s+/g, '');
+        return '<div class="st-orow"><span class="st-avatar" style="background:' + col + '">' + (nm[0] || '?') + '</span>'
+          + '<span class="st-nm">' + esc(o.n) + '</span>'
+          + '<span class="st-ct"' + (o.e ? '' : ' style="color:#94a3b8"') + '>' + (o.e || 0) + ' 人</span></div>';
+      }).join('') + '<div class="st-none-tip">上面是全站当天合计，下面是当天报了数的单位（没报的不显示）</div>';
+      return;
+    }
+    $('stDBody').innerHTML = rec.orders.map(function(o, i){
+      var col = o.e ? '#ff9500' : '#cbd5e1';
+      var nm = String(o.n || '').replace(/\s+/g, '');
+      return '<div class="st-orow"><span class="st-avatar" style="background:' + col + '">' + (nm[0] || '?') + '</span>'
+        + '<span class="st-nm">' + esc(o.n) + '</span>'
+        + '<span class="st-ct' + (o.e ? '' : ' st-no') + '">' + (o.e ? '吃' : '不吃') + '</span></div>';
+    }).join('');
+  }
+  function load(ym, keepSel){
+    var api = IS_KITCHEN
+      ? ('/api/meal_summary_data?ym=' + ym)
+      : ('/api/meal_report_data?unit=' + encodeURIComponent(UNIT) + '&ym=' + ym);
+    fetch(api)
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (!d.ok){ $('stSub').textContent = d.error || '数据加载失败'; return; }
+        DATA = d;
+        if (d.mode === 'year'){ renderYear(); return; }
+        $('stGrid').classList.remove('st-ygrid');
+        $('stCalHead').style.display = '';
+        $('stHeroLabel').textContent = '本月用餐总人次';
+        $('stYear').textContent = '全年';
+        $('stYear').classList.remove('on');
+        mi = d.months.indexOf(d.ym);
+        if (mi < 0) mi = Math.max(0, d.months.length - 1);
+        if (!keepSel || !byDateMap()[sel]){
+          var tk = nowStr();
+          if (tk.slice(0,7) === d.ym) sel = tk;
+          sel = byDateMap()[sel] ? sel : (d.days.length ? d.days[d.days.length-1].date : '');
+        }
+        renderMonth();
+      }).catch(function(){ $('stSub').textContent = '统计加载失败，下拉刷新重试'; });
+  }
+  $('stPrev').onclick = function(){ if (mi > 0) load(DATA.months[mi - 1], false); };
+  $('stNext').onclick = function(){ if (mi < DATA.months.length - 1) load(DATA.months[mi + 1], false); };
+  $('stYear').onclick = function(){
+    if (DATA && DATA.mode === 'year') load(nowStr().slice(0,7), false);
+    else load(String(new Date().getFullYear()), false);
+  };
+  window.stRefresh = function(){ if (DATA && DATA.mode !== 'year') load(DATA.ym, true); };
+  if (IS_KITCHEN || UNIT) load(nowStr().slice(0,7), false);
+  else $('stSub').textContent = '还没有设置报数单位';
+})();
+</script>
+<script>
+/* 细置顶条：滚过首屏后出现 · 20261010 */
+(function(){
+  var strip=document.getElementById('tsStrip'); if(!strip) return;
+  var dEl=strip.querySelector('.ts-date'), vEl=strip.querySelector('.ts-val');
+  var T=130, shown=false, W='日一二三四五六'.split('');
+  function paint(){
+    try{
+      var t=new Date();
+      if(dEl){ dEl.innerHTML=(t.getMonth()+1)+'月'+t.getDate()+'日 <em>周'+W[t.getDay()]+'</em>'; }
+      if(vEl){}
+    }catch(e){}
+  }
+  function upd(){
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    var want=y>T;
+    if(want!==shown){ shown=want; strip.classList.toggle('show',want); if(want) paint(); }
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd,{passive:true});
+  setTimeout(upd,300);
+})();
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

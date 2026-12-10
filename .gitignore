@@ -1,0 +1,32 @@
+# 数据与凭据
+data.db
+data.db-*
+*.db
+*.sqlite
+*.sqlite3
+.env
+remember_tokens.json
+
+# 上传与导出
+uploads/
+static/uploads/
+static/exports/
+static/preview/
+static/thumbs/
+static/album*/
+backups/
+
+# 运行时
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.log
+*.pid
+
+# 备份文件
+*.bak
+*.bak_*
+*.bak-*
+*_bak_*
+templates/*.bak*

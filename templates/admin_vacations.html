@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>假期管理 - 职工服务小站</title>
+<link href="{{ url_for('static', filename='remixicon/remixicon.css') }}" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;transition:background .35s;min-height:100vh;padding-bottom:100px;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a;color:#e2e8f0}
+
+/* 页头 */
+.nav-bar{background:transparent;padding:calc(50px + var(--sat,0px)) 20px 4px;color:#0f172a;transition:color .35s}
+body.dark .nav-bar{color:#f1f5f9}
+.nav-top{display:flex;justify-content:space-between;align-items:center}
+.nav-title{font-size:29px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.nav-sub{font-size:12.5px;opacity:1;color:#8e8e93;margin-top:7px;letter-spacing:.2px;transition:color .35s}
+body.dark .nav-sub{color:#64748b}
+.nav-sub b{color:#0f9d8f;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .nav-sub b{color:#3ddcbf}
+.nav-avatar{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#5ee7c8,#0d8a7e);display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:600;color:#fff;flex-shrink:0;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(15,157,143,.22)}
+
+.content{max-width:680px;margin:0 auto;padding:14px 16px 10px}
+
+/* 提示 */
+.flash{background:#0f9d8f;color:#fff;padding:11px 14px;border-radius:12px;font-size:13px;margin-bottom:12px;animation:fadeUp .35s;box-shadow:0 4px 12px rgba(15,157,143,.18)}
+.flash.err{background:#ff3b30;box-shadow:0 4px 12px rgba(255,59,48,.18)}
+
+/* 卡片 */
+.sec-card{background:rgba(255,255,255,.88);border-radius:20px;padding:16px;margin-bottom:12px;border:.5px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(15,23,42,.055);transition:background .35s,border-color .35s;animation:fadeUp .38s cubic-bezier(.22,.9,.35,1) both}
+body.dark .sec-card{background:rgba(30,41,59,.88);border-color:rgba(255,255,255,.05);box-shadow:none}
+.sec-title{font-size:15px;font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:7px;letter-spacing:.2px;color:#0f172a;transition:color .35s}
+body.dark .sec-title{color:#e2e8f0}
+.sec-title i{font-size:16px}
+.sec-desc{font-size:11px;color:#a0a8b4;margin:-4px 0 12px;line-height:1.5;transition:color .35s}
+body.dark .sec-desc{color:#5b6b80}
+
+/* 表单 */
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:12px;color:#6b7280;margin-bottom:6px;font-weight:500;letter-spacing:.2px;transition:color .35s}
+body.dark .form-label{color:#94a3b8}
+.form-input,.form-select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(15,23,42,.055);background:rgba(118,118,128,.065);font-size:14.5px;color:#0f172a;outline:none;-webkit-appearance:none;appearance:none;font-family:inherit;transition:background .2s,border-color .2s}
+.form-input:focus,.form-select:focus{background:#fff;border-color:rgba(15,157,143,.4);box-shadow:0 0 0 3px rgba(15,157,143,.08)}
+.form-input::placeholder{color:#adb5c2}
+body.dark .form-input,body.dark .form-select{background:rgba(118,118,128,.14);border-color:rgba(255,255,255,.06);color:#e2e8f0}
+body.dark .form-input:focus,body.dark .form-select:focus{background:rgba(118,118,128,.2);border-color:rgba(61,220,191,.4)}
+
+/* 日期 */
+.date-wrap{position:relative;display:block}
+.date-wrap .form-input[type="date"]{width:100%;padding:13px 42px 13px 14px;font-size:15px;font-weight:600;border:1.5px solid rgba(15,157,143,.28);background:rgba(15,157,143,.05);border-radius:12px;-webkit-appearance:none;appearance:none;min-height:48px}
+body.dark .date-wrap .form-input[type="date"]{background:rgba(15,157,143,.12);border-color:rgba(61,220,191,.3);color:#e2e8f0}
+input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:0;margin:0}
+input[type="date"]::-webkit-inner-spin-button{display:none}
+.date-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#0f9d8f;font-size:19px;pointer-events:none}
+body.dark .date-icon{color:#3ddcbf}
+.date-hint{font-size:11px;color:#0f9d8f;font-weight:500;margin-top:6px;opacity:.85}
+body.dark .date-hint{color:#3ddcbf}
+
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1;min-width:0}
+
+/* 选项 */
+.half-options{display:flex;gap:8px;margin-top:2px}
+.half-opt{flex:1;text-align:center;padding:10px;border-radius:11px;border:1px solid rgba(15,23,42,.065);background:rgba(118,118,128,.05);font-size:13px;cursor:pointer;color:#6b7280;transition:all .2s;letter-spacing:.2px}
+body.dark .half-opt{color:#94a3b8;border-color:rgba(255,255,255,.07);background:rgba(118,118,128,.12)}
+.half-opt input{display:none}
+.half-opt.active{border-color:transparent;background:#0d8a7e;color:#fff;font-weight:600}
+body.dark .half-opt.active{color:#fff;background:#12988a}
+.half-opt:active{transform:scale(.98)}
+
+.form-btn{width:100%;background:#0f9d8f;color:#fff;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(15,157,143,.2);font-family:inherit;letter-spacing:.3px;transition:transform .15s,opacity .2s}
+.form-btn:active{transform:scale(.97);opacity:.92}
+.form-btn.blue{background:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.2)}
+.form-btn.orange{background:#f59e0b;box-shadow:0 4px 12px rgba(245,158,11,.2)}
+
+/* 人员列表 */
+.staff-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:.5px solid rgba(15,23,42,.05)}
+.staff-item:last-child{border-bottom:0}
+body.dark .staff-item{border-bottom-color:rgba(255,255,255,.06)}
+.staff-avatar{width:36px;height:36px;border-radius:12px;background:rgba(15,157,143,.1);color:#0d8a7e;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;flex-shrink:0}
+body.dark .staff-avatar{background:rgba(61,220,191,.14);color:#5ee7c8}
+.staff-info{flex:1;min-width:0}
+.staff-name{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px;letter-spacing:.2px}
+.staff-dept{font-size:11px;color:#a0a8b4;margin-top:2px}
+.staff-detail{font-size:11px;color:#a0a8b4;margin-top:3px;word-break:break-all;line-height:1.5}
+body.dark .staff-detail{color:#64748b}
+.staff-remain{text-align:center;flex-shrink:0;padding:6px 12px;border-radius:11px;background:rgba(245,158,11,.1);color:#d97706;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.staff-remain small{display:block;font-size:10px;font-weight:500;color:#f0a833;margin-top:1px}
+.staff-actions{display:flex;gap:6px;flex-shrink:0}
+.mini-btn{border:0;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .15s}
+.mini-btn.blue{background:rgba(37,99,235,.09);color:#2563eb}
+.mini-btn.red{background:rgba(255,59,48,.09);color:#e0342a}
+.mini-btn:active{transform:scale(.95)}
+
+/* 编辑条目 */
+.edit-item{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid rgba(15,23,42,.055);border-radius:11px;margin-bottom:7px;background:rgba(118,118,128,.045)}
+body.dark .edit-item{border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.04)}
+.edit-item .ei-name{font-size:13px;font-weight:600;flex:1;min-width:0}
+.edit-item .ei-del{border:0;background:rgba(255,59,48,.09);color:#e0342a;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.edit-item .ei-del:active{transform:scale(.95)}
+.edit-item .ei-del[disabled]{opacity:.4;cursor:default}
+
+/* 弹出层 */
+.sheet-mask{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+.sheet-mask.show{opacity:1;pointer-events:auto}
+.edit-sheet{position:fixed;left:0;right:0;bottom:0;z-index:201;max-width:680px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.16,1,.3,1);max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+body.dark .edit-sheet{background:#1e293b}
+.edit-sheet.show{transform:translateY(0)}
+.sheet-handle{width:38px;height:4px;border-radius:2px;background:rgba(15,23,42,.13);margin:0 auto 12px}
+body.dark .sheet-handle{background:rgba(255,255,255,.2)}
+.sheet-title{font-size:15px;font-weight:700;margin-bottom:3px}
+.sheet-sub{font-size:11px;color:#a0a8b4;margin-bottom:12px}
+.edit-box{border:1px solid rgba(15,157,143,.18);border-radius:13px;padding:11px;margin-bottom:11px;background:rgba(15,157,143,.04)}
+body.dark .edit-box{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.04)}
+.edit-box .eb-label{font-size:11px;color:#8e8e93;font-weight:600;margin-bottom:7px}
+.search-box{margin-bottom:10px}
+
+/* 人员点选 */
+.pick-list{margin-top:8px;border:1px solid rgba(15,23,42,.06);border-radius:13px;overflow-y:auto;max-height:240px;background:rgba(255,255,255,.6);-webkit-overflow-scrolling:touch}
+body.dark .pick-list{background:rgba(15,23,42,.5);border-color:rgba(255,255,255,.07)}
+.pick-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:.5px solid rgba(15,23,42,.05);cursor:pointer;transition:background .15s}
+.pick-item:last-child{border-bottom:0}
+body.dark .pick-item{border-bottom-color:rgba(255,255,255,.06)}
+.pick-item:active{background:rgba(15,157,143,.07)}
+.pick-item.selected{background:rgba(15,157,143,.09)}
+.pick-check{margin-left:auto;color:#0f9d8f;font-size:19px;opacity:0;flex-shrink:0;transition:opacity .15s}
+body.dark .pick-check{color:#3ddcbf}
+.pick-item.selected .pick-check{opacity:1}
+.pick-empty{padding:18px;text-align:center;font-size:13px;color:#a0a8b4;display:none}
+
+/* 底栏 */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(242,245,249,.92);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:.5px solid rgba(15,23,42,.05);z-index:100;max-width:680px;margin:0 auto;backdrop-filter:blur(14px)}
+body.dark .bottom-bar{background:rgba(15,23,42,.92);border-top-color:rgba(255,255,255,.06)}
+.back-btn{flex:1;background:rgba(255,255,255,.9);color:#4b5563;border:.5px solid rgba(15,23,42,.06);border-radius:999px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+body.dark .back-btn{background:rgba(30,41,59,.9);color:#94a3b8;border-color:rgba(255,255,255,.06)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">假期管理</div>
+      <div class="nav-sub">共 <b>{{ rows|length }}</b> 人可登记</div>
+    </div>
+    <div class="nav-avatar">假</div>
+  </div>
+</div>
+
+<div class="content">
+{% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+{% if err %}<div class="flash err">{{ err }}</div>{% endif %}
+
+<div class="sec-card">
+  <div class="sec-title"><i class="ri-calendar-check-fill" style="color:#34c759"></i> 登记休假</div>
+  <div class="sec-desc">生日假单独一天，不占年假</div>
+  <form method="post" action="/admin/vacations">
+    <input type="hidden" name="action" value="add">
+    <div class="form-group">
+      <label class="form-label">假别</label>
+      <div class="half-options" id="typeOpts">
+        <label class="half-opt active"><input type="radio" name="leave_type" value="year" checked>年假</label>
+        <label class="half-opt"><input type="radio" name="leave_type" value="birthday">生日假</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">休假方式</label>
+      <div class="half-options" id="modeOpts">
+        <label class="half-opt active"><input type="radio" name="mode" value="single" checked>单天</label>
+        <label class="half-opt"><input type="radio" name="mode" value="multi">连休多天</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">休假人员</label>
+      <input type="hidden" name="username" id="staffInput" required>
+      <input class="form-input" id="staffSearch" placeholder="🔍 搜索姓名/科室..." autocomplete="off" style="margin-bottom:2px">
+      <div class="pick-list" id="pickList">
+        {% for r in rows %}
+        <div class="pick-item" data-username="{{ r.username }}" data-name="{{ norm(r.display_name) }}" data-dept="{{ r.dept }}" data-days="{{ r.remain_days }}" data-bday="{{ '已休' if r.birthday_leave and r.birthday_leave != '未休' else '未休' }}">
+          <div class="staff-avatar">{{ norm(r.display_name)[0] }}</div>
+          <div class="staff-info">
+            <div class="staff-name">{{ norm(r.display_name) }} <span style="font-size:11px;color:#8e8e93;font-weight:400">{{ r.dept }}</span></div>
+            <div class="staff-detail">剩{{ r.remain_days }}天{% if r.birthday_leave and r.birthday_leave != '未休' %}·生日假已休{% else %}·生日假未休{% endif %}</div>
+          </div>
+          <i class="ri-checkbox-circle-fill pick-check"></i>
+        </div>
+        {% endfor %}
+        <div class="pick-empty" id="pickEmpty">没有匹配的人员</div>
+      </div>
+    </div>
+    <div class="form-group" id="singleGroup">
+      <div class="form-group">
+        <label class="form-label">休假日期</label>
+        <div class="date-wrap">
+          <input class="form-input" type="date" name="date">
+          <i class="ri-calendar-line date-icon"></i>
+        </div>
+        <div class="date-hint">点击选择日期</div>
+      </div>
+      <div class="form-group" id="halfGroup" style="margin-top:10px">
+        <label class="form-label">时长</label>
+        <div class="half-options" id="halfOpts">
+          <label class="half-opt active"><input type="radio" name="half" value="0" checked>全天</label>
+          <label class="half-opt"><input type="radio" name="half" value="1">半天</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-group" id="multiGroup" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">起始日期</label>
+          <div class="date-wrap">
+            <input class="form-input" type="date" name="date_start">
+            <i class="ri-calendar-line date-icon"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">结束日期</label>
+          <div class="date-wrap">
+            <input class="form-input" type="date" name="date_end">
+            <i class="ri-calendar-line date-icon"></i>
+          </div>
+        </div>
+      </div>
+      <div class="date-hint" style="margin-top:6px">点击选择日期</div>
+      <div class="sec-desc" id="multiDays" style="margin-top:6px">连休多天逐日登记、一次性扣除年假</div>
+    </div>
+    <button class="form-btn" type="submit"><i class="ri-check-line"></i> 登记休假</button>
+  </form>
+</div>
+
+<div class="sec-card">
+  <div class="sec-title"><i class="ri-group-fill" style="color:#007aff"></i> 全部人员年假 <span style="margin-left:auto;font-size:12px;color:#8e8e93;font-weight:500">{{ rows|length }} 人</span></div>
+  <div class="search-box">
+    <input class="form-input" id="searchInput" placeholder="🔍 搜索姓名/科室，输入后显示人员...">
+  </div>
+  <div class="pick-empty" id="listEmpty">输入姓名或科室开始搜索，默认不显示全部人员</div>
+  <div id="staffList" style="display:none">
+  {% for r in rows %}
+  <div class="staff-item" data-name="{{ norm(r.display_name) }}" data-dept="{{ r.dept }}">
+    <div class="staff-avatar">{{ norm(r.display_name)[0] }}</div>
+    <div class="staff-info">
+      <div class="staff-name">{{ norm(r.display_name) }} <span style="font-size:11px;color:#8e8e93;font-weight:400">{{ r.dept }}</span></div>
+      <div class="staff-detail">已休：{{ r.used_detail or '无' }}</div>
+    </div>
+    <div class="staff-remain">{{ r.remain_days }}<small>剩余/{{ r.total_days }}天</small></div>
+    <div class="staff-actions">
+      <button class="mini-btn blue" type="button" data-edit="{{ r.username }}" data-name="{{ norm(r.display_name) }}" data-remain="{{ r.remain_days }}" data-total="{{ r.total_days }}" data-used="{{ r.used_detail or '' }}">修改年假</button>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+</div>
+
+<div class="sec-card">
+  <div class="sec-title"><i class="ri-settings-3-fill" style="color:#ff9500"></i> 手动修正剩余天数</div>
+  <div class="sec-desc">特殊情况（调休/系统初始数据有误）直接改剩余天数，不影响已休明细</div>
+  <form method="post" action="/admin/vacations">
+    <input type="hidden" name="action" value="fix">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">人员</label>
+        <select class="form-select" name="username" required>
+          <option value="">请选择...</option>
+          {% for r in rows %}
+          <option value="{{ r.username }}">{{ norm(r.display_name) }}（{{ r.dept }}）</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">剩余天数</label>
+        <input class="form-input" type="number" name="remain" step="0.5" min="0" placeholder="如 5.0" required>
+      </div>
+    </div>
+    <button class="form-btn orange" type="submit"><i class="ri-refresh-line"></i> 保存修正</button>
+  </form>
+</div>
+
+<div class="sheet-mask" id="sheetMask"></div>
+<div class="edit-sheet" id="editSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="esTitle">修改年假</div>
+  <div class="sheet-sub" id="esSub"></div>
+  <div class="edit-box">
+    <div class="eb-label">已休明细（点"删"去掉弄错的记录，剩余天数自动加回）</div>
+    <div id="esUsed"></div>
+  </div>
+  <div class="edit-box">
+    <div class="eb-label">补登一条休假（漏登的或删错重登的，剩余天数自动扣除）</div>
+    <form method="post" action="/admin/vacations" id="esForm">
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="username" id="esUser">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">日期（可补登过去任意日期）</label>
+          <div class="date-wrap">
+            <input class="form-input" type="date" name="date" id="esDate">
+            <i class="ri-calendar-line date-icon"></i>
+          </div>
+        </div>
+        <div class="form-group" style="max-width:120px">
+          <label class="form-label">时长</label>
+          <div class="half-options">
+            <label class="half-opt active"><input type="radio" name="half" value="0" checked>全天</label>
+            <label class="half-opt"><input type="radio" name="half" value="1">半天</label>
+          </div>
+        </div>
+      </div>
+      <button class="form-btn blue" type="submit" style="margin-top:4px">补登这一天</button>
+    </form>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <a class="back-btn" href="/admin"><i class="ri-arrow-left-line"></i> 返回后台</a>
+</div>
+</div>
+<script>
+// 假别切换：生日假只有全天，隐藏时长
+document.querySelectorAll('#typeOpts .half-opt').forEach(function(el){
+  el.addEventListener('click', function(){
+    document.querySelectorAll('#typeOpts .half-opt').forEach(function(x){x.classList.remove('active')});
+    el.classList.add('active');
+    el.querySelector('input').checked = true;
+    var isBirthday = el.querySelector('input').value === 'birthday';
+    document.getElementById('halfGroup').style.display = isBirthday ? 'none' : '';
+    // 生日假只能单天
+    if (isBirthday) setMode('single');
+    document.querySelector('#halfOpts input[value="0"]').checked = true;
+    document.querySelector('#halfOpts .half-opt').classList.add('active');
+    document.querySelector('#halfOpts .half-opt:nth-child(2)').classList.remove('active');
+  });
+});
+// 半天/全天切换
+document.querySelectorAll('#halfOpts .half-opt').forEach(function(el){
+  el.addEventListener('click', function(){
+    document.querySelectorAll('#halfOpts .half-opt').forEach(function(x){x.classList.remove('active')});
+    el.classList.add('active');
+    el.querySelector('input').checked = true;
+  });
+});
+// 单天/连休切换
+function setMode(mode){
+  var single = document.getElementById('singleGroup');
+  var multi = document.getElementById('multiGroup');
+  if (mode === 'multi') { single.style.display = 'none'; multi.style.display = ''; }
+  else { multi.style.display = 'none'; single.style.display = ''; }
+  document.querySelectorAll('#modeOpts .half-opt').forEach(function(x){x.classList.remove('active')});
+  document.querySelector('#modeOpts input[value="'+mode+'"]').checked = true;
+  document.querySelector('#modeOpts input[value="'+mode+'"]').closest('.half-opt').classList.add('active');
+}
+document.querySelectorAll('#modeOpts .half-opt').forEach(function(el){
+  el.addEventListener('click', function(){
+    setMode(el.querySelector('input').value);
+  });
+});
+// 连休天数提示
+function updateMultiDays(){
+  var s = document.getElementById('multiDays');
+  var d1 = document.querySelector('input[name="date_start"]').value;
+  var d2 = document.querySelector('input[name="date_end"]').value;
+  if (d1 && d2) {
+    var t1 = new Date(d1), t2 = new Date(d2);
+    if (t2 >= t1) {
+      var days = Math.round((t2 - t1) / 86400000) + 1;
+      s.textContent = '共 ' + days + ' 天，将一次性扣除 ' + days + ' 天年假';
+      return;
+    } else {
+      s.textContent = '结束日期不能早于开始日期';
+    }
+  } else {
+    s.textContent = '连休多天逐日登记、一次性扣除年假';
+  }
+}
+document.querySelector('input[name="date_start"]').addEventListener('change', updateMultiDays);
+document.querySelector('input[name="date_end"]').addEventListener('change', updateMultiDays);
+// 人员搜索过滤点选列表（通讯录式——原生select的option隐藏在iOS/微信X5无效，改自绘）
+var staffInput = document.getElementById('staffInput');
+var pickEmpty = document.getElementById('pickEmpty');
+document.getElementById('staffSearch').addEventListener('input', function(){
+  var q = this.value.trim().toLowerCase();
+  var shown = 0;
+  document.querySelectorAll('#pickList .pick-item').forEach(function(it){
+    var hit = (it.dataset.name||'').toLowerCase().indexOf(q) > -1 ||
+              (it.dataset.dept||'').toLowerCase().indexOf(q) > -1;
+    it.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  });
+  pickEmpty.style.display = shown ? 'none' : 'block';
+});
+document.querySelectorAll('#pickList .pick-item').forEach(function(it){
+  it.addEventListener('click', function(){
+    staffInput.value = it.dataset.username;
+    document.getElementById('staffSearch').value = it.dataset.name; // 搜索框显示选中人，列表只留他
+    document.querySelectorAll('#pickList .pick-item').forEach(function(x){ x.style.display='none'; x.classList.remove('selected'); });
+    it.style.display = '';
+    it.classList.add('selected');
+    pickEmpty.style.display = 'none';
+  });
+});
+// 隐藏input不做浏览器必填校验，手动守卫
+document.querySelector('form[action="/admin/vacations"] input[name="action"][value="add"]').closest('form').addEventListener('submit', function(e){
+  if (!staffInput.value) {
+    e.preventDefault();
+    alert('请先在列表中点选休假人员');
+  }
+});
+// 搜索过滤：默认不列全员，输入才显示（业务方要求：有了搜索没必要全列出）
+var listEmpty = document.getElementById('listEmpty');
+document.getElementById('searchInput').addEventListener('input', function(){
+  var q = this.value.trim();
+  var shown = 0;
+  document.querySelectorAll('.staff-item').forEach(function(item){
+    var hit = q !== '' && (item.dataset.name.indexOf(q) > -1 || item.dataset.dept.indexOf(q) > -1);
+    item.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  });
+  document.getElementById('staffList').style.display = q ? '' : 'none';
+  listEmpty.textContent = q ? (shown ? '' : '没有匹配的人员') : '输入姓名或科室开始搜索，默认不显示全部人员';
+  listEmpty.style.display = (q && !shown) ? 'block' : 'none';
+});
+// ---- 修改年假面板 ----
+var sheetMask = document.getElementById('sheetMask');
+var editSheet = document.getElementById('editSheet');
+var esUser = document.getElementById('esUser');
+var esUsed = document.getElementById('esUsed');
+function esClose(){ sheetMask.classList.remove('show'); editSheet.classList.remove('show'); }
+sheetMask.addEventListener('click', esClose);
+// 面板内全天/半天切换（独立于表单上半的halfOpts）
+document.querySelectorAll('#editSheet .half-opt').forEach(function(el){
+  el.addEventListener('click', function(){
+    document.querySelectorAll('#editSheet .half-opt').forEach(function(x){x.classList.remove('active')});
+    el.classList.add('active');
+    el.querySelector('input').checked = true;
+  });
+});
+document.querySelectorAll('button[data-edit]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.getElementById('esTitle').textContent = '修改年假 · ' + btn.dataset.name;
+    document.getElementById('esSub').textContent = '剩余 ' + btn.dataset.remain + ' 天 / 总额 ' + btn.dataset.total + ' 天';
+    esUser.value = btn.dataset.edit;
+    esUsed.innerHTML = '';
+    var used = (btn.dataset.used || '').split('/').map(function(s){return s.trim();}).filter(Boolean);
+    if (!used.length) {
+      esUsed.innerHTML = '<div class="pick-empty" style="display:block;padding:8px 0">暂无休假记录</div>';
+    } else {
+      used.forEach(function(d){
+        var div = document.createElement('div');
+        div.className = 'edit-item';
+        var nm = document.createElement('span'); nm.className = 'ei-name'; nm.textContent = d;
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ei-del'; bt.textContent = '删';
+        bt.addEventListener('click', function(){
+          if (!confirm('确定删除「' + d + '」这条记录？删除后对应天数自动加回')) return;
+          bt.disabled = true; bt.textContent = '删除中…';
+          var fd = new FormData();
+          fd.append('action', 'del'); fd.append('username', btn.dataset.edit); fd.append('date', d);
+          fetch('/admin/vacations', {method:'POST', body:fd, credentials:'same-origin'}).then(function(r){
+            if (r.ok) { location.reload(); } else { bt.disabled = false; bt.textContent = '删'; alert('删除失败，请重试'); }
+          }).catch(function(){ bt.disabled = false; bt.textContent = '删'; alert('网络异常，请重试'); });
+        });
+        div.appendChild(nm); div.appendChild(bt);
+        esUsed.appendChild(div);
+      });
+    }
+    sheetMask.classList.add('show');
+    editSheet.classList.add('show');
+  });
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

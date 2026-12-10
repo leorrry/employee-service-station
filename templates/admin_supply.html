@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>办公用品审核</title>
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 100px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+.nav-bar{background:rgba(242,245,249,0.92);padding: calc(50px + var(--sat, 0px)) 20px 10px;border-bottom:0.5px solid rgba(0,0,0,0.05);transition:background .35s}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-top{display:flex;justify-content:space-between;align-items:flex-start}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:2px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-sub{font-size:13px;color:#8e8e93;font-weight:400;transition:color .35s}
+body.dark .nav-sub{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5856d6,#af52de);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(88,86,214,0.15)}
+.filter-bar{display:flex;gap:10px;padding:12px 16px 8px;flex-wrap:nowrap}
+.filter-bar a{flex:1;text-align:center;padding:9px 6px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:500;transition:all .2s;min-width:0}
+.filter-bar .active{background:#007aff;color:#fff;box-shadow:0 2px 6px rgba(0,122,255,0.15)}
+.filter-bar .inactive{background:rgba(255,255,255,0.85);color:#64748b;border:0.5px solid rgba(0,0,0,0.04)}
+body.dark .filter-bar .inactive{background:rgba(30,41,59,0.85);color:#94a3b8;border-color:rgba(255,255,255,0.04)}
+.export-row{text-align:center;padding:0 16px 12px}
+.export-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;background:linear-gradient(135deg,#34c759,#30d158);color:#fff;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600;transition:all .2s;box-shadow:0 2px 8px rgba(52,199,89,0.2)}
+.export-btn:active{transform:scale(0.96)}
+.total-bar{text-align:center;font-size:12px;color:#8e8e93;margin-bottom:10px;transition:color .35s}
+body.dark .total-bar{color:#636366}
+.order-card{background:rgba(255,255,255,0.85);border-radius:14px;padding:14px 16px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);transition:background .35s,border-color .35s;animation:fadeUp .35s ease-out both}
+body.dark .order-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.order-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.order-user{font-size:14px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .order-user{color:#e2e8f0}
+.order-dept{font-size:12px;color:#8e8e93;margin-left:4px;transition:color .35s}
+body.dark .order-dept{color:#64748b}
+.order-meta{display:flex;align-items:center;gap:6px}
+.order-date{font-size:11px;color:#aeaeb2;transition:color .35s}
+body.dark .order-date{color:#636366}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-pending{background:rgba(255,149,0,0.12);color:#ff9500}
+.badge-approved{background:rgba(52,199,89,0.12);color:#34c759}
+.badge-rejected{background:rgba(255,45,85,0.12);color:#ff2d55}
+.order-items{font-size:14px;color:#0f172a;padding:10px 12px;background:rgba(0,0,0,0.02);border-radius:10px;margin-bottom:8px;line-height:1.7;border:0.5px solid rgba(0,0,0,0.04);transition:color .35s,background .35s,border-color .35s}
+body.dark .order-items{color:#e2e8f0;background:rgba(0,0,0,0.15);border-color:rgba(255,255,255,0.04)}
+.item-row{padding:1px 0}
+.order-remark{font-size:12px;color:#64748b;margin-bottom:8px;transition:color .35s}
+body.dark .order-remark{color:#64748b}
+.order-remark i{color:#aeaeb2;margin-right:4px}
+.order-photo{margin-bottom:8px}
+.order-photo img{max-width:100%;max-height:200px;border-radius:10px;cursor:pointer;transition:opacity .2s}
+.order-photo img:active{opacity:0.7}
+.order-actions{display:flex;gap:8px}
+.order-actions a{flex:1;text-align:center;padding:10px;border-radius:10px;font-size:13px;text-decoration:none;font-weight:600;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:4px}
+.order-actions a:active{transform:scale(0.96)}
+.btn-approve{background:#34c759;color:#fff;box-shadow:0 2px 6px rgba(52,199,89,0.2)}
+.btn-reject{background:#ff2d55;color:#fff;box-shadow:0 2px 6px rgba(255,45,85,0.15)}
+.btn-del{color:#8e8e93;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:2px;transition:color .2s}
+.btn-del:hover{color:#ff2d55}
+.pagination-bar{text-align:center;padding:8px 16px 16px;font-size:13px;color:#8e8e93;transition:color .35s}
+body.dark .pagination-bar{color:#636366}
+.pagination-bar a{color:#007aff;text-decoration:none;margin:0 6px;font-weight:500;display:inline-flex;align-items:center;gap:2px}
+.pagination-bar a:active{opacity:0.6}
+.empty-state{text-align:center;padding:60px 20px;color:#94a3b8}
+body.dark .empty-state{color:#64748b}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">用品审核</div>
+      <div class="nav-sub">办公用品申领审批</div>
+    </div>
+    <div class="nav-avatar">管</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <a href="/admin/office_supply?status=pending" class="{% if status=='pending' %}active{% else %}inactive{% endif %}">待审核（{{ cnt_pending }}）</a>
+  <a href="/admin/office_supply?status=approved" class="{% if status=='approved' %}active{% else %}inactive{% endif %}">已通过（{{ cnt_approved }}）</a>
+  <a href="/admin/office_supply?status=rejected" class="{% if status=='rejected' %}active{% else %}inactive{% endif %}">已驳回（{{ cnt_rejected }}）</a>
+</div>
+
+<div class="export-row">
+  <a href="/admin/office_supply/export" class="export-btn" onclick="if(window.SF)return SF.open(this.href, '办公用品领用统计.xlsx');return true;"><i class="ri-file-excel-2-fill"></i> 导出Excel</a>
+</div>
+
+{% if orders %}
+<div class="total-bar">共 {{ total }} 条记录</div>
+{% for o in orders %}
+<div class="order-card">
+  <div class="order-header">
+    <div>
+      <span class="order-user">{{ o.display_name }}</span>
+      <span class="order-dept">{{ o.dept }}</span>
+    </div>
+    <div class="order-meta">
+      <span class="badge badge-{{ o.status }}">{{ {'pending':'待审核','approved':'已通过','rejected':'已驳回'}[o.status] }}</span>
+      <span class="order-date">{{ o.created_at[:16] }}</span>
+    </div>
+  </div>
+  <div class="order-items">
+  {%- set item_list = items_map.get(o.id, []) -%}
+  {%- if item_list -%}
+  {%- for it in item_list -%}
+  <div class="item-row">{{ it.item_name }}  {% if it.quantity %}{{ it.quantity|int if it.quantity == it.quantity|int else it.quantity }}{% endif %}{{ it.unit or '' }}</div>
+  {%- endfor -%}
+  {%- else -%}
+  {{ o.items_text }}
+  {%- endif -%}
+  </div>
+  {% if o.remark %}
+  <div class="order-remark"><i class="ri-chat-1-line"></i>{{ o.remark }}</div>
+  {% endif %}
+  {% if o.photo_path %}
+  <div class="order-photo">
+    <img src="/{{ o.photo_path }}" onclick="window.open(this.src)" alt="物品照片">
+  </div>
+  {% endif %}
+  {% if o.status == 'pending' %}
+  <div class="order-actions">
+    <a href="/admin/office_supply/approve/{{ o.id }}" class="btn-approve" onclick="return confirm('确认通过？')"><i class="ri-check-line"></i> 通过</a>
+    <a href="/admin/office_supply/reject/{{ o.id }}" class="btn-reject" onclick="return confirm('确认驳回？')"><i class="ri-close-line"></i> 驳回</a>
+  </div>
+  {% endif %}
+  <div style="text-align:right;margin-top:6px;">
+    <a href="/admin/office_supply/delete/{{ o.id }}" class="btn-del" onclick="return confirm('确认删除此申领记录？\n删除后不可恢复')"><i class="ri-delete-bin-line"></i> 删除</a>
+  </div>
+</div>
+{% endfor %}
+
+<div class="pagination-bar">
+  {% if page > 1 %}
+  <a href="?status={{ status }}&page={{ page-1 }}"><i class="ri-arrow-left-s-line"></i> 上一页</a>
+  {% endif %}
+  <span>第 {{ page }}/{{ total_pages }} 页</span>
+  {% if page < total_pages %}
+  <a href="?status={{ status }}&page={{ page+1 }}">下一页 <i class="ri-arrow-right-s-line"></i></a>
+  {% endif %}
+</div>
+{% else %}
+<div class="empty-state"><i class="ri-inbox-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1;"></i>暂无记录</div>
+{% endif %}
+
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/admin/office_supply" class="tab-item active"><i class="ri-list-check-2"></i><span>审核</span><span class="tab-indicator"></span></a>
+  <a href="/admin" class="tab-item"><i class="ri-admin-fill"></i><span>管理</span><span class="tab-indicator"></span></a>
+</div>
+
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>合同查询 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色（夜间深色/白天浅色），不等CSS和body脚本
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;padding:0 0 100px;min-height:100vh;
+  transition:background .35s;-webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+.nav-bar{background:rgba(242,245,249,0.92);padding: calc(50px + var(--sat, 0px)) 20px 10px;position:sticky;top:0;z-index:50;border-bottom:0.5px solid rgba(0,0,0,0.05);transition:background .35s}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-top{display:flex;justify-content:space-between;align-items:flex-start}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:2px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-subtitle{font-size:13px;color:#8e8e93;margin-bottom:4px;font-weight:400;transition:color .35s}
+body.dark .nav-subtitle{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff9500,#ff9f0a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(255,149,0,0.15)}
+.search-wrap{position:relative;margin-bottom:4px}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:16px;pointer-events:none;z-index:1}
+.search-wrap input{width:100%;padding:10px 12px 10px 36px;background:rgba(118,118,128,0.12);border:none;border-radius:10px;font-size:15px;font-family:inherit;outline:none;color:#0f172a;transition:background .2s}
+.search-wrap input:focus{background:rgba(118,118,128,0.18)}
+.search-wrap input::placeholder{color:#8e8e93}
+body.dark .search-wrap input{background:rgba(118,118,128,0.24);color:#f1f5f9}
+body.dark .search-wrap input::placeholder{color:#636366}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.filter-bar a{padding:6px 14px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:500;transition:all .2s}
+.filter-bar .active{background:#007aff;color:#fff;box-shadow:0 2px 6px rgba(0,122,255,0.15)}
+.filter-bar .inactive{background:rgba(255,255,255,0.85);color:#64748b;border:0.5px solid rgba(0,0,0,0.05)}
+body.dark .filter-bar .inactive{background:rgba(30,41,59,0.85);color:#94a3b8;border-color:rgba(255,255,255,0.05)}
+.result-info{padding:0 20px 12px;font-size:13px;color:#8e8e93;transition:color .35s}
+body.dark .result-info{color:#636366}
+.year-card{background:rgba(255,255,255,0.85);border-radius:14px;margin:0 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);overflow:hidden;transition:background .35s,border-color .35s;animation:fadeUp .35s ease-out both}
+body.dark .year-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.year-header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.year-header:active{opacity:0.6}
+.year-name{font-size:16px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .year-name{color:#f1f5f9}
+.year-count{font-size:12px;color:#8e8e93;font-weight:400;margin-left:6px;transition:color .35s}
+body.dark .year-count{color:#64748b}
+.year-arrow{font-size:12px;color:#cbd5e1;transition:transform .3s cubic-bezier(0.4,0,0.2,1),color .35s}
+.year-arrow.open{transform:rotate(180deg)}
+body.dark .year-arrow{color:#475569}
+.year-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(0.4,0,0.2,1)}
+.year-body.open{max-height:10000px}
+.year-loading{text-align:center;padding:20px;color:#8e8e93;font-size:13px}
+
+/* 台账来源标题 */
+.source-group{margin:4px 0}
+.source-header{padding:10px 16px;font-size:13px;font-weight:600;color:#007aff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-top:0.5px solid rgba(0,0,0,0.04)}
+body.dark .source-header{border-top-color:rgba(255,255,255,0.04)}
+.source-header:active{opacity:0.6}
+.src-arrow{font-size:10px;color:#cbd5e1;transition:transform .2s}
+body.dark .src-arrow{color:#475569}
+.source-body{padding:0 4px 4px}
+
+/* 合同卡片 */
+.ct-card{padding:10px 16px;border-bottom:0.5px solid rgba(0,0,0,0.04)}
+.ct-card:last-child{border-bottom:none}
+body.dark .ct-card{border-bottom-color:rgba(255,255,255,0.04)}
+.ct-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ct-seq{display:inline-block;background:#dc2626;color:#fff;font-size:13px;font-weight:700;padding:2px 9px;border-radius:5px;flex-shrink:0;line-height:1.3}
+.ct-code{font-size:12px;color:#8e8e93;font-weight:500;font-family:"SF Mono",monospace;flex:1;min-width:0;transition:color .35s}
+body.dark .ct-code{color:#64748b}
+.ct-links{display:flex;gap:4px;flex-shrink:0}
+.ct-link{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;color:#007aff;background:rgba(0,122,255,0.06);transition:all .2s}
+.ct-link:active{transform:scale(0.85);background:rgba(0,122,255,0.12)}
+.ct-name{font-size:14px;font-weight:600;color:#0f172a;margin-bottom:3px;transition:color .35s}
+body.dark .ct-name{color:#e2e8f0}
+.ct-meta{font-size:11px;color:#8e8e93;line-height:1.4;transition:color .35s;overflow-wrap:break-word;word-break:break-word}
+body.dark .ct-meta{color:#64748b}
+
+/* 查看更多按钮 */
+.ct-more{text-align:center;padding:8px}
+.ct-more-btn{background:none;border:0.5px solid rgba(0,122,255,0.3);color:#007aff;padding:6px 20px;border-radius:20px;font-size:13px;cursor:pointer;transition:all .2s}
+.ct-more-btn:active{background:rgba(0,122,255,0.06);border-color:#007aff}
+
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">合同查询</div>
+      <div class="nav-subtitle">按年份及台账分类查看</div>
+    </div>
+    <div class="nav-avatar">管</div>
+  </div>
+  <form action="/contracts" method="get" style="margin:0;">
+    <div class="search-wrap">
+      <i class="ri-search-line"></i>
+      <input type="text" name="q" placeholder="搜索合同编号或名称" value="{{ q or '' }}" autocomplete="off">
+    </div>
+  </form>
+</div>
+
+<div class="filter-bar">
+  <a href="/contracts" class="{% if cur_type=='' %}active{% else %}inactive{% endif %}">全部</a>
+  <a href="/contracts?type=施工" class="{% if cur_type=='施工' %}active{% else %}inactive{% endif %}">施工合同</a>
+  <a href="/contracts?type=采购" class="{% if cur_type=='采购' %}active{% else %}inactive{% endif %}">采购合同</a>
+  <a href="/contracts?type=询价" class="{% if cur_type=='询价' %}active{% else %}inactive{% endif %}">询价证明</a>
+</div>
+
+{% if q %}<div class="result-info">搜索"{{ q }}"结果</div>{% endif %}
+
+<div id="yearList">
+{% for year, source_map in contracts_by_year.items() %}
+{% set ns = namespace(total=0) %}
+{% for src, clist in source_map.items() %}{% set ns.total = ns.total + clist|length %}{% endfor %}
+<div class="year-card">
+  <div class="year-header" onclick="loadYear(this, '{{ year }}')">
+    <div><span class="year-name">{{ year }}{% if '年' not in year %}年{% endif %}</span><span class="year-count">{{ ns.total }}份</span></div>
+    <span class="year-arrow"><i class="ri-arrow-down-s-line"></i></span>
+  </div>
+  <div class="year-body" id="yb-{{ year }}"></div>
+</div>
+{% endfor %}
+</div>
+
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/contracts" class="tab-item active"><i class="ri-file-search-fill"></i><span>合同</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+var curType = '{{ cur_type|safe }}';
+var curQ = '{{ q|safe }}';
+var loadedYears = {};
+
+function loadYear(header, year) {
+    var body = document.getElementById('yb-' + year);
+    var arrow = header.querySelector('.year-arrow');
+    var isHidden = !body.classList.contains('open');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+    if (!isHidden) return;
+    if (loadedYears[year]) return;
+    loadedYears[year] = true;
+    body.innerHTML = '<div class="year-loading"><span style="display:inline-block;width:18px;height:18px;border:2px solid rgba(0,122,255,0.15);border-top-color:#007aff;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle;"></span>加载中...</div>';
+    var url = '/api/contracts/' + year;
+    var params = [];
+    if (curType) params.push('type=' + encodeURIComponent(curType));
+    if (curQ) params.push('q=' + encodeURIComponent(curQ));
+    if (params.length) url += '?' + params.join('&');
+    fetch(url)
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (!data.ok) { body.innerHTML = '<div class="year-loading">加载失败</div>'; return; }
+            var html = '';
+            var srcs = data.sources;
+            var isEmpty = true;
+            var PAGE_SIZE = 50;
+            for (var src in srcs) {
+                if (!srcs.hasOwnProperty(src)) continue;
+                var contracts = srcs[src];
+                isEmpty = false;
+                html += '<div class="source-group">';
+                html += '<div class="source-header" onclick="toggleSource(this)">';
+                html += '<span>' + src + '（' + contracts.length + '份）</span>';
+                html += '<span class="src-arrow">▶</span></div>';
+                html += '<div class="source-body" style="display:none;">';
+                var shown = Math.min(PAGE_SIZE, contracts.length);
+                for (var i = 0; i < shown; i++) {
+                    html += renderCard(contracts[i]);
+                }
+                if (contracts.length > PAGE_SIZE) {
+                    var remaining = contracts.length - PAGE_SIZE;
+                    html += '<div id="more-' + year + '-' + src.replace(/[^a-zA-Z0-9]/g,'') + '" class="ct-more">';
+                    html += '<button class="ct-more-btn" onclick="loadMoreContracts(this,\x27' + year + '\x27,' + PAGE_SIZE + ',' + contracts.length + ')">查看更多（剩余' + remaining + '条）</button>';
+                    html += '</div>';
+                }
+                html += '</div></div>';
+            }
+            if (isEmpty) { html = '<div class="year-loading">暂无合同</div>'; }
+            body.innerHTML = html;
+        })
+        .catch(function(){ body.innerHTML = '<div class="year-loading">网络错误，请重试</div>'; });
+}
+
+function toggleSource(header) {
+    var body = header.nextElementSibling;
+    var arrow = header.querySelector('.src-arrow');
+    if (body.style.display === 'none') { body.style.display = 'block'; arrow.style.transform = 'rotate(90deg)'; }
+    else { body.style.display = 'none'; arrow.style.transform = 'rotate(0deg)'; }
+}
+
+function escHtml(s) { if (!s) return ''; var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function renderCard(c) {
+    var h = '<div class="ct-card">';
+    h += '<div class="ct-top">';
+    h += '<div class="ct-seq">#' + c.seq + '</div>';
+    h += '<div class="ct-code">' + escHtml(c.code) + '</div>';
+    h += '<div class="ct-links">';
+    if (c.has_pdf) {
+        h += '<a href="/preview/' + encodeURIComponent(c.code) + '" class="ct-link" title="预览"><i class="ri-file-text-fill"></i></a>';
+        h += '<a href="/pdf/' + encodeURIComponent(c.code) + '?download=1" data-n="' + (c.code || '合同') + '.pdf" onclick="if(window.SF)return SF.open(this.href, this.getAttribute(\'data-n\'));return true;" rel="noopener" class="ct-link" title="下载"><i class="ri-download-2-fill"></i></a>';
+    }
+    h += '</div></div>';
+    h += '<div class="ct-name">' + escHtml(c.name) + '</div>';
+    h += '<div class="ct-meta">' + escHtml(c.sign_date) + '  ' + escHtml(c.price) + '<br>' + escHtml(c.party) + '</div>';
+    h += '</div>';
+    return h;
+}
+
+function loadMoreContracts(btn, year, start, total) {
+    var url = '/api/contracts/' + year;
+    var params = [];
+    if (curType) params.push('type=' + encodeURIComponent(curType));
+    if (curQ) params.push('q=' + encodeURIComponent(curQ));
+    if (params.length) url += '?' + params.join('&');
+    fetch(url)
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (!data.ok) return;
+            var allContracts = [];
+            for (var src in data.sources) {
+                if (!data.sources.hasOwnProperty(src)) continue;
+                allContracts = allContracts.concat(data.sources[src]);
+            }
+            var moreDiv = btn.parentNode;
+            var html = '';
+            var count = Math.min(50, total - start);
+            for (var i = start; i < start + count && i < total; i++) {
+                html += renderCard(allContracts[i]);
+            }
+            moreDiv.outerHTML = html;
+            var newStart = start + count;
+            if (newStart < total) {
+                var remaining = total - newStart;
+                var parent = btn.parentNode.parentNode;
+                var d = document.createElement('div');
+                d.className = 'ct-more';
+                d.innerHTML = '<button class="ct-more-btn" onclick="loadMoreContracts(this,\x27' + year + '\x27,' + newStart + ',' + total + ')">查看更多（剩余' + remaining + '条）</button>';
+                parent.appendChild(d);
+            }
+        });
+}
+</script>
+
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

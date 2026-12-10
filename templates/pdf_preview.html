@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>合同预览 - 职工服务小站</title>
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+.page-wrap{max-width:500px;margin:0 auto;padding:16px 16px 120px}
+.top-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;padding:50px 16px 12px;background:rgba(242,245,249,0.92);margin:-16px -16px 0;border-bottom:0.5px solid rgba(0,0,0,0.05);transition:background .35s}
+body.dark .top-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.top-bar .left{min-width:80px;display:flex}
+.top-bar a{color:#fff;text-decoration:none;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#007aff,#00a2ff);padding:5px 12px;border-radius:16px;box-shadow:0 2px 6px rgba(0,122,255,0.15)}
+.top-bar a i{font-size:16px}
+.top-bar h1{flex:1;text-align:center;font-size:18px;font-weight:700;color:#0f172a;margin:0;transition:color .35s;white-space:nowrap}
+body.dark .top-bar h1{color:#f1f5f9}
+.top-bar .right{min-width:80px}
+.page-item{background:rgba(255,255,255,0.85);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);text-align:center;transition:background .35s,border-color .35s}
+body.dark .page-item{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.page-label{font-size:11px;color:#8e8e93;margin-bottom:6px;transition:color .35s}
+body.dark .page-label{color:#64748b}
+.page-item img{max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto}
+.actions{display:flex;gap:8px;margin-top:16px;position:sticky;bottom:10px}
+.actions a{flex:1;text-align:center;padding:12px 8px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:4px}
+.actions a:active{transform:scale(0.96)}
+.actions .download{background:linear-gradient(135deg,#007aff,#00a2ff);color:#fff;box-shadow:0 4px 12px rgba(0,122,255,0.2)}
+.actions .view{background:rgba(255,255,255,0.85);color:#007aff;border:0.5px solid rgba(0,122,255,0.2)}
+body.dark .actions .view{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.info{text-align:center;font-size:12px;color:#8e8e93;margin-top:12px;transition:color .35s}
+body.dark .info{color:#64748b}
+.no-thumb{padding:60px 20px;color:#94a3b8;font-size:14px;text-align:center}
+body.dark .no-thumb{color:#64748b}
+</style>
+</head>
+<body><div class="page-wrap"><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="top-bar">
+  <div class="left"><a href="/contracts"><i class="ri-arrow-left-s-line"></i> 合同</a></div>
+  <h1>PDF预览</h1>
+  <div class="right"></div>
+</div>
+
+{% if total_pages > 0 %}
+{% for p in range(1, total_pages + 1) %}
+<div class="page-item">
+  <div class="page-label">第{{ p }}/{{ total_pages }}页</div>
+  <img src="/static/thumbs/{{ code }}/{{ p }}.jpg" alt="第{{ p }}页" loading="lazy" onerror="this.parentNode.innerHTML='<div style=padding:30px;color:#999;>加载失败</div>'">
+</div>
+{% endfor %}
+
+<div class="actions">
+  <a href="/pdf/{{ code }}?download=1" data-n="{{ code }}.pdf" onclick="if(window.SF)return SF.open(this.href, this.getAttribute('data-n'));return true;" rel="noopener" class="download"><i class="ri-download-2-fill"></i> 下载PDF</a>
+  <a href="/pdf/{{ code }}" class="view" target="_blank"><i class="ri-eye-fill"></i> 在线查看</a>
+</div>
+<div class="info"><i class="ri-information-line" style="margin-right:4px;"></i>预览图片已压缩 · 建议下载查看原文件</div>
+{% else %}
+<div class="no-thumb"><i class="ri-file-pdf-line" style="font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1;"></i>暂无预览</div>
+{% endif %}
+</div>
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

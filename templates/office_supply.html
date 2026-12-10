@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>办公用品申领 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+
+/* iOS大标题导航 */
+.nav-bar{
+  background:rgba(242,245,249,0.92);
+  
+  
+  padding: calc(50px + var(--sat, 0px)) 20px 10px;
+  position:sticky;top:0;z-index:50;
+  border-bottom:0.5px solid rgba(0,0,0,0.05);
+  transition:background .35s;
+}
+body.dark .nav-bar{background:rgba(15,23,42,0.92);border-bottom-color:rgba(255,255,255,0.05)}
+.nav-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.nav-title{font-size:34px;font-weight:700;color:#0f172a;letter-spacing:-0.5px;margin-bottom:2px;transition:color .35s}
+body.dark .nav-title{color:#f1f5f9}
+.nav-subtitle{font-size:13px;color:#8e8e93;margin-bottom:4px;font-weight:400;transition:color .35s}
+body.dark .nav-subtitle{color:#636366}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#007aff,#00a2ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;margin-top:2px;border:1.5px solid rgba(255,255,255,0.3);box-shadow:0 2px 8px rgba(0,122,255,0.15)}
+
+/* iOS风格卡片 */
+.section{padding:0 16px;margin-bottom:16px}
+.section:first-of-type{margin-top:8px}
+.section-title{
+  font-size:13px;font-weight:600;color:#8e8e93;
+  text-transform:uppercase;letter-spacing:0.5px;
+  padding:16px 4px 8px;
+  transition:color .35s;
+}
+body.dark .section-title{color:#636366}
+
+/* 毛玻璃卡片 */
+.ios-card{
+  background:rgba(255,255,255,0.85);
+  
+  
+  border-radius:14px;
+  padding:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.03);
+  border:0.5px solid rgba(255,255,255,0.7);
+  transition:background .35s,border-color .35s;
+  animation:fadeUp .35s ease-out both;
+}
+body.dark .ios-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+
+/* 申领人信息行 */
+.user-row{display:flex;align-items:center;gap:12px}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#007aff,#00a2ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0;box-shadow:0 2px 8px rgba(0,122,255,0.15)}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:16px;font-weight:600;color:#0f172a;transition:color .35s}
+body.dark .user-name{color:#f1f5f9}
+.user-dept{font-size:13px;color:#8e8e93;margin-top:2px;transition:color .35s}
+body.dark .user-dept{color:#64748b}
+
+/* 表单标签 */
+.field-label{font-size:13px;font-weight:500;color:#8e8e93;margin-bottom:6px;display:block;transition:color .35s}
+body.dark .field-label{color:#64748b}
+
+/* iOS风格输入框 */
+.ios-input{
+  width:100%;
+  padding:12px 14px;
+  background:rgba(118,118,128,0.08);
+  border:none;border-radius:10px;
+  font-size:15px;font-family:inherit;
+  outline:none;color:#0f172a;
+  transition:background .2s;
+}
+.ios-input:focus{background:rgba(118,118,128,0.14)}
+.ios-input::placeholder{color:#aeaeb2}
+body.dark .ios-input{background:rgba(118,118,128,0.12);color:#f1f5f9}
+body.dark .ios-input::placeholder{color:#636366}
+
+/* iOS风格文本域 */
+.ios-textarea{
+  width:100%;min-height:70px;resize:vertical;
+  padding:12px 14px;
+  background:rgba(118,118,128,0.08);
+  border:none;border-radius:10px;
+  font-size:15px;font-family:inherit;
+  outline:none;color:#0f172a;line-height:1.5;
+  transition:background .2s;
+}
+.ios-textarea:focus{background:rgba(118,118,128,0.14)}
+.ios-textarea::placeholder{color:#aeaeb2}
+body.dark .ios-textarea{background:rgba(118,118,128,0.12);color:#f1f5f9}
+body.dark .ios-textarea::placeholder{color:#636366}
+
+/* 物品行 - iOS风格 */
+.item-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;animation:fadeUp .25s ease-out both}
+.item-row .ios-input{flex:2}
+.item-row .ios-qty{flex:0.6;min-width:50px;padding:12px 8px;text-align:center}
+.item-row .ios-unit{flex:0.6;min-width:50px;padding:12px 8px;text-align:center}
+.item-header{display:flex;gap:8px;margin-bottom:6px;padding:0 2px}
+.item-header span{font-size:11px;color:#aeaeb2;font-weight:500;transition:color .35s}
+body.dark .item-header span{color:#636366}
+.item-header .h-name{flex:2}
+.item-header .h-qty{flex:0.6;text-align:center}
+.item-header .h-unit{flex:0.6;text-align:center}
+.item-header .h-del{width:36px}
+
+.btn-del{width:36px;height:36px;border-radius:50%;border:none;background:rgba(239,68,68,0.1);color:#ef4444;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .2s}
+.btn-del:active{transform:scale(0.85);background:rgba(239,68,68,0.2)}
+
+/* 添加一行按钮 */
+.btn-add-row{
+  width:100%;padding:10px;
+  background:rgba(0,122,255,0.06);
+  border:1px dashed rgba(0,122,255,0.2);
+  border-radius:10px;
+  font-size:14px;color:#007aff;font-weight:500;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.btn-add-row:active{background:rgba(0,122,255,0.1);border-color:#007aff}
+
+/* 拍照上传 - iOS风格 */
+.photo-upload{
+  border:1.5px dashed rgba(118,118,128,0.25);
+  border-radius:12px;padding:24px 16px;
+  text-align:center;cursor:pointer;
+  transition:all .2s;background:rgba(118,118,128,0.03);
+}
+.photo-upload:active{background:rgba(0,122,255,0.04);border-color:rgba(0,122,255,0.3)}
+.photo-upload.has-photo{border-color:#34c759;background:rgba(52,199,89,0.04)}
+.photo-upload .cam-icon{font-size:32px;color:#aeaeb2;margin-bottom:6px}
+body.dark .photo-upload .cam-icon{color:#636366}
+.photo-upload .cam-text{font-size:14px;color:#8e8e93;font-weight:500}
+body.dark .photo-upload .cam-text{color:#64748b}
+.photo-upload .cam-hint{font-size:12px;color:#aeaeb2;margin-top:4px}
+body.dark .photo-upload .cam-hint{color:#636366}
+.photo-upload img{max-width:100%;max-height:160px;border-radius:8px;margin-top:8px}
+
+/* 提交按钮 */
+.submit-btn{
+  display:block;width:100%;max-width:500px;margin:0 auto 16px;
+  padding:14px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#007aff,#00a2ff);
+  color:#fff;font-size:16px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 12px rgba(0,122,255,0.2);
+  animation:fadeUp .35s ease-out both;
+}
+.submit-btn:active{transform:scale(0.97);box-shadow:0 2px 6px rgba(0,122,255,0.15)}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* Toast - iOS底部弹出 */
+.toast-wrap{position:fixed;left:0;right:0;bottom:120px;display:flex;justify-content:center;pointer-events:none;z-index:999}
+.toast{
+  background:rgba(0,0,0,0.78);
+  
+  
+  color:#fff;font-size:14px;font-weight:500;
+  padding:10px 24px;border-radius:12px;
+  opacity:0;transform:translateY(20px) scale(0.95);
+  transition:opacity .25s,transform .25s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 动画 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* 暗色模式照片区域 */
+body.dark .photo-upload{border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.02)}
+body.dark .photo-upload.has-photo{border-color:#34c759;background:rgba(52,199,89,0.06)}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- iOS大标题导航 -->
+<div class="nav-bar">
+  <div class="nav-top">
+    <div>
+      <div class="nav-title">申领物品</div>
+      <div class="nav-subtitle">办公用品申领</div>
+    </div>
+    <div class="nav-avatar">管</div>
+  </div>
+</div>
+
+<!-- 申领人信息 -->
+<div class="section">
+  <div class="section-title">申领人</div>
+  <div class="ios-card">
+    <div class="user-row">
+      <div class="user-avatar" id="avatarDisplay">管</div>
+      <div class="user-info">
+        <div class="user-name" id="nameDisplay">加载中...</div>
+        <div class="user-dept" id="deptDisplay">加载中...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 申领物品 -->
+<div class="section">
+  <div class="section-title">申领物品</div>
+  <div class="ios-card">
+    <div class="item-header">
+      <span class="h-name">品名</span>
+      <span class="h-qty">数量</span>
+      <span class="h-unit">单位</span>
+      <span class="h-del"></span>
+    </div>
+    <div id="itemsContainer"></div>
+    <button class="btn-add-row" onclick="addRow()" type="button"><i class="ri-add-line"></i> 添加一行</button>
+  </div>
+</div>
+
+<!-- 备注 -->
+<div class="section">
+  <div class="section-title">备注（选填）</div>
+  <div class="ios-card">
+    <textarea class="ios-textarea" id="remarkInput" placeholder="如有特殊说明请填写..."></textarea>
+  </div>
+</div>
+
+<!-- 拍照 -->
+<div class="section">
+  <div class="section-title">拍照上传（选填）</div>
+  <div class="ios-card" style="padding:0;background:none;border:none;box-shadow:none;">
+    <div class="photo-upload" id="photoArea" onclick="document.getElementById('photoInput').click()">
+      <div id="photoPlaceholder">
+        <div class="cam-icon"><i class="ri-camera-fill"></i></div>
+        <div class="cam-text" id="photoName">点击拍照或选择图片</div>
+        <div class="cam-hint">拍摄申领物品照片，方便审核确认</div>
+      </div>
+      <img id="photoPreview" style="display:none;">
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)">
+  </div>
+</div>
+
+<!-- 提交按钮 -->
+<button class="submit-btn" id="submitBtn" onclick="submitOrder()">提交申领</button>
+
+<!-- Toast -->
+<div class="toast-wrap"><div class="toast" id="toast">提交成功</div></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/office_supply" class="tab-item active"><i class="ri-shopping-cart-fill"></i><span>申领</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+fetch('/api/me')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+        document.getElementById('deptDisplay').textContent = d.dept || '未知';
+        document.getElementById('nameDisplay').textContent = d.display_name;
+        document.getElementById('avatarDisplay').textContent = (d.display_name || '管')[0];
+    })
+    .catch(function(){
+        document.getElementById('deptDisplay').textContent = '请重新登录';
+        document.getElementById('nameDisplay').textContent = '请重新登录';
+    });
+
+// 初始化3行
+var rowCount = 0;
+for (var i = 0; i < 3; i++) addRow();
+
+function addRow() {
+    var div = document.createElement('div');
+    div.className = 'item-row';
+    div.id = 'row_' + rowCount;
+    div.innerHTML = [
+        '<input type="text" class="ios-input" id="name_' + rowCount + '" placeholder="物品名称">',
+        '<input type="number" class="ios-input ios-qty" id="qty_' + rowCount + '" value="1" min="0.5" step="0.5">',
+        '<input type="text" class="ios-input ios-unit" id="unit_' + rowCount + '" placeholder="单位" value="个">',
+        '<button class="btn-del" onclick="delRow(' + rowCount + ')" type="button"><i class="ri-close-line"></i></button>'
+    ].join('');
+    document.getElementById('itemsContainer').appendChild(div);
+    rowCount++;
+}
+
+function delRow(id) {
+    var el = document.getElementById('row_' + id);
+    if (el) { el.remove(); }
+}
+
+function previewPhoto(input) {
+    var area = document.getElementById('photoArea');
+    var placeholder = document.getElementById('photoPlaceholder');
+    var name = document.getElementById('photoName');
+    var preview = document.getElementById('photoPreview');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+            name.textContent = input.files[0].name;
+            area.classList.add('has-photo');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function submitOrder() {
+    var items = [];
+    var rows = document.querySelectorAll('.item-row');
+    var hasValid = false;
+    rows.forEach(function(r) {
+        var name = r.querySelector('input[type=text]').value.trim();
+        if (!name) return;
+        var qty = r.querySelector('input[type=number]').value;
+        var unit = r.querySelector('.ios-unit').value.trim();
+        items.push({name: name, qty: qty || '1', unit: unit});
+        hasValid = true;
+    });
+    if (!hasValid) { showToast('请至少填写一个物品'); return; }
+    
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+    
+    var formData = new FormData();
+    formData.append('items', JSON.stringify(items));
+    formData.append('remark', document.getElementById('remarkInput').value.trim());
+    var photo = document.getElementById('photoInput').files[0];
+    if (photo) formData.append('photo', photo);
+    
+    fetch('/api/office_supply/submit', {method:'POST', body:formData})
+        .then(r => r.json())
+        .then(d => {
+            if (d.ok) {
+                showToast('申领成功，等待审核');
+                document.getElementById('remarkInput').value = '';
+                document.getElementById('photoInput').value = '';
+                document.getElementById('photoPreview').style.display = 'none';
+                document.getElementById('photoPlaceholder').style.display = 'block';
+                document.getElementById('photoName').textContent = '点击拍照或选择图片';
+                document.getElementById('photoArea').classList.remove('has-photo');
+                document.getElementById('itemsContainer').innerHTML = '';
+                rowCount = 0;
+                for (var i = 0; i < 3; i++) addRow();
+            } else {
+                showToast(d.error || '提交失败');
+            }
+        })
+        .catch(function(){ showToast('网络错误'); })
+        .finally(function(){ btn.disabled = false; btn.textContent = '提交申领'; });
+}
+
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

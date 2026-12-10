@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>气体检测记录 - 职工服务小站</title>
+<script>
+(function(){var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var d=null;try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);var root=document.documentElement;root.style.background=dark?'#0f172a':'#f2f5f9';if(dark)root.classList.add('dark');})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 40px;min-height:100vh}
+body.dark{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7c3aed,#8b5cf6,#a78bfa);padding: calc(44px + var(--sat, 0px)) 20px 40px;color:#fff}
+body.dark .hero{background:linear-gradient(135deg,#4c1d95,#6d28d9,#7c3aed)}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-title{font-size:22px;font-weight:800;letter-spacing:1px}
+.hero-sub{font-size:12px;opacity:.9;margin-top:6px}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50}
+.wrap{padding:14px 12px}
+.info{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px}
+body.dark .info{background:rgba(30,41,59,0.92);border-color:#334155}
+.info-row{font-size:13px;color:#1e293b;line-height:1.8;padding:4px 0}
+body.dark .info-row{color:#e2e8f0}
+.info-row b{color:#7c3aed}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+body.dark .tbl{background:rgba(30,41,59,0.92)}
+.tbl th,.tbl td{border:1px solid #e2e8f0;padding:7px 4px;font-size:11px;text-align:center}
+body.dark .tbl th,body.dark .tbl td{border-color:#334155}
+.tbl th{background:#f8fafc;font-weight:700;color:#334155}
+body.dark .tbl th{background:#1e293b;color:#cbd5e1}
+.tbl td{color:#1e293b}
+body.dark .tbl td{color:#e2e8f0}
+.note{font-size:11px;color:#64748b;line-height:1.9;margin-top:12px}
+body.dark .note{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/confined/gas"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-inner">
+    <div class="hero-title">气体检测记录</div>
+    <div class="hero-sub">{{ r['work_no'] }}</div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="info">
+    <div class="info-row"><b>作业地点：</b>{{ r['work_place'] or '—' }}</div>
+    <div class="info-row"><b>检测人：</b>{{ r['detector'] or '—' }}</div>
+    <div class="info-row"><b>检测时间：</b>{{ r['work_time'] or '—' }}</div>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>检测时间</th><th>部位</th><th>硫化氢<br>H2S</th><th>一氧化碳<br>CO</th><th>可燃气体</th><th>氧气O2</th><th>判定</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in rows %}
+      <tr>
+        <td>{{ g['time'] or '' }}</td>
+        <td>{{ g['pos'] or '' }}</td>
+        <td>{{ g['h2s'] or '' }}</td>
+        <td>{{ g['co'] or '' }}</td>
+        <td>{{ g['comb'] or '' }}</td>
+        <td>{{ g['o2'] or '' }}</td>
+        <td>{{ g['judge'] or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="note">
+    <b>气体检测注意事项：</b>作业前30分钟内应对有限空间进行气体采样分析，数据记录于表内，分析合格后方可进入；作业时应配置移动式气体检测报警仪连续检测，15min记录1次；气体浓度超限报警应立即停止作业、撤离人员、重新检测合格后恢复；作业中断超过60min应重新进行气体检测分析。
+  </div>
+</div>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

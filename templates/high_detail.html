@@ -1,0 +1,295 @@
+ 
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>动土作业票 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC",sans-serif;background:#f2f5f9;padding-bottom:100px;transition:background .35s}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#8b5cf6 0%,#a78bfa 45%,#c4b5fd 100%);padding: calc(52px + var(--sat, 0px)) 24px 44px;color:#fff}
+body.dark .hero{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 55%,#5b21b6 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:26px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both;text-align:center}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.9);font-weight:500;margin-top:8px;letter-spacing:1px;text-align:center;animation:fadeUp .4s .16s ease-out both}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.status{font-size:12px;color:rgba(255,255,255,0.95);font-weight:600;text-align:center;margin-top:8px}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.wrap{padding:12px 12px 76px}
+.actions{display:flex;gap:10px;margin-bottom:12px}
+.act-export{display:inline-block;padding:10px 16px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#8b5cf6;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+body.dark .act-export{background:rgba(30,41,59,0.9);border-color:#334155}
+.sec{font-size:13px;font-weight:800;color:#8b5cf6;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+.ptbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #1e293b}
+body.dark .ptbl{background:rgba(30,41,59,0.9)}
+.ptbl td,.ptbl th{border:1px solid #52607a;padding:8px 6px;font-size:12px;line-height:1.5;vertical-align:top;color:#1e293b}
+body.dark .ptbl td,body.dark .ptbl th{color:#e2e8f0}
+.ptbl .lb{background:#f8fafc;font-weight:700;text-align:center;white-space:nowrap;color:#334155}
+body.dark .ptbl .lb{background:rgba(15,23,42,0.5);color:#cbd5e1}
+.ptbl .vl{text-align:center}
+.ptbl-title{text-align:center;font-size:15px;font-weight:800;padding:10px;background:#f0f9ff;letter-spacing:2px;color:#8b5cf6}
+body.dark .ptbl-title{background:rgba(139,92,246,0.15)}
+.req{color:#dc2626;font-weight:800;margin-left:1px}
+.in{width:100%;border:none;outline:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;padding:2px;-webkit-appearance:none;appearance:none}
+body.dark .in{color:#f1f5f9}
+.in::placeholder{color:#94a3b8;font-size:11px}
+select.in{text-align:center;text-align-last:center}
+select.in option{color:#0f172a}
+.gray-tip{color:#94a3b8;font-size:11px;display:block;text-align:center}
+.ck{margin:0 4px}
+.ck span{display:inline-block;padding:1px 6px;border-radius:6px;margin:0 3px}
+.ck .on{background:#8b5cf6;color:#fff;font-weight:700}
+.ck .off{background:#f1f5f9;color:#64748b}
+body.dark .ck .off{background:rgba(255,255,255,0.08);color:#94a3b8}
+.save-btn{width:100%;padding:14px;background:linear-gradient(135deg,#8b5cf6,#c4b5fd);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:2px;box-shadow:0 6px 18px rgba(139,92,246,0.35);margin-top:14px}
+.save-btn:active{transform:scale(0.98)}
+.meas-row td:nth-child(2){text-align:left;font-size:11px;line-height:1.45}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.94);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:20}
+body.dark .tab-bar{background:rgba(15,23,42,0.94);border-color:rgba(255,255,255,0.06)}
+.tab-bar a{text-decoration:none;color:#94a3b8;text-align:center;font-size:10px;-webkit-tap-highlight-color:transparent}
+.tab-bar a.on{color:#8b5cf6}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gray-txt{color:#94a3b8;font-size:10px;text-align:center;vertical-align:middle}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+.mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+.mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+body.dark .mk{color:#94a3b8;border-color:#475569}
+body.dark .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+.mk-cell{text-align:center;vertical-align:middle}
+.ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+.ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+.ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+.meas-row td{padding:3px 2px;font-size:11px}
+/* ===== 6列结构 ===== */
+.xtbl{border:1.5px solid #1e293b}
+.xtbl td,.xtbl th{border:1px solid #52607a;padding:4px 3px;font-size:11px;line-height:1.45;vertical-align:middle}
+.xtbl .lb{font-weight:700;text-align:center;background:#fff;white-space:normal}
+body.dark .xtbl .lb{background:rgba(15,23,42,0.5)}
+.xtbl .fl{font-size:11px;line-height:1.3;margin-bottom:2px}
+.xtbl .rd{color:#8b5cf6;font-weight:600}
+.xtbl .xv{font-size:11px;text-align:center;color:#0f172a;min-height:14px}
+body.dark .xtbl .xv{color:#f1f5f9}
+.xtbl .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:2px 1px;text-align:center;border:1px solid transparent;background:transparent;color:#0f172a}
+body.dark .xtbl .in{color:#f1f5f9}
+.xtbl .in:focus{border-color:#8b5cf6;background:#fff}
+.xtbl .ymd{color:#334155;font-weight:700;font-size:11px}
+body.dark .xtbl .ymd{color:#cbd5e1}
+.xtbl .lvlopt,.xtbl .mthopt{display:inline-block;font-weight:700;font-size:11px;color:#1e293b;padding:2px 6px;border-radius:6px}
+body.dark .xtbl .lvlopt,body.dark .xtbl .mthopt{color:#e2e8f0}
+.xtbl .lvlopt.on,.xtbl .mthopt.on{background:#8b5cf6;color:#fff}
+.xtbl .lgap{display:inline-block;width:18px}
+.xtbl .mslash{color:#64748b;font-weight:700;margin:0 2px}
+.xtbl .x-head{background:#f1f5f9;font-weight:800;text-align:center}
+body.dark .xtbl .x-head{background:rgba(51,65,85,0.5)}
+.xtbl .x-idx{font-weight:700;text-align:center;font-size:10px}
+.xtbl .x-meas{text-align:left;font-size:10px;line-height:1.5}
+.xtbl .x-conf{text-align:center;font-size:11px}
+.xtbl .x-op{text-align:left;font-size:11px;line-height:1.8;padding:8px 8px!important}
+.xtbl .x-op b{font-weight:800}
+.op-hint{color:#94a3b8}
+.x-title{letter-spacing:6px;font-weight:800}
+@media (max-width:767px){
+  .ptbl.xtbl{width:100%!important;min-width:0!important;table-layout:fixed}
+  .ptbl.xtbl td,.ptbl.xtbl th{padding:3px 1px!important;font-size:9px!important;word-break:break-all;overflow-wrap:break-word}
+  .ptbl.xtbl .fl{font-size:9px!important;white-space:normal!important;margin-bottom:0}
+  .ptbl.xtbl .in{font-size:9px!important;min-width:0!important;width:100%!important;box-sizing:border-box;padding:1px 0!important}
+  .ptbl.xtbl .lb{white-space:normal!important;font-size:9px!important}
+  .ptbl.xtbl .mk{min-width:24px!important;height:22px!important;font-size:12px!important}
+  .ptbl.xtbl .x-head{font-size:9px!important;padding:3px 1px!important}
+  .ptbl.xtbl .ptbl-title{font-size:12px!important;letter-spacing:1px!important;padding:8px!important}
+  .ptbl.xtbl .ymd{font-size:9px!important}
+  .ptbl.xtbl .x-op{font-size:10px!important;white-space:normal!important}
+  .ptbl.xtbl .op-hint{white-space:normal!important}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/high" onclick="goBack(event)"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-arrow-up-circle-fill"></i> 高处安全作业票</div>
+    <div class="hero-title"><i class="ri-arrow-up-line"></i> {{ r['ticket_no'] }}</div>
+    <div class="status"><i class="ri-time-line"></i> {{ status_map.get(r['status'], r['status']) }}</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="wrap">
+<div class="actions"><a class="act-export" href="/high/{{ r['id'] }}/export" onclick="if(window.SF)return SF.open(this.href);return true;"><i class="ri-download-2-line"></i> 导出表格 Word</a></div>
+
+<div class="scroll">
+<table class="ptbl xtbl" style="table-layout:fixed">
+<colgroup><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%"></colgroup>
+<tr><td colspan="6" class="ptbl-title x-title">附 件 6 高 处 安 全 作 业 票</td></tr>
+<tr class="tb-row1">
+  <td class="lb">申请科室<span class="req">*</span></td>
+  <td class="vl"><div class="xv">{{ r['apply_dept'] or '' }}</div></td>
+  <td class="lb">申请人<span class="req">*</span></td>
+  <td class="vl"><div class="xv">{{ r['applicant'] or '' }}</div></td>
+  <td class="lb">作业票编号<span class="req">*</span></td>
+  <td class="vl"><div class="xv">{{ r['ticket_no'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">工程科室<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['eng_dept'] or '' }}</div></td>
+  <td class="lb">施工员<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['worker'] or r['applicant'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">作业时间<span class="req">*</span></td>
+  <td colspan="5" class="vl"><span class="rd">自</span><span class="xv" style="display:inline-block;width:38%">{{ r['start_time'] or '' }}</span><span class="rd">至</span><span class="xv" style="display:inline-block;width:38%">{{ r['end_time'] or '' }}</span></td>
+</tr>
+<tr>
+  <td class="lb">作业地点<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['work_place'] or '' }}</div></td>
+  <td class="lb">作业内容<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['work_content'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">作业高度<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['work_height'] or '' }} M</div></td>
+  <td class="lb">高处作业级别<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['level'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">作业单位<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['work_unit'] or '' }}</div></td>
+  <td class="lb">监护人<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['guard'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">作业人<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['operator'] or '' }}</div></td>
+  <td class="lb">作业人证号<span class="req">*</span></td>
+  <td colspan="2" class="vl"><div class="xv">{{ r['cert_no'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">涉及其他危险作业<br>及作业票编号<span class="req">*</span></td>
+  <td colspan="5" class="vl"><div class="xv">{{ r['related_ticket'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">危害辨识<span class="req">*</span></td>
+  <td colspan="5" class="vl"><div class="xv">{{ r['hazard'] or '' }}</div></td>
+</tr>
+<tr><td colspan="6" class="sect">安 全 措 施</td></tr>
+<tr><th class="lb x-head" style="width:8%">序号</th><th class="lb x-head" colspan="3">安全措施</th><th class="lb x-head" style="width:16%">是否涉及</th><th class="lb x-head" style="width:14%">确认人</th></tr>
+{% for m in measures %}
+<tr class="meas-row">
+  <td class="vl x-idx">{{ m['idx'] }}</td>
+  <td class="vl x-meas" colspan="3" style="text-align:left">{{ m['text'] }}</td>
+  <td class="vl x-conf">{% if m['idx']==14 %}<span class="xv">{{ r['other_measures'] or '无' }}</span>{% else %}{% if m.get('involved')==1 %}√{% elif m.get('involved')==0 %}×{% else %}√或×{% endif %}{% endif %}</td>
+  {% if m['idx']==1 %}<td class="vl x-conf" rowspan="14"><span class="rd">{{ r['worker'] or r['applicant'] or '' }}</span></td>{% endif %}
+</tr>
+{% endfor %}
+<tr>
+  <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><div class="xv">{{ r['discloser'] or '' }}</div></td>
+  <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><div class="xv">{{ r['discloser_to'] or '' }}</div></td>
+</tr>
+<tr>
+  <td class="lb">高处作业人<span class="req">*</span></td><td class="vl" colspan="5"><div class="xv">{{ r['operator'] or r['applicant'] or '' }}</div></td>
+</tr>
+<tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+<tr><td class="lb">申请科室意见</td><td colspan="5" class="vl x-op" style="text-align:left"><b>签字：</b>{{ r['applicant'] or '' }}　{{ (r['created_at'] or '')[:16] }}</td></tr>
+<tr><td class="lb">安全部意见</td><td colspan="5" class="vl x-op" style="text-align:left">{% if r['safety_at'] %}{% if r['status']=='rejected' and r['safety_remark'] %}驳回：{{ r['safety_remark'] }}{% elif r['status']=='rejected' %}驳回{% else %}{{ r['safety_remark'] or '同意' }}{% endif %}　签字：{{ r['safety_by'] or '' }}　{{ (r['safety_at'] or '')[:16] }}{% else %}待安监审批{% endif %}</td></tr>
+<tr><td class="lb">审批部门意见</td><td colspan="5" class="vl x-op" style="text-align:left">{% if r['eng_at'] %}{% if r['status']=='rejected' and r['eng_remark'] %}驳回：{{ r['eng_remark'] }}{% elif r['status']=='rejected' %}已驳回{% else %}{{ r['eng_remark'] or '同意' }}{% endif %}　签字：{{ r['eng_by'] or '' }}　{{ (r['eng_at'] or '')[:16] }}{% else %}待科长审批{% endif %}</td></tr>
+<tr><td class="lb">完工验收</td><td colspan="5" class="vl x-op" style="text-align:left">{% if r['completed_at'] %}同意　签字：{{ r['applicant'] or '' }}　{{ (r['completed_at'] or '')[:16] }}{% else %}完工后填写{% endif %}</td></tr>
+</table>
+</div>
+
+<div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:10px">标记 <span style="color:#dc2626">*</span> 为必填项 · 灰色文字为原票模板提示</div>
+
+<div class="card" style="background:#fff;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)">
+  <div class="sec">流程回执</div>
+  <div style="font-size:12px;color:#64748b;line-height:2">
+    <div>提交申请 ✅ <span style="float:right">{{ r['created_at'][:16] if r['created_at'] else '' }}</span></div>
+    <div>安监审批 {% if r['safety_at'] %}<span style="float:right">{{ r['safety_at'][:16] }}{% if r['safety_remark'] %} · {{ r['safety_remark'] }}{% endif %}</span>{% else %}<span style="float:right">等待审批</span>{% endif %}</div>
+    <div>科长审批 {% if r['eng_at'] %}<span style="float:right">{{ r['eng_at'][:16] }}{% if r['eng_remark'] %} · {{ r['eng_remark'] }}{% endif %}</span>{% else %}<span style="float:right">等待审批</span>{% endif %}</div>
+    {% if r['status']=='completed' %}<div>完工验收 ✅ <span style="float:right">{{ r['completed_at'][:16] if r['completed_at'] else '' }}</span></div>{% endif %}
+    {% if r['status']=='rejected' %}<div style="color:#dc2626">已驳回 <span style="float:right">{{ r['safety_remark'] or r['eng_remark'] or '' }}</span></div>{% endif %}
+  </div>
+</div>
+
+{% if can_approve %}
+<div class="card" style="background:#fff;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)">
+  <div class="sec">当前审批 · {{ cur_label }}</div>
+  <textarea id="apprRemark" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px" placeholder="审批意见（可选，驳回建议写原因）"></textarea>
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <button class="btn" style="flex:1;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:700;color:#fff;background:#64748b" onclick="doApprove('reject')">驳回</button>
+    <button class="btn" style="flex:1;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:700;color:#fff;background:#10b981" onclick="doApprove('approve')">通过</button>
+  </div>
+</div>
+{% endif %}
+{% if can_complete %}
+<div class="card" style="background:#fff;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)">
+  <div class="sec">完工验收</div>
+  <div style="font-size:13px;color:#64748b;margin-bottom:10px">作业完成后点此确认完工</div>
+  <button style="width:100%;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8b5cf6,#c4b5fd)" onclick="doComplete()">确认完工</button>
+</div>
+{% endif %}
+</div>
+
+<div class="tab-bar">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/high" class="on"><i class="ri-arrow-up-circle-fill" style="font-size:20px;display:block"></i>动土票</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+</div>
+
+<script>
+async function doApprove(action){
+  const remark=document.getElementById('apprRemark').value.trim();
+  const r=await fetch('/high/{{ r["id"] }}/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action, remark, step:{{ (r['step'] or 0)|tojson }} })});
+  const j=await r.json(); if(j.ok){ alert(action=='approve'?'已通过 ✅':'已驳回'); if(window.self!==window.top){try{window.top.postMessage({cmd:'reloadDetail'},'*')}catch(e){location.reload()}} else location.reload(); } else alert(j.error||'失败');
+}
+
+
+async function doComplete(){
+  if(!confirm('确认完工？')) return;
+  const r=await fetch('/high/{{ r["id"] }}/complete',{method:'POST'});
+  const j=await r.json(); if(j.ok){ alert('已完工 ✅'); if(window.self!==window.top){try{window.top.postMessage({cmd:'reloadDetail'},'*')}catch(e){location.reload()}} else location.reload(); } else alert(j.error||'失败');
+}
+function goBack(e){
+  if(e) e.preventDefault();
+  try{
+    if(window.self!==window.top){
+      if(window.parent&&typeof window.parent.hideDetail==='function'){ window.parent.hideDetail(); return; }
+      try{ window.top.postMessage({cmd:'hideDetail'},'*'); }catch(err){}
+      return;
+    }
+  }catch(ex){}
+  location.href='/high';
+}
+</script>
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

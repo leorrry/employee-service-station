@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>作业票详情 - 职工服务小站</title>
+<script>
+(function(){var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var d=null;try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);var root=document.documentElement;root.style.background=dark?'#0f172a':'#f2f5f9';if(dark)root.classList.add('dark');})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 40px;min-height:100vh}
+body.dark{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0d9488,#14b8a6,#2dd4bf);padding: calc(44px + var(--sat, 0px)) 20px 40px;color:#fff}
+body.dark .hero{background:linear-gradient(135deg,#134e4a,#0f766e,#0e7490)}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-title{font-size:22px;font-weight:800;letter-spacing:1px}
+.hero-sub{font-size:12px;opacity:.9;margin-top:6px}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50}
+.wrap{padding:14px 12px}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+body.dark .tbl{background:rgba(30,41,59,0.92)}
+.tbl th,.tbl td{border:1px solid #e2e8f0;padding:8px;font-size:12px;text-align:left;vertical-align:top}
+body.dark .tbl th,body.dark .tbl td{border-color:#334155}
+.tbl th{background:#f8fafc;font-weight:700;color:#334155;width:90px;white-space:nowrap}
+body.dark .tbl th{background:#1e293b;color:#cbd5e1}
+.tbl td{color:#1e293b;line-height:1.6}
+body.dark .tbl td{color:#e2e8f0}
+.sect{background:#ccfbf1!important;text-align:center;font-weight:800;color:#0f766e;letter-spacing:3px}
+body.dark .sect{background:#1e293b!important;color:#2dd4bf}
+.status{padding:4px 10px;border-radius:16px;font-size:11px;font-weight:700;display:inline-block}
+.s-pending{background:rgba(245,158,11,0.14);color:#d97706}
+.s-dept_passed{background:rgba(59,130,246,0.14);color:#2563eb}
+.s-user7_passed,.s-head_passed{background:rgba(13,148,136,0.14);color:#0d9488}
+.s-approved{background:rgba(16,185,129,0.14);color:#059669}
+.s-rejected{background:rgba(239,68,68,0.14);color:#dc2626}
+.s-completed{background:rgba(100,116,139,0.14);color:#475569}
+.apr-block{margin-top:14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+body.dark .apr-block{background:rgba(30,41,59,0.92);border-color:#334155}
+.apr-title{font-size:14px;font-weight:800;color:#0d9488;margin-bottom:10px}
+.apr-row{font-size:13px;color:#1e293b;line-height:1.8;padding:6px 0;border-bottom:1px dashed #e2e8f0}
+body.dark .apr-row{color:#e2e8f0;border-color:#334155}
+.apr-row b{color:#0d9488}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:800;color:#fff;cursor:pointer}
+.btn-approve{background:linear-gradient(135deg,#059669,#10b981)}
+.btn-reject{background:linear-gradient(135deg,#dc2626,#f87171)}
+.btn-complete{background:linear-gradient(135deg,#0284c7,#38bdf8)}
+.remark-input{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:10px;font-size:13px;margin-top:8px}
+body.dark .remark-input{background:#0f172a;border-color:#334155;color:#f1f5f9}
+.note{font-size:11px;color:#64748b;line-height:1.8;margin-top:12px;text-align:center}
+body.dark .note{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/confined/ticket"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-inner">
+    <div class="hero-title">有限空间安全作业票</div>
+    <div class="hero-sub">{{ r['work_no'] }} · <span class="status s-{{ r['status'] }}">{{ status_map.get(r['status'], r['status']) }}</span></div>
+  </div>
+</div>
+<div class="wrap">
+<table class="tbl">
+  <tr><th>申请科室</th><td>{{ r['apply_dept'] or '—' }}</td><th>申请人</th><td>{{ r['applicant'] or '—' }}</td></tr>
+  <tr><th>有限空间地点</th><td>{{ r['place'] or '—' }}</td><th>名称</th><td>{{ r['name'] or '—' }}</td></tr>
+  <tr><th>作业内容</th><td>{{ r['work_content'] or '—' }}</td><th>作业单位</th><td>{{ r['work_unit'] or '—' }}</td></tr>
+  <tr><th>作业时间</th><td colspan="3">{{ r['start_time'] or '' }} ~ {{ r['end_time'] or '' }}</td></tr>
+  <tr><th>分析时间</th><td>{{ r['analysis_time'] or '—' }}</td><th>负责人</th><td>{{ r['leader'] or '—' }}</td></tr>
+  <tr><th>监护人</th><td>{{ r['guard'] or '—' }}</td><th>作业人</th><td>{{ r['operator'] or '—' }}</td></tr>
+  <tr><th>危险因素</th><td colspan="3">{{ r['hazard'] or '—' }}</td></tr>
+  <tr><th>关联作业</th><td>{{ r['related_ticket'] or '—' }}</td><th>工程编号</th><td>{{ r['project_no'] or '—' }}</td></tr>
+  <tr><th>安全交底</th><td colspan="3">{{ r['discloser'] or '' }} → {{ r['discloser_to'] or '' }}</td></tr>
+  <tr><th colspan="4" class="sect">安全措施</th></tr>
+  {% for m in measures %}
+  <tr>
+    <th style="width:50px">{{ loop.index }}</th>
+    <td colspan="3">
+      {{ m['text'] }}
+      {% if m['involved']==1 %}<b style="color:#059669">√ 涉及</b>
+      {% elif m['involved']==0 %}<b style="color:#dc2626">× 不涉及</b>
+      {% elif m['involved']==2 %}<b style="color:#0d9488">{{ m['value'] or '无' }}</b>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<div class="apr-block">
+  <div class="apr-title">审批流转</div>
+  <div class="apr-row">科室负责人：{% if r['dept_by'] %}<b>{{ r['dept_by'] }}</b> · {{ r['dept_at'] }} · {{ r['dept_remark'] or '' }}{% else %}待审批{% endif %}</div>
+  <div class="apr-row">安全部：{% if r['safety_by'] %}<b>{{ r['safety_by'] }}</b> · {{ r['safety_at'] }} · {{ r['safety_remark'] or '' }}{% else %}待审批{% endif %}</div>
+  <div class="apr-row">安全总监：{% if r['director_by'] %}<b>{{ r['director_by'] }}</b> · {{ r['director_at'] }} · {{ r['director_remark'] or '' }}{% else %}待审批{% endif %}</div>
+</div>
+
+{% if can_dept or can_user7 or can_director or can_complete %}
+<div class="apr-block">
+  <div class="apr-title">我的审批</div>
+  <input class="remark-input" id="remark" placeholder="审批意见（可填同意/不同意/其他）">
+  {% if can_complete %}
+    <button class="btn btn-complete" style="width:100%;margin-top:10px" onclick="doComplete()">确认完工验收</button>
+  {% else %}
+  <div class="btn-row">
+    <button class="btn btn-approve" onclick="doApr('approve')">同意</button>
+    <button class="btn btn-reject" onclick="doApr('reject')">驳回</button>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="note">作业票有效期24小时 · 作业中断超过30min需重新监测</div>
+</div>
+<script>
+var rid = {{ r['id'] }};
+function doApr(action){
+  var remark=document.getElementById('remark')?document.getElementById('remark').value:'';
+  if(action==='approve'){ if(!confirm('确认同意？')) return; } else { if(!confirm('确认驳回？')) return; }
+  var url;
+  if({{ 1 if can_dept else 0 }}) url='/confined/ticket/'+rid+'/dept';
+  else if({{ 1 if can_user7 else 0 }}) url='/confined/ticket/'+rid+'/safety';
+  else if({{ 1 if can_director else 0 }}) url='/confined/ticket/'+rid+'/director';
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,remark:remark}),credentials:'same-origin'})
+    .then(r=>r.json()).then(j=>{ if(j.ok){alert('操作成功');location.reload();} else alert(j.error||'操作失败'); });
+}
+function doComplete(){
+  if(!confirm('确认完工？')) return;
+  fetch('/confined/ticket/'+rid+'/complete',{method:'POST',credentials:'same-origin'})
+    .then(r=>r.json()).then(j=>{ if(j.ok){alert('已完工');location.reload();} else alert(j.error||'操作失败'); });
+}
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

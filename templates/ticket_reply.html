@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>工单速回 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#eef1f6;transition:background .35s;padding:0 0 100px;min-height:100vh;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0b1220}
+html.dark body{background:#0b1220}
+/* ===== Hero 高级质感 ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#1e1b4b 0%,#312e81 38%,#4c1d95 72%,#7c3aed 100%);padding: calc(56px + var(--sat, 0px)) 24px 48px}
+body.dark .hero{background:linear-gradient(150deg,#0f0a2e 0%,#1e1b4b 40%,#3b0764 75%,#581c87 100%)}
+.hero::before{content:'';position:absolute;width:360px;height:360px;border-radius:50%;top:-110px;right:-70px;background:radial-gradient(circle,rgba(255,255,255,0.5) 0%,rgba(255,255,255,0.18) 40%,transparent 72%);animation:glowBreath 2s ease-in-out infinite}
+.hero::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;bottom:-140px;left:-90px;background:radial-gradient(circle,rgba(168,85,247,0.55) 0%,rgba(124,58,237,0.2) 45%,transparent 72%);animation:glowBreath 2.6s ease-in-out infinite reverse}
+.hero-glow{position:absolute;width:200px;height:200px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,255,255,0.28) 0%,rgba(255,255,255,0.08) 40%,transparent 70%);animation:glowBreath 1.6s ease-in-out infinite;z-index:1;pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.95);background:rgba(255,255,255,0.12);border:0.5px solid rgba(255,255,255,0.22);padding:5px 16px;border-radius:24px;margin-bottom:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:32px;font-weight:800;color:#fff;letter-spacing:3px;background:linear-gradient(180deg,#fff 0%,#e9d5ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 2px 24px rgba(124,58,237,0.35);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.82);font-weight:500;margin-top:10px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:30px;background:#eef1f6;border-radius:30px 30px 0 0;z-index:3}
+body.dark .hero-curve{background:#0b1220}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glowBreath{0%,100%{transform:scale(0.92);opacity:0.8}50%{transform:scale(1.12);opacity:1}}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.content{padding:18px 16px 96px}
+/* ===== 卡片高级质感 ===== */
+.card{position:relative;background:rgba(255,255,255,0.96);border-radius:22px;padding:22px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,0.04),0 12px 32px rgba(30,58,138,0.08);border:0.5px solid rgba(255,255,255,0.9);overflow:hidden;animation:cardIn .32s ease-out both}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#7c3aed,#dc2626,#f97316);opacity:0.9}
+body.dark .card{background:rgba(30,41,59,0.9);border-color:rgba(255,255,255,0.07);box-shadow:0 12px 32px rgba(0,0,0,0.35)}
+.card-hd{font-size:15px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:9px;margin-bottom:5px}
+body.dark .card-hd{color:#e2e8f0}
+.card-hd i{color:#7c3aed;font-size:17px}
+.card-sub{font-size:12px;color:#94a3b8;margin-bottom:16px;line-height:1.5}
+.form-item{margin-bottom:16px}
+.form-item label{display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;letter-spacing:0.3px}
+body.dark .form-item label{color:#cbd5e1}
+.req{color:#dc2626;margin-left:2px}
+.form-item input,.form-item select,.form-item textarea{width:100%;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;color:#0f172a;background:#fbfcfe;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+.form-item select{-webkit-appearance:none;appearance:none}
+.form-item input[type="datetime-local"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:auto;padding:11px 12px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;color:#0f172a;background:#fbfcfe;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+body.dark .form-item input,body.dark .form-item select,body.dark .form-item textarea{background:rgba(15,23,42,0.6);border-color:rgba(255,255,255,0.10);color:#e2e8f0}
+.form-item input:focus,.form-item select:focus,.form-item textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.14),0 4px 16px rgba(124,58,237,0.08);background:#fff}
+body.dark .form-item input:focus,body.dark .form-item select:focus,body.dark .form-item textarea:focus{background:rgba(15,23,42,0.8)}
+.form-item textarea{resize:vertical;min-height:92px;line-height:1.6}
+.combo{display:flex;align-items:center;gap:8px}
+.combo input{flex:1}
+.hidden{display:none!important}
+.btn-row{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;padding:14px 10px;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s,opacity .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(0.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.1)}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#dc2626);color:#fff;box-shadow:0 8px 22px rgba(124,58,237,0.32)}
+.btn-primary:not(:disabled):active{box-shadow:0 4px 12px rgba(124,58,237,0.3)}
+.btn-secondary{background:#f1f5f9;color:#334155;border:0.5px solid #e2e8f0}
+body.dark .btn-secondary{background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(255,255,255,0.10)}
+.result-box{background:linear-gradient(180deg,#f8fafc,#f1f5f9);border:1px solid #e2e8f0;border-radius:14px;padding:16px;white-space:pre-wrap;line-height:1.7;font-size:13px;color:#334155;min-height:56px}
+body.dark .result-box{background:rgba(15,23,42,0.55);border-color:rgba(255,255,255,0.08);color:#cbd5e1}
+.act-row{display:flex;gap:10px;margin-bottom:14px}
+.btn-copy{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 6px 18px rgba(16,185,129,0.3)}
+.btn-dl{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 6px 18px rgba(124,58,237,0.3)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;margin-top:4px}
+body.dark .chk{color:#94a3b8}
+.chk input{width:16px;height:16px;accent-color:#7c3aed}
+.tip{font-size:11px;color:#94a3b8;text-align:center;margin-top:12px}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.94);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:20;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.dark .tab-bar{background:rgba(15,23,42,0.94);border-color:rgba(255,255,255,0.06)}
+.tab-bar a{text-decoration:none;color:#94a3b8;text-align:center;font-size:10px;-webkit-tap-highlight-color:transparent}
+.tab-bar a.on{color:#7c3aed}
+/* 施工员选择弹窗 */
+.wh-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.wh-panel{background:#fff;width:100%;max-width:440px;border-radius:24px;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:whPop .28s ease-out both;max-height:80vh;overflow-y:auto;border:0.5px solid rgba(255,255,255,0.6)}
+body.dark .wh-panel{background:#1e293b;border-color:rgba(255,255,255,0.08)}
+@keyframes whPop{from{opacity:0;transform:scale(0.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.wh-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.wh-title{font-size:18px;font-weight:800;color:#0f172a}
+body.dark .wh-title{color:#e2e8f0}
+.wh-close{border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:16px;cursor:pointer}
+body.dark .wh-close{background:rgba(255,255,255,0.08);color:#94a3b8}
+.wh-sub{font-size:12px;color:#94a3b8;margin-bottom:14px}
+.wh-list{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:6px}
+.wh-chip{padding:10px 18px;border:1px solid #e2e8f0;border-radius:22px;font-size:14px;color:#334155;background:#f8fafc;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;-webkit-tap-highlight-color:transparent}
+body.dark .wh-chip{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.10);color:#cbd5e1}
+.wh-chip:active{transform:scale(0.96)}
+.wh-chip.sel{background:linear-gradient(135deg,#7c3aed,#dc2626);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(124,58,237,0.3)}
+.wh-empty{font-size:13px;color:#94a3b8;padding:10px 0}
+.wh-divider{display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;margin:16px 0 12px}
+.wh-divider::before,.wh-divider::after{content:'';flex:1;height:1px;background:#e2e8f0}
+body.dark .wh-divider::before,body.dark .wh-divider::after{background:rgba(255,255,255,0.10)}
+.wh-input-row{display:flex;gap:10px}
+.wh-input-row input{flex:1;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;color:#0f172a;background:#fbfcfe;outline:none;transition:border-color .18s,box-shadow .18s}
+body.dark .wh-input-row input{background:rgba(15,23,42,0.6);border-color:rgba(255,255,255,0.10);color:#e2e8f0}
+.wh-input-row input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.14)}
+.wh-confirm{padding:0 24px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#dc2626);color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,0.3)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-chat-1-fill"></i> 安全监管 · 工单速回</div>
+    <div class="hero-title">工单速回</div>
+    <div class="hero-sub">管道 / 其他两类 · 一键生成规范回复</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="content">
+  <div class="card">
+    <div class="card-hd"><i class="ri-file-edit-fill"></i> 填写工单信息</div>
+    <div class="card-sub">红色 <span style="color:#dc2626">*</span> 为必填 · 选择问题类型后自动展开对应项</div>
+
+    <div class="form-item">
+      <label>处理说明 <span class="req">*</span></label>
+      <select id="situation" onchange="toggleRelatedItems()">
+        <option value="" selected>请选择问题类型</option>
+        <option value="管道问题">管道问题</option>
+        <option value="其他问题">其他问题</option>
+      </select>
+    </div>
+
+    <div class="form-item hidden" id="otherSituationWrap">
+      <label>其他问题处理说明 <span class="req">*</span></label>
+      <textarea id="otherSituation" placeholder="请输入其他问题的具体处理说明..."></textarea>
+    </div>
+
+    <div class="form-item hidden" id="faultReasonWrap">
+      <label>故障原因 <span class="req">*</span></label>
+      <input type="text" id="faultReason" placeholder="如：管线渗漏 / 压力异常等">
+    </div>
+
+    <div class="form-item hidden" id="repairSituationWrap">
+      <label>维修情况 <span class="req">*</span></label>
+      <input type="text" id="repairSituation" placeholder="如：已现场排查并修复 / 已告知用户自行处理等">
+    </div>
+
+    <div class="form-item hidden" id="isStopWaterWrap">
+      <label>是否停水 <span class="req">*</span></label>
+      <select id="isStopWater" onchange="toggleStopWaterTime()">
+        <option value="否" selected>否</option>
+        <option value="是">是</option>
+      </select>
+    </div>
+
+    <div class="form-item hidden" id="stopWaterTimeWrap">
+      <label>停水时间 <span class="req">*</span></label>
+      <input type="datetime-local" id="stopWaterTime">
+    </div>
+
+    <div class="form-item hidden" id="recoverWaterTimeWrap">
+      <label>开水时间 <span class="req">*</span></label>
+      <input type="datetime-local" id="recoverWaterTime">
+    </div>
+
+    <div class="form-item">
+      <label>联系人 <span class="req">*</span></label>
+      <input type="text" id="contact" value="{{ disp }}">
+    </div>
+
+    <div class="form-item">
+      <label>联系时间 <span class="req">*</span></label>
+      <input type="datetime-local" id="contactDateTime">
+    </div>
+
+    <div class="form-item">
+      <label>联系电话 <span class="req">*</span></label>
+      <input type="text" id="phone" placeholder="请输入联系电话" inputmode="numeric">
+    </div>
+
+    <div class="form-item">
+      <label>是否面对面 <span class="req">*</span></label>
+      <select id="faceToFace">
+        <option value="是" selected>是</option>
+        <option value="否">否</option>
+        <option value="否（公司内部人员）">否（公司内部人员）</option>
+      </select>
+    </div>
+
+    <div class="form-item">
+      <label>满意度 <span class="req">*</span></label>
+      <select id="satisfaction">
+        <option value="满意">满意</option>
+        <option value="不满意">不满意</option>
+        <option value="一般">一般</option>
+      </select>
+    </div>
+
+    <div class="form-item">
+      <label>施工员 <span class="req">*</span></label>
+      <input type="text" id="workHead" readonly onclick="showWorkHeadPicker()" placeholder="点击选择施工员" style="cursor:pointer;background:{{ '#1e293b' if night else '#f8fafc' }}">
+    </div>
+
+    <div class="form-item">
+      <label>劳务公司</label>
+      <input type="text" id="laborCompany" placeholder="选填，无则留空">
+    </div>
+
+    <div class="btn-row">
+      <button id="genBtn" class="btn btn-primary" onclick="generateResult()" disabled><i class="ri-magic-fill"></i> 生成记录</button>
+      <button class="btn btn-secondary" onclick="resetForm()">重置</button>
+    </div>
+    <div class="tip">生成后可复制或下载 Word 文档</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><i class="ri-article-fill"></i> 生成记录</div>
+    <div class="act-row">
+      <button id="copyBtn" class="btn btn-copy" onclick="copyText()" style="flex:1" disabled><i class="ri-file-copy-fill"></i> 复制文本</button>
+      <button id="wordBtn" class="btn btn-dl" onclick="downloadWord()" style="flex:1" disabled><i class="ri-download-2-fill"></i> 下载Word</button>
+    </div>
+    <div class="result-box" id="resultText">点击【生成记录】按钮，即可生成规范回复文本</div>
+  </div>
+</div>
+
+<!-- 施工员选择弹窗 -->
+<div class="wh-overlay hidden" id="whOverlay" onclick="if(event.target===this)hideWorkHeadPicker()">
+  <div class="wh-panel">
+    <div class="wh-hd">
+      <div class="wh-title">选择施工员</div>
+      <button class="wh-close" onclick="hideWorkHeadPicker()"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="wh-sub">本科人员（{{ my_dept or '未分组' }}）</div>
+    <div class="wh-list" id="whList">
+      {% for name in dept_list %}
+      <div class="wh-chip" data-name="{{ name }}" onclick="pickWorkHead(this)">{{ name }}</div>
+      {% else %}
+      <div class="wh-empty">本科暂无人员</div>
+      {% endfor %}
+    </div>
+    <div class="wh-divider">或在下方填写其他施工员</div>
+    <div class="wh-input-row">
+      <input type="text" id="whOther" placeholder="输入其他施工员名字">
+      <button class="wh-confirm" onclick="confirmOtherWorkHead()">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/ticket-reply" class="on"><i class="ri-chat-1-fill" style="font-size:20px;display:block"></i>工单速回</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+</div>
+
+<script>
+(function(){if(window.self!==window.top){document.querySelectorAll('.tab-bar a').forEach(function(a){var h=a.getAttribute('href');if(h==='/'||h==='/my'){a.addEventListener('click',function(e){e.preventDefault();try{window.top.postMessage({cmd:h==='/'?'hideAll':'showMy'},'*');}catch(err){}});}});}})();
+// 默认联系时间：当前时间（本地）
+(function(){
+  var el=document.getElementById('contactDateTime');
+  if(el && !el.value){
+    var d=new Date(),pad=function(n){return String(n).padStart(2,'0')};
+    el.value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+})();
+function toggleStopWaterTime(){
+  var v=document.getElementById('isStopWater').value;
+  document.getElementById('stopWaterTimeWrap').classList.toggle('hidden', v!=='是');
+  document.getElementById('recoverWaterTimeWrap').classList.toggle('hidden', v!=='是');
+}
+function toggleRelatedItems(){
+  var s=document.getElementById('situation').value;
+  var fr=document.getElementById('faultReasonWrap'), rs=document.getElementById('repairSituationWrap');
+  var sw=document.getElementById('isStopWaterWrap'), st=document.getElementById('stopWaterTimeWrap');
+  var rc=document.getElementById('recoverWaterTimeWrap'), ot=document.getElementById('otherSituationWrap');
+  if(s==='管道问题'){
+    fr.classList.remove('hidden'); rs.classList.remove('hidden'); sw.classList.remove('hidden'); ot.classList.add('hidden');
+    if(document.getElementById('isStopWater').value==='是'){ st.classList.remove('hidden'); rc.classList.remove('hidden'); } else { st.classList.add('hidden'); rc.classList.add('hidden'); }
+  }else if(s==='其他问题'){
+    fr.classList.add('hidden'); rs.classList.add('hidden'); sw.classList.add('hidden'); st.classList.add('hidden'); rc.classList.add('hidden'); ot.classList.remove('hidden');
+  }else{
+    fr.classList.add('hidden'); rs.classList.add('hidden'); sw.classList.add('hidden'); st.classList.add('hidden'); rc.classList.add('hidden'); ot.classList.add('hidden');
+  }
+}
+function isTicketValid(silent){
+  var s=document.getElementById('situation').value.trim();
+  if(!s) return false;
+  if(s==='管道问题'){
+    if(!document.getElementById('faultReason').value.trim()) return false;
+    if(!document.getElementById('repairSituation').value.trim()) return false;
+    if(document.getElementById('isStopWater').value==='是'){
+      if(!document.getElementById('stopWaterTime').value) return false;
+      if(!document.getElementById('recoverWaterTime').value) return false;
+    }
+  }else if(s==='其他问题'){
+    if(!document.getElementById('otherSituation').value.trim()) return false;
+  }
+  if(!document.getElementById('contact').value.trim()) return false;
+  if(!document.getElementById('contactDateTime').value) return false;
+  if(!document.getElementById('phone').value.trim()) return false;
+  if(!document.getElementById('faceToFace').value) return false;
+  if(!document.getElementById('satisfaction').value) return false;
+  if(!document.getElementById('workHead').value.trim()) return false;
+  return true;
+}
+function updateTicketBtn(){
+  var ok=isTicketValid();
+  var b=document.getElementById('genBtn');
+  if(b) b.disabled=!ok;
+  /* 复制/下载死锁：必填没填完或还没生成文本时保持禁用 */
+  var c=document.getElementById('copyBtn');
+  var w=document.getElementById('wordBtn');
+  var hasText = ok && finalText;
+  if(c) c.disabled=!hasText;
+  if(w) w.disabled=!hasText;
+}
+function bindTicketLive(){
+  var ids=['situation','faultReason','repairSituation','isStopWater','stopWaterTime','recoverWaterTime','otherSituation','contact','contactDateTime','phone','faceToFace','satisfaction','workHead','laborCompany'];
+  ids.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){ el.addEventListener('input', updateTicketBtn); el.addEventListener('change', updateTicketBtn); }
+  });
+  /* 时间选择器：原生 datetime-local，无需额外处理 */
+}
+/* 施工员选择弹窗 */
+function showWorkHeadPicker(){
+  var o=document.getElementById('whOverlay');
+  if(o) o.classList.remove('hidden');
+}
+function hideWorkHeadPicker(){
+  var o=document.getElementById('whOverlay');
+  if(o) o.classList.add('hidden');
+}
+function pickWorkHead(el){
+  var name=el.getAttribute('data-name');
+  document.getElementById('workHead').value=name;
+  // 取消其他选中，高亮当前
+  document.querySelectorAll('#whList .wh-chip').forEach(function(c){c.classList.remove('sel');});
+  el.classList.add('sel');
+  hideWorkHeadPicker();
+  updateTicketBtn();
+}
+function confirmOtherWorkHead(){
+  var v=document.getElementById('whOther').value.trim();
+  if(!v){ alert('请输入施工员名字'); return; }
+  document.getElementById('workHead').value=v;
+  hideWorkHeadPicker();
+  updateTicketBtn();
+}
+document.addEventListener('DOMContentLoaded', function(){ bindTicketLive(); updateTicketBtn(); });
+// keep toggle wrappers to refresh state
+var _origToggleRelated = toggleRelatedItems;
+toggleRelatedItems = function(){ _origToggleRelated(); updateTicketBtn(); };
+var _origToggleStop = toggleStopWaterTime;
+toggleStopWaterTime = function(){ _origToggleStop(); updateTicketBtn(); };
+
+var finalText='';
+function generateResult(){
+  if(!isTicketValid()){ updateTicketBtn(); alert('请先填完所有必填项再生成！'); return; }
+  var situation=document.getElementById('situation').value.trim();
+  var faultReason=document.getElementById('faultReason').value.trim();
+  var repairSituation=document.getElementById('repairSituation').value.trim();
+  var otherSituation=document.getElementById('otherSituation').value.trim();
+  var contact=document.getElementById('contact').value.trim();
+  var contactDateTime=document.getElementById('contactDateTime').value;
+  var phone=document.getElementById('phone').value.trim();
+  var faceToFace=document.getElementById('faceToFace').value;
+  var satisfaction=document.getElementById('satisfaction').value;
+  var workHead=document.getElementById('workHead').value.trim();
+  var laborCompany=document.getElementById('laborCompany').value.trim();
+  var isStopWater=document.getElementById('isStopWater').value;
+  var stopWaterTime=document.getElementById('stopWaterTime').value;
+  var recoverWaterTime=document.getElementById('recoverWaterTime').value;
+  if(!situation){ alert('请选择处理说明（问题类型）！'); return; }
+  if(situation==='管道问题'){
+    if(!faultReason || !repairSituation){ alert('请填写故障原因和维修情况！'); return; }
+    if(isStopWater==='是'){ if(!stopWaterTime){ alert('请填写停水时间！'); return; } if(!recoverWaterTime){ alert('请填写开水时间！'); return; } }
+  }else if(situation==='其他问题'){
+    if(!otherSituation){ alert('请填写其他问题处理说明！'); return; }
+  }
+  if(!contact){ alert('请填写联系人！'); return; }
+  if(!contactDateTime){ alert('请选择联系时间！'); return; }
+  if(!phone){ alert('请填写联系电话！'); return; }
+  if(!faceToFace){ alert('请选择是否面对面！'); return; }
+  if(!satisfaction){ alert('请选择满意度！'); return; }
+  if(!workHead){ alert('请填写施工员名字！'); return; }
+  var stopWaterStr='';
+  if(situation==='管道问题' && isStopWater==='是'){
+    stopWaterStr='\n是否停水：'+isStopWater+'\n停水时间：'+stopWaterTime.replace('T',' ')+'\n开水时间：'+recoverWaterTime.replace('T',' ');
+  }else if(situation==='管道问题'){
+    stopWaterStr='\n是否停水：'+isStopWater;
+  }
+  var head = situation==='管道问题' ? '\n故障原因：'+faultReason+'\n维修情况：'+repairSituation : '\n处理说明：'+otherSituation;
+  finalText = head + '\n联系人：'+contact+'\n联系时间：'+contactDateTime.replace('T',' ')+'\n联系电话：'+phone+'\n是否面对面：'+faceToFace+stopWaterStr+'\n满意度：'+satisfaction+'\n施工员：'+workHead+(laborCompany?'\n劳务公司：'+laborCompany:'');
+  // 去掉开头的换行
+  if(finalText.charAt(0)==='\n') finalText=finalText.slice(1);
+  document.getElementById('resultText').innerText=finalText;
+  updateTicketBtn();
+}
+function copyText(){
+  if(!finalText){ alert('请先生成记录！'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(finalText).then(function(){ alert('复制成功！'); }).catch(function(){ fallbackCopy(finalText); });
+  }else{ fallbackCopy(finalText); }
+}
+function fallbackCopy(t){
+  var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); alert('复制成功！'); }catch(e){ alert('复制失败，请手动复制'); } document.body.removeChild(ta);
+}
+function resetForm(){
+  document.getElementById('situation').value='';
+  document.getElementById('faultReason').value='';
+  document.getElementById('repairSituation').value='';
+  document.getElementById('otherSituation').value='';
+  document.getElementById('contact').value='{{ disp }}';
+  var d=new Date(),pad=function(n){return String(n).padStart(2,'0')};
+  document.getElementById('contactDateTime').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  document.getElementById('phone').value='';
+  document.getElementById('faceToFace').value='是';
+  document.getElementById('satisfaction').value='满意';
+  document.getElementById('workHead').value='';
+  document.getElementById('whOther').value='';
+  document.querySelectorAll('#whList .wh-chip').forEach(function(c){c.classList.remove('sel');});
+  document.getElementById('laborCompany').value='';
+  document.getElementById('isStopWater').value='否';
+  document.getElementById('stopWaterTime').value='';
+  document.getElementById('recoverWaterTime').value='';
+  toggleRelatedItems();
+  finalText='';
+  document.getElementById('resultText').innerText='点击【生成记录】按钮，即可生成规范回复文本';
+}
+async function downloadWord(){
+  if(!finalText){ alert('请先生成记录！'); return; }
+  // 后端生成真Word（python-docx），与小站其他导出一致；失败回退前端Blob
+  try{
+    var fd=new FormData();
+    fd.append('text', finalText);
+    var r=await fetch('/ticket-reply/export',{method:'POST', body: fd});
+    if(!r.ok) throw new Error('export failed');
+    var blob=await r.blob();
+    var cd=r.headers.get('Content-Disposition')||'';
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url;
+    // 文件名从后端取
+    var m=cd.match(/filename\*=UTF-8''([^;]+)|filename="?([^"]+)"?/);
+    var fn='工单回复记录.docx';
+    if(m){ try{ fn=decodeURIComponent(m[1]||m[2]||fn);}catch(e){ fn=m[1]||m[2]||fn; } }
+    if(window.SF&&SF.canShare){ URL.revokeObjectURL(url); SF.shareBlob(blob, fn); return; }
+    a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url)},1500);
+  }catch(e){
+    // 回退：前端简易下载
+    var blob2=new Blob([finalText],{type:'text/plain;charset=utf-8'});
+    var url2=URL.createObjectURL(blob2); var a2=document.createElement('a'); a2.href=url2; a2.download='工单回复记录.txt'; document.body.appendChild(a2); a2.click(); a2.remove(); URL.revokeObjectURL(url2);
+    alert('Word服务暂不可用，已为您下载txt版本');
+  }
+}
+</script>
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+/* Keep the designed size when the browser uses automatic text inflation. */
+html, html body {
+  -webkit-text-size-adjust: none !important;
+  text-size-adjust: none !important;
+}
+
+.station-topbar-in {
+  min-height: 52px;
+  height: auto;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.stb-txt .stb-t1, .stb-txt .stb-t2 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cards.station-quick-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.quick-item .quick-label,
+.cards .card-title,
+.cards .card-desc,
+.my-card .row-text,
+.bday-info .bday-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cards .card-desc {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.quick-item .quick-icon { max-width: 100%; }
+.my-card .card-row { flex-wrap: wrap; }
+.my-card .row-text { min-width: 6ch; }
+
+/* Keep the rows even while letting longer descriptions wrap. */
+.cards.leisure-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+.leisure-cards .card {
+  padding-left: 10px;
+  padding-right: 10px;
+  gap: 8px;
+}
+
+#myDetailLayer {
+  position: fixed;
+  z-index: 9991;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--page-bg, #f2f5f9);
+}
+#myDetailLayer:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+#myFrame:not(.show) + #myDetailLayer { display: none; }
+.my-detail-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 6px 14px;
+  padding-top: calc(6px + env(safe-area-inset-top, 0px));
+}
+#myDetailFrame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--page-bg, #f2f5f9);
+}
+
+.station-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  box-sizing: border-box;
+  border: .5px solid rgba(30, 58, 90, .09);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .76);
+  box-shadow: 0 2px 8px rgba(30, 58, 90, .06);
+  color: #2563eb;
+  text-decoration: none;
+  transition: transform .15s ease;
+}
+.station-back-button i {
+  font-size: 18px;
+  line-height: 1;
+}
+.station-back-button:active { transform: scale(.9); }
+.station-back-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+body.dark .station-back-button {
+  background: rgba(30, 41, 59, .94);
+  border-color: rgba(255, 255, 255, .09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  color: #93c5fd;
+}
+.station-standalone-back { margin: 6px 14px; }
+html[data-my-frame] .station-standalone-back { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .station-back-button { transition: none; }
+}

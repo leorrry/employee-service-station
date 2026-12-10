@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:#f6f6f4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f4">
+<script>(function(){try{var m=/[?&]sat=(\d+)/.exec(location.search);if(m){document.documentElement.style.setProperty("--sat",m[1]+"px");}}catch(e){}})();</script>
+<title>{{ cfg.name }} · 科室报表</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='remixicon/remixicon.css') }}">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f6f6f4;color:#111;font-size:15px;line-height:1.55;text-align:left;
+  padding-bottom:104px;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top);padding-top:var(--sat,env(safe-area-inset-top));background:#f6f6f4;
+  border-bottom:1px solid #e6e6e2}
+.top-in{max-width:640px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:10px}
+.top-back{width:34px;height:34px;border-radius:50%;border:1px solid #d8d8d3;background:#fff;
+  display:flex;align-items:center;justify-content:center;color:#111;font-size:17px;text-decoration:none;flex:none}
+.top-t{flex:1;min-width:0}
+.top-t .k{font-size:10.5px;letter-spacing:.22em;color:#8a8a84;font-weight:600}
+.top-t .n{font-size:15.5px;font-weight:700;margin-top:1px}
+
+.hero{padding:24px 0 4px}
+.hero h1{font-size:23px;font-weight:800;letter-spacing:-.015em;margin:0;line-height:1.3}
+.hero .mt{margin-top:11px;display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;padding:3.5px 10px;border-radius:6px;background:#fff;color:#4a4a44;
+  border:1px solid #e2e2dd;white-space:nowrap;font-weight:500}
+.chip.warn{background:#111;color:#fff;border-color:#111;font-weight:600}
+.chip.ok{background:#fff;color:#111;border-color:#111;font-weight:600}
+
+.fold{margin-top:10px}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 15px;background:#fff;border-radius:14px;border:1px solid #ececef;cursor:pointer}
+.fold>summary::-webkit-details-marker{display:none}
+.fold-t{font-size:13px;font-weight:700;color:#3a3a42}
+.fold-n{font-size:11px;color:#9a9aa2;background:#f3f3f6;border-radius:99px;padding:2px 8px}
+.fold-a{margin-left:auto;font-size:18px;color:#b0b0b8;transition:transform .24s ease}
+.fold[open] .fold-a{transform:rotate(180deg)}
+.fold>.list{margin-top:8px}
+.seg{display:flex;align-items:center;gap:12px;margin:27px 0 12px}
+
+/* ===== 进场动效：纯 CSS ===== */
+@keyframes rdIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes rdFade{from{opacity:0}to{opacity:1}}
+@keyframes rdRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero{animation:rdFade .38s ease both}
+.hero h1{animation:rdIn .6s cubic-bezier(.16,1,.3,1) both;animation-delay:.04s}
+.hero .mt{animation:rdIn .5s cubic-bezier(.16,1,.3,1) both;animation-delay:.12s}
+.seg{animation:rdFade .4s ease both}
+.seg .line{transform-origin:left center;animation:rdRule .55s cubic-bezier(.16,1,.3,1) both;animation-delay:.08s}
+.up{animation:rdIn .56s cubic-bezier(.16,1,.3,1) both;animation-delay:.16s}
+.list{animation:rdIn .56s cubic-bezier(.16,1,.3,1) both;animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){
+  .hero,.hero h1,.hero .mt,.seg,.seg .line,.up,.list{animation:none!important}
+}
+.seg .bar{width:3px;height:15px;background:#111;border-radius:2px}
+.seg .t{font-size:13px;font-weight:700;letter-spacing:.14em}
+.seg .line{flex:1;height:1px;background:#e6e6e2}
+.seg .c{font-size:12px;color:#a8a8a2;font-weight:600;flex:none}
+
+/* 上传区 */
+.up{background:#fff;border:1px solid #e8e8e4;border-radius:14px;padding:16px;
+  box-shadow:0 1px 2px rgba(20,20,18,.035)}
+.drop{
+  border:1.5px dashed #cfcfc9;border-radius:11px;padding:26px 16px;text-align:center;
+  background:#fbfbf9;cursor:pointer;transition:border-color .18s,background .18s;
+}
+.drop:active{border-color:#111;background:#f5f5f1}
+.drop i{font-size:30px;color:#a8a8a2;display:block;margin-bottom:8px}
+.drop .t1{font-size:14.5px;font-weight:650;color:#222}
+.drop .t2{font-size:12.5px;color:#8b8b85;margin-top:5px;line-height:1.6}
+.picked{margin-top:12px;display:none}
+.picked.on{display:block}
+.pf{display:flex;align-items:center;gap:9px;padding:9px 11px;background:#f7f7f3;
+  border-radius:8px;margin-bottom:7px;font-size:13px;color:#33332e}
+.pf i{color:#7c7c76;font-size:16px;flex:none}
+.pf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{
+  display:block;width:100%;margin-top:13px;padding:13px;border:none;border-radius:10px;
+  background:#111;color:#fff;font-size:15px;font-weight:700;letter-spacing:.02em;
+  font-family:inherit;cursor:pointer;transition:opacity .18s,transform .18s;
+}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:#fff;color:#3a3a35;border:1px solid #d5d5cf;font-weight:600}
+
+.hint{margin-top:11px;font-size:12.5px;color:#8b8b85;line-height:1.7}
+.hint b{color:#222}
+
+/* 列表 */
+.list{background:#fff;border:1px solid #e8e8e4;border-radius:14px;overflow:hidden}
+.it{display:flex;align-items:center;gap:11px;padding:13px 15px;border-bottom:1px solid #f0f0ec;
+  text-decoration:none;color:inherit}
+.it:last-child{border-bottom:none}
+.it .ic{width:32px;height:32px;border-radius:8px;background:#f4f4f0;display:flex;
+  align-items:center;justify-content:center;color:#5a5a54;font-size:16px;flex:none}
+.it .bd{flex:1;min-width:0}
+.it .nm{font-size:13.8px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .mt2{font-size:11.8px;color:#9a9a94;margin-top:3px;font-variant-numeric:tabular-nums}
+.it .dtag{display:inline-block;padding:0 6px;margin-right:4px;border-radius:5px;background:rgba(10,108,255,.09);color:#0a6cff;font-size:11px;font-weight:600;line-height:1.6;vertical-align:1px}
+.it .dl{font-size:19px;color:#b0b0aa;flex:none}
+/* 2026.11.5 业务方：列表上那个灰眼睛没人认得出来，换成一眼看得懂的下载圆钮，不进预览也能存 */
+.it-dl{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #dedad2;flex:none;
+  display:flex;align-items:center;justify-content:center;color:#1c1c18;font-size:17px;
+  -webkit-tap-highlight-color:transparent}
+.it-dl:active{background:#f0efe8;transform:scale(.94)}
+.empty{padding:26px 16px;text-align:center;color:#9a9a94;font-size:13.5px;line-height:1.7}
+
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(12px);
+  bottom:96px;background:#111;color:#fff;font-size:13.5px;padding:11px 20px;border-radius:10px;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99;
+  max-width:86vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:#fff;
+  border-top:1px solid rgba(17,17,17,.06);
+  box-shadow:0 -8px 26px rgba(17,17,17,.055);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar .inner{max-width:640px;margin:0 auto;display:flex;height:56px}
+.tabbar a{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;text-decoration:none;color:#ababa5;position:relative;
+  font-size:10px;letter-spacing:.09em;font-weight:500;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .26s ease;
+}
+.tabbar a i{font-size:20px;line-height:1;transition:transform .32s cubic-bezier(.16,1,.3,1)}
+.tabbar a.on{color:#0a0a0a}
+.tabbar a.on span{font-weight:700;letter-spacing:.11em}
+.tabbar a.on i{transform:translateY(-1px) scale(1.04)}
+
+/* ===== 深度推进 · 进场（纯 CSS，不依赖 JS）===== */
+  background-image:linear-gradient(rgba(255,255,255,.50) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.50) 1px,transparent 1px);
+  background-size:40px 40px;transform-origin:50% 45%;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 30%,transparent 74%);
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 30%,transparent 74%);
+  animation:dvGrid .74s cubic-bezier(.16,1,.3,1) .05s both}
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25) 12%,#fff 50%,rgba(255,255,255,.25) 88%,transparent);
+  box-shadow:0 0 34px 12px rgba(255,255,255,.9),0 0 90px 26px rgba(255,255,255,.45);
+  animation:dvScan .82s cubic-bezier(.33,0,.2,1) .10s both}
+@keyframes dvLeave{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,-10px,0)}}
+@keyframes dvIn{0%{opacity:0;transform:translate3d(0,26px,0)}50%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
+
+
+@media (prefers-reduced-motion: reduce){
+}
+
+}
+body.dv-leaving .wrap,body.dv-leaving .top{animation:dvLeave .30s ease both}
+@media (prefers-reduced-motion:reduce){body.dv-leaving .wrap,body.dv-leaving .top{animation:none!important}}
+
+/* 新页面直接清晰出现：黑幕/网格/扫描全部停用 */
+
+@keyframes kTop{from{opacity:0;transform:translate3d(0,-12px,0)}to{opacity:1;transform:none}}
+@keyframes kRise{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+@keyframes kSweep{0%{transform:translate3d(-100%,0,0);opacity:0}12%{opacity:1}78%{opacity:1}100%{transform:translate3d(100%,0,0);opacity:0}}
+.top-in{animation:kTop .44s cubic-bezier(.16,1,.3,1) both}
+.wrap>*{animation:kRise .46s cubic-bezier(.16,1,.3,1) both}
+.wrap>*:nth-child(1){animation-delay:.04s}
+.wrap>*:nth-child(2){animation-delay:.09s}
+.wrap>*:nth-child(3){animation-delay:.14s}
+.wrap>*:nth-child(4){animation-delay:.19s}
+.wrap>*:nth-child(5){animation-delay:.24s}
+.wrap>*:nth-child(n+6){animation-delay:.28s}
+.top{position:relative;overflow:hidden}
+.top::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9) 50%,rgba(255,255,255,0));
+  animation:kSweep .60s cubic-bezier(.3,0,.2,1) .05s both;
+}
+@media (prefers-reduced-motion:reduce){
+}
+
+body{transition:opacity .18s ease,filter .18s ease}
+
+/* ===== 2026.11.5 文件在线预览 ===== */
+.pv{position:fixed;top:0;left:0;right:0;bottom:var(--navh,0px);z-index:9000;display:none}
+.pv.on{display:block}
+.pv-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(12,12,14,.42)}
+.pv-panel{position:absolute;left:0;right:0;top:0;bottom:0;background:#f6f6f4;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top);padding-top:var(--sat,env(safe-area-inset-top));animation:pvIn .22s ease-out}
+@keyframes pvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pv-top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #e6e6ea;flex:none}
+.pv-name{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-btn{width:34px;height:34px;border-radius:50%;border:1px solid #d8d8d3;background:#fff;color:#111;font-size:16px;
+  display:flex;align-items:center;justify-content:center;flex:none;padding:0;line-height:1}
+.pv-btn:active{background:#f0f0ee}
+/* 2026.11.5 业务方：下载按钮太小没人找得到。挪到底部做通栏大按钮，顺手按能力换文案。
+   再改：贴屏幕底边容易被当成跟底栏长一块，往上抬 16px，看着是"浮在底栏之上" */
+.pv-foot{flex:none;padding:10px 14px 16px;background:#fff;border-top:1px solid #e6e6ea;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  padding-bottom:calc(16px + var(--sab,env(safe-area-inset-bottom)))}
+/* 2026.11.20 iframe 内弹层底边贴着父页底栏，按钮再留 14px 呼吸 */
+html.inframe .pv-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  padding-bottom:calc(10px + var(--sab,env(safe-area-inset-bottom)))}
+.pv-dl{width:100%;height:50px;border-radius:14px;border:none;background:#111;color:#fff;
+  font-size:15.5px;font-weight:600;font-family:inherit;letter-spacing:.02em;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;
+  box-shadow:0 2px 10px rgba(17,17,17,.18)}
+.pv-dl:active{opacity:.8;transform:scale(.985)}
+.pv-dl i{font-size:19px;line-height:1}
+.pv-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.pv-msg{text-align:center;color:#8a8a84;font-size:13px;padding:64px 20px;line-height:2}
+.pv-tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px;padding-bottom:2px}
+.pv-tabs::-webkit-scrollbar{display:none}
+.pv-tab{font-size:12.5px;padding:5px 13px;border-radius:14px;border:1px solid #d8d8d3;background:#fff;color:#4a4a44;
+  white-space:nowrap;flex:none}
+.pv-tab.on{background:#111;color:#fff;border-color:#111;font-weight:600}
+.pv-tip{font-size:11.5px;color:#8a8a84;text-align:center;margin:-2px 0 8px}
+.pv-xl{background:#fff;border:1px solid #e6e6ea;border-radius:10px;overflow:auto;-webkit-overflow-scrolling:touch}
+.pv-xl table{border-collapse:collapse;font-size:12px;color:#111}
+.pv-xl td,.pv-xl th{border:1px solid #e6e6ea;padding:4px 8px;white-space:nowrap;vertical-align:top;
+  font-variant-numeric:tabular-nums;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.pv-doc{background:#fff;border:1px solid #e6e6ea;border-radius:10px;padding:18px 15px;font-size:14px;
+  line-height:1.75;color:#111;word-break:break-word}
+.pv-doc h1,.pv-doc h2,.pv-doc h3,.pv-doc h4{margin:1em 0 .5em;font-size:1.06em;font-weight:700;line-height:1.45}
+.pv-doc h1{font-size:1.16em}
+.pv-doc p{margin:.55em 0}
+.pv-doc ul,.pv-doc ol{margin:.55em 0;padding-left:1.3em}
+.pv-doc table{border-collapse:collapse;width:100%;font-size:12.5px;margin:.7em 0}
+.pv-doc td,.pv-doc th{border:1px solid #e0e0dc;padding:5px 7px;vertical-align:top}
+.pv-doc img{max-width:100%;height:auto}
+/* ===== 2026.11.11 夜间模式（业务方：报表和舆情页面夜间模式不生效）===== */
+body.dark{background:#0f172a;color:#e2e8f0}
+body.dark .top{background:#141821;border-bottom-color:#2a3341}
+body.dark .top::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.14) 50%,rgba(255,255,255,0))}
+body.dark .top-back{background:#1f2733;border-color:#2f3947;color:#e2e8f0}
+body.dark .top-t .k{color:#7c8ba0}
+body.dark .top-t .n{color:#e2e8f0}
+body.dark .hero h1{color:#f1f5f9}
+body.dark .chip{background:#1a2029;border-color:#2a3341;color:#b6c2d1}
+body.dark .chip.warn{background:#2563eb;border-color:#2563eb;color:#fff}
+body.dark .chip.ok{background:transparent;border-color:#4b5563;color:#e2e8f0}
+body.dark .fold>summary{background:#1a2029;border-color:#2a3341}
+body.dark .fold-t{color:#cbd5e1}
+body.dark .fold-n{background:#222a35;color:#8595a8}
+body.dark .fold-a{color:#64748b}
+body.dark .seg .bar{background:#e2e8f0}
+body.dark .seg .t{color:#cbd5e1}
+body.dark .seg .line{background:#2a3341}
+body.dark .seg .c{color:#7c8ba0}
+body.dark .up{background:#1a2029;border-color:#2a3341;box-shadow:none}
+body.dark .drop{background:#151b24;border-color:#334052}
+body.dark .drop:active{background:#1c2430;border-color:#60a5fa}
+body.dark .drop i{color:#64748b}
+body.dark .drop .t1{color:#e2e8f0}
+body.dark .drop .t2{color:#8595a8}
+body.dark .pf{background:#222a35;color:#cbd5e1}
+body.dark .pf i{color:#8595a8}
+body.dark .btn{background:#2563eb;color:#fff}
+body.dark .btn:disabled{opacity:.55}
+body.dark .btn.ghost{background:#1a2029;color:#cbd5e1;border-color:#334052}
+body.dark .hint{color:#8595a8}
+body.dark .hint b{color:#e2e8f0}
+body.dark .list{background:#1a2029;border-color:#2a3341}
+body.dark .it{border-bottom-color:#222a35}
+body.dark .it .ic{background:#222a35;color:#94a3b8}
+body.dark .it .nm{color:#e2e8f0}
+body.dark .it .mt2{color:#8595a8}
+body.dark .it .dtag{background:rgba(96,165,250,.16);color:#93c5fd}
+body.dark .it .dl{color:#64748b}
+body.dark .it-dl{background:#1f2733;border-color:#334052;color:#e2e8f0}
+body.dark .it-dl:active{background:#2a3341}
+body.dark .empty{color:#7c8ba0}
+body.dark .toast{background:#e2e8f0;color:#0f172a}
+body.dark .tabbar{background:#141821;border-top-color:rgba(255,255,255,.07);box-shadow:0 -8px 26px rgba(0,0,0,.4)}
+body.dark .tabbar a{color:#64748b}
+body.dark .tabbar a.on{color:#e2e8f0}
+body.dark .pv-bg{background:rgba(0,0,0,.62)}
+body.dark .pv-panel{background:#0f172a}
+body.dark .pv-top{background:#141821;border-bottom-color:#2a3341}
+body.dark .pv-name{color:#e2e8f0}
+body.dark .pv-btn{background:#1f2733;border-color:#334052;color:#e2e8f0}
+body.dark .pv-btn:active{background:#2a3341}
+body.dark .pv-foot{background:#141821;border-top-color:#2a3341}
+body.dark .pv-dl{background:#2563eb;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+body.dark .pv-msg{color:#8595a8}
+body.dark .pv-tab{background:#1a2029;border-color:#334052;color:#b6c2d1}
+body.dark .pv-tab.on{background:#2563eb;color:#fff;border-color:#2563eb}
+body.dark .pv-tip{color:#7c8ba0}
+body.dark .pv-xl{background:#1a2029;border-color:#2a3341}
+body.dark .pv-xl table{color:#e2e8f0}
+body.dark .pv-xl td,body.dark .pv-xl th{border-color:#334052}
+body.dark .pv-doc{background:#1a2029;border-color:#2a3341;color:#e2e8f0}
+body.dark .pv-doc td,body.dark .pv-doc th{border-color:#334052}
+/* 行内动态生成的两处：文件大小文字 + 分享 toast */
+.pf-sz{font-style:normal;color:#9a9a94;font-size:11.5px}
+body.dark .pf-sz{color:#7c8ba0}
+body.dark #sfToast{background:rgba(226,232,240,.97)!important;color:#0f172a!important}
+body.dark .pv-doc p[style]{color:#8595a8!important}
+</style>
+</head>
+<body>
+<script>
+/* 夜间模式：首帧判定，防闪白；iframe 里跟随父页 */
+(function(){try{
+  var inFrame=false; try{inFrame=window.self!==window.top;}catch(e){}
+  var dark=false;
+  if(inFrame){ try{dark=window.top.document.body.classList.contains('dark');}catch(e){} }
+  else{
+    var d=null; try{d=JSON.parse(localStorage.getItem('dark_mode')||'null');}catch(e){}
+    var t=new Date(),
+        s=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),
+        h=t.getHours();
+    dark=(d&&d.date===s)?!!d.dark:(h>=18||h<6);
+  }
+  function paint(on){
+    document.documentElement.style.background = on?'#0f172a':'#f6f6f4';
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content', on?'#0f172a':'#f6f6f4');
+  }
+  if(dark){document.body.classList.add('dark');paint(true);}
+  if(inFrame){
+    document.documentElement.classList.add('inframe');
+    /* 2026.11.20 底栏在父页(z-index 200005)，iframe 内弹层永远盖不过它；
+       实测父页 #unav 真实高度，写成 --navh，让预览弹层底边正好落在底栏上沿 */
+    function _syncNavH(){
+      try{
+        var nv=window.top.document.getElementById('unav');
+        var h=nv?nv.getBoundingClientRect().height:0;
+        document.documentElement.style.setProperty('--navh',(h>0?(h+1):0)+'px');
+      }catch(e){}
+    }
+    _syncNavH();
+    window.addEventListener('resize',_syncNavH);
+    window.addEventListener('orientationchange',_syncNavH);
+    setTimeout(_syncNavH,300);
+    window.addEventListener('message',function(e){
+      if(!e.data||e.data.cmd!=='themeSync')return;
+      if(e.data.dark){document.body.classList.add('dark');paint(true);}
+      else{document.body.classList.remove('dark');paint(false);}
+    });
+  }
+}catch(e){}})();
+</script>
+
+<div class="top">
+  <div class="top-in">
+    <a class="top-back" href="/reports"><i class="ri-arrow-left-line"></i></a>
+    <div class="top-t">
+      <div class="k">REPORT</div>
+      <div class="n">{{ cfg.short }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>{{ cfg.name }}</h1>
+    <div class="mt">
+      <span class="chip warn">{{ cfg.deadline }}</span>
+      <span class="chip">{{ st.period_name }}</span>
+      {% if st.done %}<span class="chip ok">已上报</span>{% endif %}
+    </div>
+  </div>
+
+  {% if samples %}
+  <div class="seg"><div class="bar"></div><div class="t">样表下载</div><div class="line"></div></div>
+  <div class="list">
+    {% for s in samples %}
+    <a class="it" onclick="return openPreview(event, this)" href="/reports/sample/{{ code }}/{{ s }}">
+      <div class="ic"><i class="ri-file-text-line"></i></div>
+      <div class="bd">
+        <div class="nm">{{ s }}</div>
+        <div class="mt2">点击下载空白样表</div>
+      </div>
+      <span class="it-dl" onclick="event.preventDefault();event.stopPropagation();return dlDirect(this)"><i class="ri-download-2-line"></i></span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="seg"><div class="bar"></div><div class="t">样表下载</div><div class="line"></div></div>
+  <div class="list"><div class="empty">这张表暂时没有空白样表<br>按以往的格式做就行</div></div>
+  {% endif %}
+
+  {# 2026.11.27 业务方定：只读领导不上传，上传区整块不渲染 #}
+  {% if can_upload %}
+  {% if st.open is defined and not st.open and not is_admin %}
+  <div class="seg"><div class="bar"></div><div class="t">上传做好的表</div><div class="line"></div></div>
+  <div class="list"><div class="empty">{% if open_hint %}{{ open_hint }}<br>到时候再来交{% else %}还没到开放时间<br>{{ cfg.deadline }}截止，到时候再来交{% endif %}</div></div>
+  {% else %}
+  <div class="seg"><div class="bar"></div><div class="t">上传做好的表</div><div class="line"></div></div>
+  <div class="up">
+    <div class="drop" id="drop">
+      <i class="ri-upload-2-line"></i>
+      <div class="t1">点击选择文件</div>
+      <div class="t2">Word / Excel 文件<br>可一次选多个</div>
+    </div>
+    <input type="file" id="file" multiple accept=".xls,.xlsx,.doc,.docx" style="display:none">
+    <div class="picked" id="picked"></div>
+    <button class="btn" id="submit" disabled>上传</button>
+    {% if cfg.allow_none %}
+    <button class="btn ghost" id="nonebtn" style="margin-top:9px">本科室本月无此项</button>
+    {% endif %}
+    <div class="hint">
+      传上来直接归档到综合部对应文件夹，不用在网页上填表。<br>
+      <b>文件内容不会被改动</b>，只去掉 (1)(2) 这类副本后缀。
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  {% if current %}
+  <div class="seg"><div class="bar"></div><div class="t">{% if is_admin %}本期已收到（各科室 {{ current|length }}）{% else %}本期本科室已交（{{ current|length }}）{% endif %}</div><div class="line"></div></div>
+  <div class="list">
+    {% for f in current %}
+    <a class="it" onclick="return openPreview(event, this)" href="{% if f.id %}/reports/dlup/{{ f.id }}{% else %}/reports/dl/{{ code }}?rel={{ f.rel|urlencode }}{% endif %}">
+      <div class="ic"><i class="ri-file-line"></i></div>
+      <div class="bd">
+        <div class="nm">{{ f.name }}</div>
+        <div class="mt2">{% if f.dept %}<span class="dtag">{{ f.dept }}</span>{% endif %}{% if f.status == 'filed' or f.status == 'archived' %}已归档{% elif f.status in ['failed', 'error'] %}归档失败{% else %}待归档{% endif %}{% if f.at %} · {{ f.at }}{% endif %}</div>
+      </div>
+      <span class="it-dl" onclick="event.preventDefault();event.stopPropagation();return dlDirect(this)"><i class="ri-download-2-line"></i></span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if groups %}
+  {# 2026.11.27 业务方定：所有归档组一律默认折叠，统一成「各管道科完工工程统计表」的样子，
+     不再按「本月平铺 / 往月折叠」分两种形态 #}
+  {% for g in groups %}
+  <details class="fold">
+    <summary>
+      <span class="fold-t">{{ g.name }}</span>
+      <span class="fold-n">{{ g.n }} 个</span>
+      <i class="ri-arrow-down-s-line fold-a"></i>
+    </summary>
+    <div class="list">
+      {% for f in g.files %}
+      <a class="it" onclick="return openPreview(event, this)" href="/reports/dl/{{ code }}?rel={{ f.rel|urlencode }}">
+        <div class="ic"><i class="ri-file-line"></i></div>
+        <div class="bd">
+          <div class="nm">{{ f.name }}</div>
+          <div class="mt2">{% if f.dept %}<span class="dtag">{{ f.dept }}</span>{% endif %}{{ f.mtime }}</div>
+        </div>
+        <span class="it-dl" onclick="event.preventDefault();event.stopPropagation();return dlDirect(this)"><i class="ri-download-2-line"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+  {% else %}
+  <div class="seg"><div class="bar"></div><div class="t">{% if is_admin %}全部往期归档{% else %}本科室往期已交{% endif %}</div><div class="line"></div></div>
+  <div class="list"><div class="empty">还没有往期记录<br>上传后会自动存档到这里</div></div>
+  {% endif %}
+
+</div>
+
+<div class="pv" id="pv">
+  <div class="pv-bg" onclick="closePreview()"></div>
+  <div class="pv-panel">
+    <div class="pv-top">
+      <div class="pv-name" id="pvName"></div>
+      <button class="pv-btn" onclick="closePreview()" aria-label="关闭"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
+    <div class="pv-foot">
+      <button class="pv-dl" id="pvDl" onclick="pvShare()"><i class="ri-download-2-line"></i>下载到手机</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="tabbar">
+  <div class="inner">
+    <a href="/"><i class="ri-home-5-line"></i><span>首页</span></a>
+    <a href="/reports" class="on"><i class="ri-bar-chart-fill"></i><span>报表</span></a>
+    <a href="/my"><i class="ri-user-3-line"></i><span>我的</span></a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var code = {{ code|tojson }};
+  var inp = document.getElementById('file');
+  var drop = document.getElementById('drop');
+  var picked = document.getElementById('picked');
+  var submit = document.getElementById('submit');
+  var toast = document.getElementById('toast');
+  var files = [];
+
+  function show(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    setTimeout(function(){ toast.classList.remove('on'); }, 2400);
+  }
+  function human(n){
+    if(n < 1024) return n + ' B';
+    if(n < 1048576) return (n/1024).toFixed(1) + ' KB';
+    return (n/1048576).toFixed(1) + ' MB';
+  }
+  function icon(name){
+    var e = (name.split('.').pop() || '').toLowerCase();
+    if(e === 'xls' || e === 'xlsx') return 'ri-file-excel-2-line';
+    if(e === 'doc' || e === 'docx') return 'ri-file-text-line';
+    if(e === 'pdf') return 'ri-file-pdf-line';
+    if(['png','jpg','jpeg'].indexOf(e) >= 0) return 'ri-image-line';
+    return 'ri-file-line';
+  }
+  function render(){
+    if(!files.length){ picked.classList.remove('on'); submit.disabled = true; picked.innerHTML=''; return; }
+    picked.classList.add('on');
+    picked.innerHTML = files.map(function(f){
+      return '<div class="pf"><i class="'+icon(f.name)+'"></i><span>'+f.name+'</span>'+
+             '<em class="pf-sz">'+human(f.size)+'</em></div>';
+    }).join('');
+    submit.disabled = false;
+  }
+
+  function okExt(name){
+    var e = (name.split('.').pop() || '').toLowerCase();
+    return e === 'doc' || e === 'docx' || e === 'xls' || e === 'xlsx';
+  }
+  drop.addEventListener('click', function(){ inp.click(); });
+  inp.addEventListener('change', function(){
+    var add = Array.prototype.slice.call(inp.files);
+    inp.value = '';
+    var good = [], bad = 0;
+    add.forEach(function(f){ if(okExt(f.name)) good.push(f); else bad++; });
+    if(bad) show('只能传 Word 或 Excel，已跳过 ' + bad + ' 个');
+    files = files.concat(good);
+    render();
+  });
+
+  var uploadResult = document.createElement('p');
+  uploadResult.setAttribute('role', 'status');
+  uploadResult.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin-top:10px';
+  submit.after(uploadResult);
+  submit.addEventListener('click', function(){
+    if(!files.length) return;
+    var fd = new FormData();
+    fd.append('code', code);
+    files.forEach(function(f){ fd.append('files', f, f.name); });
+    submit.disabled = true;
+    submit.textContent = '上传中…';
+    fetch('/api/reports/upload', {method:'POST', body:fd, credentials:'same-origin'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (Array.isArray(d.failed) && d.failed.length) {
+          uploadResult.textContent = d.msg || '部分文件未上传，请核对后重选';
+          files = []; inp.value = "";
+          render();
+          submit.textContent = '上传';
+          return;
+        }
+        uploadResult.textContent = '';
+        if(d.ok){
+          show(d.msg);
+          setTimeout(function(){ location.reload(); }, 900);
+        } else {
+          show(d.msg || '上传失败');
+          submit.disabled = false;
+          submit.textContent = '上传';
+        }
+      })
+      .catch(function(){
+        show('网络不通，稍后再试');
+        submit.disabled = false;
+        submit.textContent = '上传';
+      });
+  });
+
+  var nb = document.getElementById('nonebtn');
+  if(nb){
+    nb.addEventListener('click', function(){
+      if(!confirm('确认本科室本月没有这项业务？')) return;
+      var fd = new FormData();
+      fd.append('code', code);
+      nb.disabled = true;
+      fetch('/api/reports/none', {method:'POST', body:fd, credentials:'same-origin'})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          show(d.msg || '已标记');
+          if(d.ok) setTimeout(function(){ location.reload(); }, 800);
+          else nb.disabled = false;
+        })
+        .catch(function(){ show('网络不通'); nb.disabled = false; });
+    });
+  }
+})();
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  window.addEventListener('message', function(e){
+    if(!e.data) return;
+    if(e.data.type==='rm:sat'){
+      var t=parseInt(e.data.top||0,10)||0;
+      root.style.setProperty('--sat', t+'px');
+    }
+  });
+  if(window.parent!==window){
+    try{ window.parent.postMessage({type:'rm:hello'},'*'); }catch(e){}
+    document.addEventListener('click', function(e){
+      var el=e.target;
+      while(el && el!==document.body){
+        if(el.tagName==='A' && el.getAttribute('href')==='/'){
+          e.preventDefault();
+          window.parent.postMessage({type:'rm:home'}, '*');
+          return;
+        }
+        el=el.parentNode;
+      }
+    }, true);
+  }
+})();
+</script>
+
+<script>
+// 下载改「另开窗口」：文件页关掉后本页还停在报表详情，不会退不回来（同大桶水导出）
+/* 2026.11.4 文件分享
+   iOS Safari / 安卓 Chrome 支持 Web Share 分享文件，点一下直接弹系统面板
+   （微信、钉钉、存储到文件都在里面），不用先进预览页再找路回来。
+   微信内置浏览器（X5）没实现 Web Share，自动退回原来的另开窗口下载。 */
+var CAN_SHARE_FILES = (function(){
+  try {
+    var f = new File([new Uint8Array([37,80,68,70])], 't.pdf', {type:'application/pdf'});
+    return !!((navigator.canShare && navigator.canShare({files:[f]})) &&
+              /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+  } catch (e) { return false; }
+})();
+
+var _shareCache = {};
+
+function _toast(msg){
+  var el = document.getElementById('sfToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sfToast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);' +
+      'background:rgba(20,20,24,.92);color:#fff;font-size:13px;line-height:1.4;' +
+      'padding:9px 16px;border-radius:20px;z-index:9999;max-width:80%;text-align:center;' +
+      'opacity:0;transition:opacity .2s;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.style.opacity = '0'; }, 2200);
+}
+
+/* 2026.11.5 业务方朋友（安卓）：预览后点下载提示「分享失败」。
+   根因是分享时把 MIME 硬写成 application/octet-stream，安卓 Chrome 拒收这种类型；
+   iOS 宽容所以只在安卓暴露。改成按扩展名给真实 MIME，分享前用 canShare 再确认一次，
+   不行就老老实实下载，别让用户卡在「分享失败」上。 */
+var _MIME = {
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pdf: 'application/pdf',
+  csv: 'text/csv',
+  txt: 'text/plain'
+};
+function _mimeOf(name){
+  var m = /\.([A-Za-z0-9]+)\s*$/.exec(name || '');
+  var ext = m ? m[1].toLowerCase() : '';
+  return _MIME[ext] || 'application/octet-stream';
+}
+
+function _saveBlob(blob, name){
+  try {
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = name || 'file';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try { document.body.removeChild(a); URL.revokeObjectURL(u); } catch (e) {}
+    }, 3000);
+    return true;
+  } catch (e) { return false; }
+}
+
+function _doShare(o){
+  var tp = o.type || _mimeOf(o.name);
+  var f = null;
+  try { f = new File([o.blob], o.name, {type: tp}); } catch (eF) { f = null; }
+  /* canShare 探测时用的是 pdf，不能拿那个结论套到 xlsx 头上，必须用真实文件再问一次 */
+  if (!f || !(navigator.canShare && navigator.canShare({files:[f]}))) {
+    if (_saveBlob(o.blob, o.name)) _toast('这个格式不能直接分享，已下载到手机');
+    else _openRaw(_pvCur ? _pvCur.url : '');
+    return;
+  }
+  try {
+    var p = navigator.share({files:[f], title: o.name});
+    if (p && p.catch) p.catch(function(err){
+      if (err && err.name === 'AbortError') return;          /* 用户自己取消，不算失败 */
+      if (err && err.name === 'NotAllowedError') { _toast('文件已就绪，再点一次'); return; }
+      if (_saveBlob(o.blob, o.name)) _toast('已改为下载到手机');
+      else _toast('这个文件发不出去，点下面的按钮存手机');
+    });
+  } catch (e) {
+    if (_saveBlob(o.blob, o.name)) _toast('已改为下载到手机');
+    else _toast('这个文件发不出去，点下面的按钮存手机');
+  }
+}
+
+function _openRaw(url){
+  var w = null;
+  try { w = (window.top || window).open(url, '_blank'); } catch (e) { w = null; }
+  if (!w) window.location.href = url;
+}
+
+function _shareFile(url, name){
+  var hit = _shareCache[url];
+  if (hit && hit.blob) { _doShare(hit); return; }            /* 第二次点击：不 await，手势还在 */
+  _toast('正在准备文件…');
+  fetch(url, {credentials:'same-origin'}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var cd = r.headers.get('Content-Disposition') || '';
+    var mt = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
+    var fn = name || '';
+    if (!fn) { try { fn = mt ? decodeURIComponent(mt[1]) : ''; } catch (e) { fn = ''; } }
+    if (!fn) fn = (url.split('/').pop() || 'file').split('?')[0];
+    var ct = r.headers.get('Content-Type') || '';
+    return r.blob().then(function(b){ return {blob: b, name: fn, type: ct || b.type}; });
+  }).then(function(o){
+    _shareCache[url] = o;
+    if (navigator.userActivation && navigator.userActivation.isActive === false) {
+      _toast('文件已就绪，再点一次');                         /* 手势过期，给个明白话 */
+      return;
+    }
+    _doShare(o);
+  }).catch(function(){
+    _toast('改为直接打开');
+    _openRaw(url);
+  });
+}
+
+/* 列表里那个下载钮：不进预览，直接走分享/下载 */
+function dlDirect(el){
+  var a = el && el.closest ? el.closest('a.it') : null;
+  if (!a) return false;
+  var url = a.getAttribute('href') || '';
+  var nmEl = a.querySelector('.nm');
+  var nm = nmEl ? nmEl.textContent.trim() : '';
+  if (!url) return false;
+  if (CAN_SHARE_FILES) { _shareFile(url, nm); }
+  else { _openRaw(url); }
+  return false;
+}
+
+function openFile(url, name){
+  if (CAN_SHARE_FILES) { _shareFile(url, name); return false; }
+  _openRaw(url);
+  return false;
+}
+
+/* ===== 2026.11.5 文件在线预览（Word / Excel 在手机上直接看，不下载） =====
+   解析全在浏览器里做，文件只从本站取，不经过任何第三方；
+   两个解析库按需加载，第一次点预览才拉，不拖慢页面。 */
+var PV_VER = '20261105';
+var PV_LIB = {
+  xls : '/static/preview/xlsx.full.min.js?v=' + PV_VER,
+  docx: '/static/preview/mammoth.browser.min.js?v=' + PV_VER
+};
+var _pvCache = {}, _pvCur = null;
+
+function _pvLoadLib(url){
+  return new Promise(function(res, rej){
+    if (url.indexOf('xlsx') > -1 && window.XLSX) return res();
+    if (url.indexOf('mammoth') > -1 && window.mammoth) return res();
+    var s = document.createElement('script');
+    s.src = url;
+    s.onload = function(){ res(); };
+    s.onerror = function(){ rej(new Error('lib load fail')); };
+    document.head.appendChild(s);
+  });
+}
+
+function openPreview(ev, el){
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var nameEl = el.querySelector('.nm');
+  var name = nameEl ? nameEl.textContent.trim() : '';
+  pvOpen(el.getAttribute('href'), name);
+  return false;
+}
+
+/* 底部大按钮文案跟着能力走：能分享就说"分享"，不能就老老实实写"下载"。
+   用真实文件探 canShare，别拿 pdf 的结论套到 Excel 头上。 */
+function _pvSyncFoot(){
+  var b = document.getElementById('pvDl');
+  if (!b) return;
+  var can = false;
+  var buf = _pvCur ? _pvCache[_pvCur.url] : null;
+  if (buf && navigator.canShare){
+    try {
+      can = navigator.canShare({files: [new File([buf], _pvCur.name, {type: _mimeOf(_pvCur.name)})]});
+    } catch (e) { can = false; }
+  } else if (!buf && CAN_SHARE_FILES){
+    can = true;                                  /* 还没加载完，先按平台能力乐观显示 */
+  }
+  b.innerHTML = can
+    ? '<i class="ri-send-plane-fill"></i>分享 / 保存到手机'
+    : '<i class="ri-download-2-line"></i>下载到手机';
+}
+
+function pvOpen(url, name){
+  _pvCur = {url: url, name: name || '文件'};
+  /* 打开前再量一次底栏高度，防止旋转/键盘后 --navh 过期 */
+  try{
+    if(window.self!==window.top){
+      var _nv=window.top.document.getElementById('unav');
+      var _nh=_nv?_nv.getBoundingClientRect().height:0;
+      document.documentElement.style.setProperty('--navh',(_nh>0?(_nh+1):0)+'px');
+    }
+  }catch(e){}
+  document.getElementById('pv').classList.add('on');
+  document.getElementById('pvName').textContent = _pvCur.name;
+  _pvSyncFoot();
+  var body = document.getElementById('pvBody');
+  body.innerHTML = '<div class="pv-msg">正在打开…</div>';
+
+  var ext = (name || '').split('.').pop().toLowerCase();
+  var isDoc = (ext === 'doc');
+  var kind = (ext === 'xls' || ext === 'xlsx') ? 'xls' : ((ext === 'docx' || isDoc) ? 'docx' : '');
+  if (!kind){
+    body.innerHTML = '<div class="pv-msg">这个格式在线看不了<br><br>点下面的按钮下载</div>';
+    return;
+  }
+  if (_pvCache[url]) { _pvSyncFoot(); _pvRender(kind, _pvCache[url], url); return; }
+
+  fetch(url, {credentials: 'same-origin'}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    if (buf.byteLength > 12 * 1024 * 1024){
+      body.innerHTML = '<div class="pv-msg">文件超过 12MB，手机上看会卡<br><br>点下面的按钮下载</div>';
+      return null;
+    }
+    if (!isDoc) return buf;
+    /* 老版 .doc：先让服务端转成 docx，再交给 mammoth——存量文件也能看，不用重传 */
+    body.innerHTML = '<div class="pv-msg">老版 .doc，正在转成新版…</div>';
+    return fetch('/api/doc2docx', {method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/octet-stream'}, body: buf
+    }).then(function(r2){
+      if (!r2.ok) throw new Error('convert ' + r2.status);
+      return r2.arrayBuffer();
+    });
+  }).then(function(buf){
+    if (!buf) return;
+    _pvCache[url] = buf;
+    if (_pvCur && _pvCur.url === url) { _pvSyncFoot(); _pvRender(kind, buf, url); }
+  }).catch(function(){
+    body.innerHTML = isDoc
+      ? '<div class="pv-msg">这份老版 .doc 转不出来<br><br>点下面的按钮下载，用 Word 打开</div>'
+      : '<div class="pv-msg">打开失败<br><br>网络不好或者文件已归档<br>点下面的按钮下载看看</div>';
+  });
+}
+
+function _pvRender(kind, buf, url){
+  var body = document.getElementById('pvBody');
+  if (kind === 'xls'){
+    body.innerHTML = '<div class="pv-msg">正在解析表格…</div>';
+    _pvLoadLib(PV_LIB.xls).then(function(){
+      var wb = XLSX.read(new Uint8Array(buf), {type: 'array'});
+      var names = wb.SheetNames || [];
+      if (!names.length){ body.innerHTML = '<div class="pv-msg">这个表是空的</div>'; return; }
+      body.innerHTML = '<div class="pv-tabs" id="pvTabs"></div>' +
+        '<div class="pv-tip" id="pvTip" style="display:none">表格比较宽，左右滑动看全</div>' +
+        '<div class="pv-xl" id="pvXl"></div>';
+      var tabs = document.getElementById('pvTabs'), box = document.getElementById('pvXl'),
+          tip = document.getElementById('pvTip');
+      function show(i){
+        var cs = tabs.children;
+        for (var k = 0; k < cs.length; k++) cs[k].className = 'pv-tab' + (k === i ? ' on' : '');
+        var ws = wb.Sheets[names[i]];
+        box.innerHTML = ws ? XLSX.utils.sheet_to_html(ws, {header: '', footer: ''}) : '';
+        box.scrollLeft = 0; box.scrollTop = 0;
+        var tb = box.querySelector('table');
+        tip.style.display = (tb && tb.scrollWidth > box.clientWidth + 8) ? 'block' : 'none';
+      }
+      names.forEach(function(n, i){
+        var b = document.createElement('div');
+        b.className = 'pv-tab';
+        b.textContent = n;
+        b.onclick = function(){ show(i); };
+        tabs.appendChild(b);
+      });
+      if (names.length === 1) tabs.style.display = 'none';
+      show(0);
+    }).catch(function(){
+      body.innerHTML = '<div class="pv-msg">表格解析失败<br><br>点下面的按钮下载</div>';
+    });
+  } else {
+    body.innerHTML = '<div class="pv-msg">正在解析文档…</div>';
+    _pvLoadLib(PV_LIB.docx).then(function(){
+      return mammoth.convertToHtml({arrayBuffer: buf});
+    }).then(function(r){
+      var h = (r && r.value) ? r.value : '';
+      body.innerHTML = '<div class="pv-doc">' + (h || '<p style="color:#8a8a84">这个文档里没有内容</p>') + '</div>';
+      // 中文正文习惯：长段落首行缩进两字；标题、署名这类短行不动
+      var ps = body.querySelectorAll('.pv-doc > p');
+      for (var k = 0; k < ps.length; k++){
+        if (ps[k].textContent.replace(/\s/g, '').length > 50) ps[k].style.textIndent = '2em';
+      }
+    }).catch(function(){
+      body.innerHTML = '<div class="pv-msg">文档解析失败<br><br>点下面的按钮下载</div>';
+    });
+  }
+}
+
+function pvShare(){
+  if (!_pvCur) return;
+  var buf = _pvCache[_pvCur.url];
+  if (buf && CAN_SHARE_FILES){
+    /* 按真实扩展名给 MIME，再用这个文件本身问一次能不能分享——原来硬写 octet-stream，
+       安卓 Chrome 直接拒收，表现就是「分享失败」 */
+    var tp = _mimeOf(_pvCur.name);
+    var f = null;
+    try { f = new File([buf], _pvCur.name, {type: tp}); } catch (e0) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({files: [f]})) {
+      try {
+        var pr = navigator.share({files: [f], title: _pvCur.name});
+        if (pr && pr.catch) pr.catch(function(e){
+          if (e && e.name === 'AbortError') return;
+          /* 分享这条路走不通，直接保存到手机，别再让用户干看着 */
+          if (_saveBlob(buf, _pvCur.name)) _toast('已改为下载到手机');
+          else _shareFile(_pvCur.url, _pvCur.name);
+        });
+        return;
+      } catch (e) {}
+    }
+  }
+  _shareFile(_pvCur.url, _pvCur.name);
+}
+
+function closePreview(){
+  var pv = document.getElementById('pv');
+  if (pv) pv.classList.remove('on');
+  _pvCur = null;
+}
+</script>
+</body>
+</html>

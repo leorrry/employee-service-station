@@ -1,0 +1,57 @@
+/* ===== 职工服务小站 全屏背景 ===== */
+/* 用 ::before 伪元素实现固定全屏背景，滚动时永远全覆盖 */
+
+html {
+    height: 100%;
+    scroll-behavior: smooth;
+}
+
+/* ===== 桌面端：和手机一致 ===== */
+@media (min-width: 768px) {
+    body::before {
+        content: none;
+    }
+    .login-page::before {
+        content: none;
+    }
+}
+
+/* ===== 手机端：浅灰背景（v2.0统一） ===== */
+@media (max-width: 767px) {
+    /* 文字颜色恢复默认 */
+    .header h1,
+    .top h2 {
+        color: #1a1a2e !important;
+    }
+    .header p,
+    .top a {
+        color: #666 !important;
+    }
+    /* 手机端标题居中修正 */
+    .top {
+        position: relative;
+        text-align: center;
+        padding: 0 50px;
+    }
+    .top a {
+        position: absolute;
+        left: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .top h2 {
+        flex: none;
+        display: block;
+    }
+    .footer {
+        color: #94a3b8 !important;
+    }
+    .logout {
+        color: #94a3b8 !important;
+    }
+}
+
+
+/* ===== 子页面淡入（纯opacity，不影响fixed底栏） ===== */
+@keyframes pageFade{from{opacity:0}to{opacity:1}}
+body{animation:pageFade .28s ease-out}

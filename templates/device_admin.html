@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>设备绑定 · 职工服务小站</title>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:#f2f5f9;color:#0f172a;padding:0 0 40px;min-height:100vh;-webkit-text-size-adjust:100%!important;transition:background .35s}
+body.dark{background:#0f172a;color:#e2e8f0}
+.wrap{max-width:680px;margin:0 auto}
+
+/* 页头 */
+.head{padding:calc(50px + var(--sat,0px)) 20px 6px;display:flex;align-items:flex-end;justify-content:space-between}
+.h-title{font-size:29px;font-weight:700;color:#0f172a;letter-spacing:-.6px;line-height:1.15;transition:color .35s}
+body.dark .h-title{color:#f1f5f9}
+.h-sub{margin-top:7px;font-size:12.5px;color:#8e8e93;letter-spacing:.2px;transition:color .35s}
+body.dark .h-sub{color:#64748b}
+.h-sub b{color:#5b52d8;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .h-sub b{color:#a5b4fc}
+.h-ava{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#8b7cff,#4527a0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(91,82,216,.22);margin-bottom:3px}
+
+/* 锁状态 */
+.lockbar{display:flex;align-items:center;gap:9px;margin:13px 16px 0;padding:12px 15px;border-radius:14px;background:rgba(91,82,216,.07);border:1px solid rgba(91,82,216,.13);font-size:12.5px;color:#4c4880;line-height:1.5;transition:background .35s}
+body.dark .lockbar{background:rgba(139,124,255,.09);border-color:rgba(139,124,255,.16);color:#c7c2f5}
+.lockbar i{font-size:17px;color:#5b52d8;flex-shrink:0}
+body.dark .lockbar i{color:#a5b4fc}
+.lockbar b{font-weight:700}
+
+/* 搜索 */
+.searchbox{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.88);border-radius:14px;padding:11px 15px;margin:11px 16px 0;border:.5px solid rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(15,23,42,.045);transition:background .35s,border-color .35s}
+body.dark .searchbox{background:rgba(30,41,59,.88);border-color:rgba(255,255,255,.05)}
+.searchbox i{font-size:16px;color:#b0b8c4;flex-shrink:0}
+.searchbox input{flex:1;border:none;outline:none;background:transparent;font-size:14.5px;font-family:inherit;color:inherit;-webkit-appearance:none}
+.searchbox input::placeholder{color:#b0b8c4}
+.countbar{font-size:11.5px;color:#9aa3af;margin:9px 20px 0;letter-spacing:.2px;transition:color .35s}
+body.dark .countbar{color:#64748b}
+
+/* 设备卡片 */
+.card{background:rgba(255,255,255,.88);border-radius:20px;padding:15px 16px;margin:10px 16px 0;border:.5px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(15,23,42,.055);transition:background .35s,border-color .35s;}
+body.dark .card{background:rgba(30,41,59,.88);border-color:rgba(255,255,255,.05)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who .av{width:38px;height:38px;border-radius:12px;background:rgba(91,82,216,.1);color:#5b52d8;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;transition:background .35s,color .35s}
+body.dark .who .av{background:rgba(139,124,255,.16);color:#c7c2f5}
+.who .nm{min-width:0}
+.who .nm .n{font-size:14.5px;font-weight:600;letter-spacing:.3px;transition:color .35s}
+.who .nm .d{font-size:11.5px;color:#9aa3af;margin-top:3px;transition:color .35s}
+body.dark .who .nm .d{color:#64748b}
+.ubtn{border:1px solid rgba(255,59,48,.16);background:rgba(255,59,48,.055);color:#d93b31;font-size:12px;font-weight:600;padding:6px 13px;border-radius:999px;cursor:pointer;font-family:inherit;letter-spacing:.3px;flex-shrink:0;transition:transform .15s,background .2s,opacity .15s}
+.ubtn:active{transform:scale(.95);background:rgba(255,59,48,.13)}
+.ubtn:disabled{opacity:.45}
+body.dark .ubtn{background:rgba(255,69,58,.12);border-color:rgba(255,69,58,.28);color:#ff8a80}
+.meta{font-size:11.5px;color:#94a0ae;margin-top:11px;line-height:1.75;font-family:ui-monospace,Menlo,monospace;word-break:break-all;letter-spacing:.1px;transition:color .35s}
+body.dark .meta{color:#5b6b80}
+.meta .k{color:#c3cad4;font-family:inherit;margin-right:4px}
+body.dark .meta .k{color:#3f4c60}
+.times{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:6px;font-size:11.5px;color:#94a0ae;transition:color .35s}
+body.dark .times{color:#5b6b80}
+.times span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.times i{font-size:12px;opacity:.75}
+
+/* 科室分组 */
+.dgrp{margin:10px 16px 0}
+.dg-head{display:flex;align-items:center;gap:9px;padding:12px 14px;background:rgba(91,82,216,.055);border-radius:12px;border:0;box-shadow:none;cursor:pointer;transition:background .2s,transform .15s}
+.dg-head:active{transform:scale(.985);background:rgba(91,82,216,.1)}
+body.dark .dg-head{background:rgba(139,124,255,.1);border-color:transparent}
+.dg-name{font-size:13px;font-weight:600;color:#4c4880;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px}
+body.dark .dg-name{color:#c7c2f5}
+.dg-n{font-size:11.5px;color:#8e8e93;flex-shrink:0;display:flex;align-items:baseline;gap:2px;justify-content:flex-end;min-width:50px}
+body.dark .dg-n{color:#64748b}
+.dg-n b{font-size:13px;color:#5b52d8;font-weight:700;min-width:19px;text-align:right;font-variant-numeric:tabular-nums}
+body.dark .dg-n b{color:#a5b4fc}
+.dg-chev{font-size:17px;color:#c0c8d2;flex-shrink:0;transition:transform .22s;line-height:1}
+body.dark .dg-chev{color:#475569}
+.dgrp.open .dg-chev{transform:rotate(180deg)}
+.dg-body{display:none}
+.dgrp.open .dg-body{display:block}
+.dg-body .card{margin:9px 7px 0;border-radius:14px;background:rgba(255,255,255,.72);border:.5px solid rgba(15,23,42,.035);box-shadow:none}
+body.dark .dg-body .card{background:rgba(30,41,59,.6);border-color:rgba(255,255,255,.04)}
+
+/* 展开收起 */
+.acts{display:flex;gap:8px;margin:9px 20px 0}
+.acts button{border:1px solid rgba(91,82,216,.16);background:rgba(91,82,216,.06);color:#5b52d8;font-size:11.5px;font-weight:600;padding:5px 13px;border-radius:999px;cursor:pointer;font-family:inherit;transition:transform .15s,background .2s}
+.acts button:active{transform:scale(.95);background:rgba(91,82,216,.12)}
+body.dark .acts button{background:rgba(139,124,255,.12);border-color:rgba(139,124,255,.2);color:#a5b4fc}
+
+/* 空态 */
+.empty{text-align:center;padding:60px 24px;color:#9aa3af;font-size:13px;line-height:1.9}
+.empty i{font-size:40px;display:block;margin-bottom:14px;color:#cfd6e0}
+body.dark .empty i{color:#334155}
+body.dark .empty{color:#64748b}
+
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(16px);background:rgba(15,23,42,.9);color:#fff;font-size:13.5px;padding:11px 22px;border-radius:999px;opacity:0;transition:all .28s;pointer-events:none;z-index:99;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="h-title">设备绑定</div>
+      <div class="h-sub"><b id="cntTop">{{ items|length }}</b> 台手机已绑定</div>
+    </div>
+    <div class="h-ava"><i class="ri-smartphone-line"></i></div>
+  </div>
+
+  <div class="lockbar">
+    <i class="ri-lock-fill"></i>
+    <div>{% if lock_all %}全员设备锁<b>已开启</b>，每个账号首登即绑死本机{% else %}<b>{{ locked|length }}</b> 个账号受设备锁保护{% endif %}</div>
+  </div>
+
+  <div class="searchbox"><i class="ri-search-line"></i><input id="q" type="search" placeholder="搜姓名 / 科室 / 登录名" autocomplete="off"></div>
+  <div class="countbar" id="cnt"></div>
+
+  {% if dept_groups %}
+  <div class="acts"><button onclick="openAll(1)">全部展开</button><button onclick="openAll(0)">全部收起</button></div>
+  {% endif %}
+
+  {% if items %}
+    {% for g in dept_groups %}
+    <div class="dgrp" data-dept="{{ g.name }}">
+      <div class="dg-head" onclick="toggleG(this.parentNode)">
+        <div class="dg-name">{{ g.name }}</div>
+        <div class="dg-n"><b>{{ g['items']|length }}</b> 台</div>
+        <i class="ri-arrow-down-s-line dg-chev"></i>
+      </div>
+      <div class="dg-body">
+        {% for it in g['items'] %}
+        <div class="card" id="card-{{ it.device_id }}" data-k="{{ it.name }} {{ it.username }} {{ it.dept }}">
+          <div class="row">
+            <div class="who">
+              <div class="av">{{ it.name[0] if it.name else '?' }}</div>
+              <div class="nm">
+                <div class="n">{{ it.name }}</div>
+                <div class="d">{{ it.username }}{% if it.dept %} · {{ it.dept }}{% endif %}</div>
+              </div>
+            </div>
+            <button class="ubtn" onclick="unbind('{{ it.device_id }}','{{ it.name }}',this)">解绑</button>
+          </div>
+          <div class="meta"><span class="k">设备</span>{{ it.short }}</div>
+          <div class="times">
+            <span><i class="ri-calendar-line"></i>绑定 {{ (it.bound_at or '—')[:16] }}</span>
+            <span><i class="ri-time-line"></i>最近 {{ (it.last_seen if it.last_seen!='—' else '—')[:16] }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><i class="ri-smartphone-line"></i>还没有手机被绑定<br>受锁账号首次登录后会出现在这里</div>
+  {% endif %}
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var q=document.getElementById('q'), cnt=document.getElementById('cnt');
+  if(!q) return;
+  function apply(){
+    var v=(q.value||'').trim().toLowerCase(), n=0;
+    document.querySelectorAll('.dgrp').forEach(function(g){
+      var vis=0;
+      g.querySelectorAll('.card').forEach(function(c){
+        var k=(c.getAttribute('data-k')||'').toLowerCase();
+        var show=!v||k.indexOf(v)>=0;
+        c.style.display=show?'':'none';
+        if(show){ vis++; n++; }
+      });
+      g.style.display = vis ? '' : 'none';
+      if(v) g.classList.toggle('open', vis>0);
+    });
+    if(cnt)cnt.textContent = v ? ('匹配 '+n+' 台') : '';
+    var t=document.getElementById('cntTop');
+    if(t && !v) t.textContent = n;
+  }
+  window.toggleG = function(g){ g.classList.toggle('open'); };
+  window.openAll = function(on){
+    document.querySelectorAll('.dgrp').forEach(function(g){
+      if(g.style.display==='none') return;
+      g.classList.toggle('open', !!on);
+    });
+    if(on===0) q.value='';
+  };
+  q.addEventListener('input',apply);
+  apply();
+})();
+function toast(t){
+  var el = document.getElementById('toast');
+  el.textContent = t;
+  el.classList.add('on');
+  setTimeout(function(){ el.classList.remove('on'); }, 1900);
+}
+function unbind(did, name, btn){
+  if(!confirm('确定解绑「' + name + '」的这台手机？\n解绑后这台手机可以登录其他账号。')) return;
+  btn.disabled = true; btn.textContent = '…';
+  fetch('/admin/devices/unbind', {
+    method:'POST', credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({device_id: did})
+  }).then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j && j.ok){
+        var c = document.getElementById('card-' + did);
+        if(c) c.remove();
+        toast('已解绑');
+        if(!document.querySelector('.card')) location.reload();
+      }else{
+        btn.disabled = false; btn.textContent = '解绑';
+        toast((j && j.error) || '解绑失败');
+      }
+    }).catch(function(){ btn.disabled = false; btn.textContent = '解绑'; toast('网络错误'); });
+}
+
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

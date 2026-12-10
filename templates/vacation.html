@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0b1f3a' if night else '#cdeffd' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>我的假期 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0b1f3a':'#cdeffd';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:linear-gradient(180deg,#8ed0f7 0%,#cdeffd 52%,#e8f7ff 100%);
+  padding:0 0 110px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:linear-gradient(180deg,#071426 0%,#0b1f3a 55%,#11294a 100%)}
+html.dark body{background:linear-gradient(180deg,#071426 0%,#0b1f3a 55%,#11294a 100%)}
+
+/* ============ 天空横幅（海岛假日） ============ */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 48%,#a5e0fd 78%,#cdeffd 100%);
+  padding: calc(44px + var(--sat, 0px)) 22px 110px;
+  transition:background .35s;
+}
+body.dark .hero{background:linear-gradient(180deg,#0a1e3c 0%,#0d2547 55%,#12345e 82%,#0b1f3a 100%)}
+
+/* 太阳（右上角顶，不碰椰树） */
+.sun{
+  position:absolute;top:10px;right:22px;width:48px;height:48px;border-radius:50%;
+  background:radial-gradient(circle at 36% 34%,#fff7cc 0%,#ffe066 38%,#ffb300 78%,#ff9f1a 100%);
+  box-shadow:0 0 30px rgba(255,200,60,0.55),0 0 70px rgba(255,190,40,0.25);
+  animation:sunBreath 5.5s ease-in-out infinite;z-index:2;
+}
+@keyframes sunBreath{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.08);opacity:1}}
+body.dark .sun{
+  width:42px;height:42px;top:14px;right:26px;
+  background:radial-gradient(circle at 36% 34%,#fdf8e6 0%,#f0dcae 50%,#dcc68e 100%);
+  box-shadow:0 0 22px rgba(240,225,170,0.4);
+  animation:moonFloat 7s ease-in-out infinite;
+}
+@keyframes moonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* 白云（顶部区域缓慢漂移） */
+.cloud{position:absolute;background:#fff;border-radius:60px;opacity:.92;z-index:2;animation:cloudDrift linear infinite}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{width:90px;height:28px;top:16px;left:-110px;animation-duration:40s}
+.cloud.c1::before{width:36px;height:36px;top:-17px;left:17px}
+.cloud.c1::after{width:24px;height:24px;top:-9px;left:48px}
+.cloud.c2{width:66px;height:22px;top:132px;left:-90px;opacity:.7;animation-duration:55s}
+.cloud.c2::before{width:26px;height:26px;top:-13px;left:13px}
+.cloud.c2::after{width:18px;height:18px;top:-7px;left:36px}
+@keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 220px))}}
+body.dark .cloud{background:#274b74;opacity:.5}
+body.dark .cloud::before,body.dark .cloud::after{background:#274b74}
+
+/* 海鸥 */
+.gull{position:absolute;color:#fff;z-index:2;opacity:.9}
+.gull svg{display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.gull.g1{top:64px;left:26%;animation:gullGlide 14s ease-in-out infinite}
+.gull.g2{top:104px;left:62%;opacity:.7;animation:gullGlide 18s ease-in-out 2s infinite}
+@keyframes gullGlide{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+body.dark .gull{color:#8fb6dd}
+
+/* 椰树（z-index高于浪/沙滩：树干完整、树根插进沙滩色带，站在沙滩上） */
+.palm{position:absolute;bottom:34px;right:8px;width:110px;height:110px;z-index:4;pointer-events:none}
+body.dark .palm{opacity:.8}
+
+/* 海浪（两层，在椰树后面） */
+.wave{position:absolute;left:-4%;width:108%;pointer-events:none;z-index:3}
+.wave svg{display:block;width:100%;height:100%}
+.wave.w1{bottom:54px;height:26px;opacity:.8;animation:waveShift 10s ease-in-out infinite alternate}
+.wave.w2{bottom:38px;height:22px;opacity:.5;animation:waveShift 15s ease-in-out infinite alternate-reverse}
+@keyframes waveShift{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+body.dark .wave.w1{opacity:.55}
+body.dark .wave.w2{opacity:.35}
+
+/* 沙滩 */
+.beach{
+  position:absolute;left:0;right:0;bottom:0;height:60px;z-index:3;
+  background:linear-gradient(180deg,#fde68a 0%,#fcd34d 62%,#fbbf24 100%);
+  border-radius:44px 44px 0 0;
+  transition:background .35s;
+}
+body.dark .beach{background:linear-gradient(180deg,#2c2a3d 0%,#262438 62%,#201e31 100%)}
+
+.hero-title{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:20px;font-weight:700;letter-spacing:1px;text-shadow:0 2px 10px rgba(14,90,150,0.35)}
+body.dark .hero-title{color:#e8f1fb;text-shadow:0 2px 12px rgba(0,0,0,0.5)}
+.hero-title i{font-size:21px;animation:titleIcon 3s ease-in-out infinite}
+@keyframes titleIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hero-sub{position:relative;z-index:4;margin-top:6px;font-size:12px;color:rgba(255,255,255,0.9);letter-spacing:2px;text-align:center;text-shadow:0 1px 6px rgba(14,90,150,0.3)}
+body.dark .hero-sub{color:#9db8d8}
+
+/* ============ 内容卡片（水平居中） ============ */
+.vac-wrap{margin:-30px auto 0;position:relative;z-index:6;max-width:520px;padding:0 16px}
+.vac-card{
+  background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 4px 14px rgba(15,90,150,0.10),0 18px 44px rgba(15,90,150,0.14);
+  transition:background .35s,box-shadow .35s;
+  animation:cardIn .55s cubic-bezier(.34,1.56,.64,1) both;
+}
+/* 2026.12.09 入场动画与菜品点评/生日页同一套节奏：hero 文字先浮起，卡片错峰弹出，内部区块依次淡入 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.hero-title{animation:fadeUp .5s .05s ease-out both}
+.hero-sub{animation:fadeUp .5s .1s ease-out both}
+.vac-wrap > .vac-card{animation-delay:.14s}
+.vac-wrap > .vac-card:nth-of-type(2){animation-delay:.2s}
+.vac-wrap > .vac-card:nth-of-type(3){animation-delay:.26s}
+.vc-top{animation:fadeUp .45s .2s ease-out both}
+.vc-remain{animation:fadeUp .45s .24s ease-out both}
+.vc-stats{animation:fadeUp .45s .28s ease-out both}
+.vc-sec{animation:fadeUp .45s .32s ease-out both}
+.vc-birth{animation:fadeUp .45s .36s ease-out both}
+.tc-head{animation:fadeUp .45s .16s ease-out both}
+.tc-sum{animation:fadeUp .45s .2s ease-out both}
+.tc-list{animation:fadeUp .45s .24s ease-out both}
+body.dark .vac-card{background:#16263f;box-shadow:0 4px 14px rgba(0,0,0,0.35),0 18px 44px rgba(0,0,0,0.4)}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* 顶部：姓名+科室（居中） */
+.vc-top{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 18px 0}
+.vc-name{font-size:19px;font-weight:700;color:#0f172a}
+body.dark .vc-name{color:#f1f5f9}
+.vc-dept{
+  font-size:12px;font-weight:600;color:#0284c7;background:#e0f2fe;
+  padding:4px 12px;border-radius:14px;letter-spacing:0.5px;
+}
+body.dark .vc-dept{color:#7dd3fc;background:#0c2f4e}
+
+/* 剩余年假大数字卡 */
+.vc-remain{
+  margin:16px 18px 0;border-radius:16px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 55%,#0284c7 100%);
+  padding:18px 18px 20px;color:#fff;
+  box-shadow:0 8px 22px rgba(14,165,233,0.35);
+  transition:background .35s;
+}
+body.dark .vc-remain{background:linear-gradient(135deg,#0e5a8a 0%,#0a4a75 60%,#083a5c 100%);box-shadow:0 8px 22px rgba(0,0,0,0.4)}
+.vc-remain::after{content:'';position:absolute;width:150px;height:150px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.28) 0%,rgba(255,255,255,0.05) 50%,transparent 70%)}
+.vc-remain::before{content:'';position:absolute;width:90px;height:90px;border-radius:50%;bottom:-45px;left:-25px;background:radial-gradient(circle,rgba(255,255,255,0.18) 0%,transparent 68%)}
+.rm-label{font-size:12px;letter-spacing:2px;opacity:.92;display:flex;align-items:center;gap:6px;position:relative;z-index:2}
+.rm-num{position:relative;z-index:2;display:flex;align-items:baseline;gap:4px;margin-top:4px}
+.rm-num b{
+  font-size:50px;font-weight:800;line-height:1.05;letter-spacing:-1px;
+  background-image:linear-gradient(180deg,#fffbe6 10%,#ffe066 60%,#ffc94d 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.rm-num span{font-size:15px;font-weight:600;opacity:.95}
+.rm-sub{position:relative;z-index:2;margin-top:2px;font-size:12px;opacity:.85;letter-spacing:1px}
+.rm-bar{position:relative;z-index:2;margin-top:14px;height:9px;border-radius:6px;background:rgba(255,255,255,0.28);overflow:hidden}
+.rm-bar .used{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:6px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.rm-bar .left{position:absolute;top:0;bottom:0;background:rgba(255,255,255,0.85);border-radius:6px;transition:width .8s cubic-bezier(.34,1.56,.64,1) .1s}
+.rm-legend{position:relative;z-index:2;display:flex;justify-content:space-between;margin-top:8px;font-size:11px;opacity:.9}
+.rm-legend b{font-weight:700}
+
+/* 三项数据 */
+.vc-stats{display:flex;margin:14px 18px 0;border-radius:14px;background:#f8fafc;padding:11px 0;transition:background .35s}
+body.dark .vc-stats{background:#0f2038}
+.stat-col{flex:1;text-align:center;position:relative}
+.stat-col + .stat-col::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:1px;background:#e2e8f0}
+body.dark .stat-col + .stat-col::before{background:#24374f}
+.stat-col .sc-num{font-size:19px;font-weight:800;color:#0f172a}
+body.dark .stat-col .sc-num{color:#f1f5f9}
+.stat-col .sc-num.gold{color:#d97706}
+body.dark .stat-col .sc-num.gold{color:#fbbf24}
+.stat-col .sc-num.blue{color:#0284c7}
+body.dark .stat-col .sc-num.blue{color:#38bdf8}
+.stat-col .sc-num.green{color:#16a34a}
+body.dark .stat-col .sc-num.green{color:#4ade80}
+.stat-col .sc-label{font-size:11px;color:#94a3b8;margin-top:2px;letter-spacing:1px}
+body.dark .stat-col .sc-label{color:#7c93b0}
+
+/* 已休年假详情 */
+.vc-sec{padding:16px 18px 0}
+.vc-sec-title{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#0f172a;margin-bottom:12px}
+body.dark .vc-sec-title{color:#e2e8f0}
+.vc-sec-title i{color:#f59e0b;font-size:16px}
+.vc-sec-title span{font-size:11px;font-weight:500;color:#94a3b8;margin-left:auto}
+body.dark .vc-sec-title span{color:#7c93b0}
+.used-list{display:flex;flex-wrap:wrap;gap:8px}
+.used-chip{
+  font-size:13px;font-weight:600;color:#0ea5e9;background:#e0f2fe;
+  padding:6px 11px;border-radius:10px;letter-spacing:0.5px;
+  animation:chipIn .4s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+body.dark .used-chip{color:#7dd3fc;background:#0c2f4e}
+.used-chip.half{color:#ea580c;background:#ffedd5}
+body.dark .used-chip.half{color:#fdba74;background:#3a2416}
+@keyframes chipIn{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}
+.used-empty{font-size:13px;color:#94a3b8;padding:6px 2px}
+body.dark .used-empty{color:#7c93b0}
+
+/* 生日假 */
+.vc-birth{
+  margin:14px 18px 18px;display:flex;align-items:center;gap:12px;
+  border-radius:14px;padding:13px 15px;
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:1.5px solid #bbf7d0;
+  transition:background .35s,border-color .35s;
+}
+body.dark .vc-birth{background:#0e2a22;border-color:#166534}
+.vc-birth .b-ico{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;
+  background:linear-gradient(135deg,#4ade80,#16a34a);
+  box-shadow:0 4px 10px rgba(34,197,94,0.35);
+}
+.vc-birth .b-txt{flex:1;min-width:0}
+.vc-birth .b-label{font-size:11px;color:#65a30d;letter-spacing:1px;font-weight:600}
+body.dark .vc-birth .b-label{color:#86efac}
+.vc-birth .b-val{font-size:16px;font-weight:700;color:#14532d;margin-top:1px}
+body.dark .vc-birth .b-val{color:#bbf7d0}
+.vc-birth .b-state{font-size:11px;font-weight:700;padding:5px 11px;border-radius:12px;flex-shrink:0}
+.b-state.ok{color:#15803d;background:#bbf7d0}
+.b-state.no{color:#b45309;background:#fef3c7}
+body.dark .b-state.ok{color:#bbf7d0;background:#14532d}
+body.dark .b-state.no{color:#fcd34d;background:#3a2c10}
+.b-state.no .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-right:4px;animation:dotBlink 1.6s ease-in-out infinite}
+@keyframes dotBlink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* 空态 */
+.vac-empty{padding:34px 20px 40px;text-align:center}
+.vac-empty .e-ico{font-size:52px;color:#7dd3fc;display:block;animation:emptyFloat 3.5s ease-in-out infinite}
+@keyframes emptyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.vac-empty .e-txt{margin-top:12px;font-size:14px;color:#64748b;font-weight:600}
+body.dark .vac-empty .e-txt{color:#94a3b8}
+.vac-empty .e-sub{margin-top:6px;font-size:12px;color:#94a3b8}
+body.dark .vac-empty .e-sub{color:#7c93b0}
+
+/* 页脚说明 */
+.vac-foot{text-align:center;margin-top:18px;font-size:11px;color:#7ba8c8;letter-spacing:1px}
+body.dark .vac-foot{color:#4c6484}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(255,255,255,0.94);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(11,31,58,0.94);border-top-color:rgba(255,255,255,0.06)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#0284c7}
+body.dark .tab-item.active{color:#38bdf8}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#38bdf8,#0284c7);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* ========== 科室年假总览（仅科室负责人可见 · 只读） ========== */
+.team-card{margin-top:16px}
+.tc-head{display:flex;align-items:center;gap:8px;padding:18px 18px 0}
+.tc-title{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:700;color:#0f172a;letter-spacing:.5px}
+body.dark .tc-title{color:#f1f5f9}
+.tc-title i{color:#0284c7;font-size:18px}
+body.dark .tc-title i{color:#38bdf8}
+.tc-badge{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:1px;color:#0284c7;background:#e0f2fe;border:1px solid #bae6fd;padding:3px 9px;border-radius:20px}
+body.dark .tc-badge{color:#7dd3fc;background:#0c2f4e;border-color:#164e63}
+.tc-sub{padding:4px 18px 0;font-size:11px;color:#94a3b8;letter-spacing:.5px}
+body.dark .tc-sub{color:#7c93b0}
+
+.tc-sum{display:flex;margin:14px 16px 0;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1px solid #e0f2fe}
+body.dark .tc-sum{background:linear-gradient(135deg,#0c2238,#0f2c47);border-color:#1e3a56}
+.tcs-col{flex:1;text-align:center;padding:12px 0;position:relative}
+.tcs-col + .tcs-col::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:1px;background:#bae6fd}
+body.dark .tcs-col + .tcs-col::before{background:#1e3a56}
+.tcs-col b{display:block;font-size:20px;font-weight:800;color:#0369a1;line-height:1.2;font-variant-numeric:tabular-nums}
+body.dark .tcs-col b{color:#7dd3fc}
+.tcs-col span{display:block;font-size:10px;color:#64748b;margin-top:3px;letter-spacing:1px}
+body.dark .tcs-col span{color:#7c93b0}
+
+.tc-list{padding:8px 12px 4px}
+.tc-row{display:flex;align-items:center;gap:10px;padding:11px 8px;border-radius:12px;cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent}
+.tc-row:active{background:#f1f5f9}
+body.dark .tc-row:active{background:#1a2c47}
+.tc-row.me{background:linear-gradient(90deg,rgba(224,242,254,.7),transparent)}
+body.dark .tc-row.me{background:linear-gradient(90deg,rgba(12,47,78,.7),transparent)}
+.tcr-main{flex:1;min-width:0}
+.tcr-name{font-size:14px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px}
+body.dark .tcr-name{color:#e2e8f0}
+.tcr-me{font-size:9px;font-weight:700;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:8px;letter-spacing:.5px}
+.tcr-bar{margin-top:6px;height:5px;border-radius:3px;background:#eef2f7;overflow:hidden}
+body.dark .tcr-bar{background:#1b2f4a}
+.tcr-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#38bdf8,#0284c7);transition:width .7s cubic-bezier(.34,1.56,.64,1)}
+.tcr-bar i.low{background:linear-gradient(90deg,#fb7185,#e11d48)}
+.tcr-right{text-align:right;flex-shrink:0;min-width:66px}
+.tcr-remain{font-size:19px;font-weight:800;color:#0f172a;line-height:1.1;font-variant-numeric:tabular-nums}
+body.dark .tcr-remain{color:#f1f5f9}
+.tcr-remain small{font-size:10px;font-weight:600;margin-left:2px;color:#94a3b8}
+.tcr-remain.warn{color:#ea580c}
+.tcr-remain.zero{color:#dc2626}
+.tcr-meta{font-size:10px;color:#94a3b8;margin-top:3px;letter-spacing:.3px;white-space:nowrap}
+body.dark .tcr-meta{color:#7c93b0}
+.tcr-arrow{font-size:16px;color:#cbd5e1;transition:transform .25s;flex-shrink:0}
+body.dark .tcr-arrow{color:#3e5371}
+.tc-row.open .tcr-arrow{transform:rotate(180deg)}
+
+.tc-detail{max-height:0;overflow:hidden;transition:max-height .26s cubic-bezier(.22,.9,.35,1);padding:0 8px;margin-left:8px;border-left:2px solid transparent}
+.tc-detail.open{border-left-color:#e0f2fe}
+.tcd-inner{padding:2px 0 12px}
+.tcd-label{font-size:10px;color:#94a3b8;letter-spacing:1px;margin-bottom:7px}
+.tcd-birth{font-size:11px;color:#64748b;margin-top:9px}
+body.dark .tc-detail{border-left-color:transparent}
+body.dark .tc-detail.open{border-left-color:#1e3a56}
+body.dark .tcd-birth{color:#7c93b0}
+.tcd-empty{font-size:12px;color:#94a3b8;padding:2px 0}
+
+.tc-foot{text-align:center;margin:6px 0 4px;padding:10px 0 14px;font-size:10px;color:#9db8d8;letter-spacing:.5px;border-top:1px dashed #e8f1f8}
+body.dark .tc-foot{color:#4c6484;border-top-color:#1e3a56}
+
+/* ========== 全公司年假总览（按科室 · 只读） ========== */
+.al-tools{display:flex;gap:8px;padding:12px 16px 2px}
+.al-btn{flex:1;font-size:12px;font-weight:600;color:#0284c7;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:7px 0;font-family:inherit;-webkit-tap-highlight-color:transparent}
+body.dark .al-btn{color:#7dd3fc;background:#0c2238;border-color:#164e63}
+.al-dept{margin:8px 12px;border-radius:14px;background:#f7fbff;border:1px solid #e8f2fb;overflow:hidden;transition:background .3s,border-color .3s}
+body.dark .al-dept{background:#12233a;border-color:#1c3049}
+.al-head{display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.al-head:active{background:#eaf4fe}
+body.dark .al-head:active{background:#1a2c47}
+.al-dname{font-size:14px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px;min-width:0}
+body.dark .al-dname{color:#e2e8f0}
+.al-dname em{font-style:normal;font-size:9px;font-weight:600;color:#64748b;background:#e2e8f0;padding:1px 6px;border-radius:8px;white-space:nowrap}
+body.dark .al-dname em{color:#94a3b8;background:#1e3a56}
+.al-dmeta{margin-left:auto;font-size:11px;color:#94a3b8;letter-spacing:.3px;white-space:nowrap}
+body.dark .al-dmeta{color:#7c93b0}
+.al-dmeta b{color:#0284c7;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .al-dmeta b{color:#7dd3fc}
+.al-arrow{font-size:16px;color:#cbd5e1;transition:transform .25s;flex-shrink:0}
+body.dark .al-arrow{color:#3e5371}
+.al-dept.open .al-arrow{transform:rotate(180deg)}
+.al-body{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.22,.9,.35,1);padding:0 4px}
+.al-inner{padding-bottom:8px}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- 天空横幅（海岛假日） -->
+<div class="hero">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="gull g1"><svg width="28" height="11" viewBox="0 0 30 12"><path d="M1 7 Q8 1 15 7 Q22 1 29 7"/></svg></div>
+  <div class="gull g2"><svg width="22" height="9" viewBox="0 0 30 12"><path d="M1 7 Q8 1 15 7 Q22 1 29 7"/></svg></div>
+  <svg class="palm" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+    <path d="M65 150 C62 120 60 100 62 78 C63.5 62 66 50 68 42" stroke="#8a5a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g fill="#2f9e44">
+      <path d="M68 44 Q88 26 118 30 Q96 42 84 56 Q76 62 68 56 Z"/>
+      <path d="M68 42 Q44 18 12 26 Q34 38 48 52 Q56 60 68 52 Z"/>
+      <path d="M67 46 Q56 28 34 12 Q46 34 52 48 Q56 58 67 52 Z"/>
+      <path d="M68 48 Q92 32 124 22 Q104 48 92 60 Q82 68 70 56 Z"/>
+      <path d="M67 50 Q40 42 18 52 Q36 60 48 62 Q60 64 67 56 Z"/>
+    </g>
+    <circle cx="63" cy="58" r="6" fill="#7a4a21"/>
+    <circle cx="74" cy="60" r="6" fill="#7a4a21"/>
+    <circle cx="68" cy="70" r="5.5" fill="#7a4a21"/>
+  </svg>
+  <div class="wave w1"><svg viewBox="0 0 1440 26" preserveAspectRatio="none"><path d="M0 13 Q60 0 120 13 T240 13 T360 13 T480 13 T600 13 T720 13 T840 13 T960 13 T1080 13 T1200 13 T1320 13 T1440 13 V26 H0 Z" fill="#ffffff"/></svg></div>
+  <div class="wave w2"><svg viewBox="0 0 1440 22" preserveAspectRatio="none"><path d="M0 11 Q60 0 120 11 T240 11 T360 11 T480 11 T600 11 T720 11 T840 11 T960 11 T1080 11 T1200 11 T1320 11 T1440 11 V22 H0 Z" fill="#e0f2fe"/></svg></div>
+  <div class="beach"></div>
+  <div style="position:relative;z-index:4;padding-bottom:4px">
+    <div class="hero-title"><i class="ri-umbrella-fill"></i>我的假期</div>
+    <div class="hero-sub">HAVE A NICE HOLIDAY · 余额随时查</div>
+  </div>
+</div>
+
+<!-- 内容卡片 -->
+<div class="vac-wrap">
+  <div class="vac-card">
+  {% if has_data %}
+    <div class="vc-top">
+      <div class="vc-name">{{ name }}</div>
+      {% if dept %}<span class="vc-dept">{{ dept }}</span>{% endif %}
+    </div>
+
+    {% set remain_show = remain_days|int if remain_days % 1 == 0 else remain_days|round(1) %}
+    {% set used_show = (total_days - remain_days)|int if (total_days - remain_days) % 1 == 0 else (total_days - remain_days)|round(1) %}
+    {% set total_show = total_days|int if total_days % 1 == 0 else total_days|round(1) %}
+
+    <div class="vc-remain">
+      <div class="rm-label"><i class="ri-sun-line"></i>剩余年假</div>
+      <div class="rm-num"><b>{{ remain_show }}</b><span>天</span></div>
+      <div class="rm-sub">年度额度 {{ total_show }} 天 · 已休 {{ used_show }} 天</div>
+      <div class="rm-bar">
+        <div class="used" style="width:{{ ((total_days - remain_days)/total_days*100 if total_days else 0)|round(1) }}%"></div>
+        <div class="left" style="width:{{ (remain_days/total_days*100 if total_days else 0)|round(1) }}%"></div>
+      </div>
+      <div class="rm-legend"><span><b>🍊</b> 已休 {{ used_show }} 天</span><span>剩余 <b>{{ remain_show }}</b> 天 ⛱️</span></div>
+    </div>
+
+    <div class="vc-stats">
+      <div class="stat-col"><div class="sc-num gold">{{ total_show }}</div><div class="sc-label">年度额度</div></div>
+      <div class="stat-col"><div class="sc-num blue">{{ used_show }}</div><div class="sc-label">已休天数</div></div>
+      <div class="stat-col"><div class="sc-num green">{{ remain_show }}</div><div class="sc-label">剩余天数</div></div>
+    </div>
+
+    <div class="vc-sec">
+      <div class="vc-sec-title"><i class="ri-calendar-check-fill"></i>已休年假详情<span>共 {{ used_list|length }} 次</span></div>
+      {% if used_list %}
+      <div class="used-list">
+        {% for d in used_list %}
+        <span class="used-chip{% if '半' in d or '下' in d %} half{% endif %}" style="animation-delay:{{ loop.index * 0.04 }}s">{{ d }}</span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="used-empty">今年还没休年假，记得安排一次海边之旅 🌴</div>
+      {% endif %}
+    </div>
+
+    <div class="vc-birth">
+      <div class="b-ico"><i class="ri-cake-3-fill"></i></div>
+      <div class="b-txt">
+        <div class="b-label">生日假 · 每年一天</div>
+        <div class="b-val">{% if birthday_leave == '未休' or not birthday_leave %}生日假未休{% else %}已休 {{ birthday_leave }}{% endif %}</div>
+      </div>
+      {% if birthday_leave == '未休' or not birthday_leave %}
+      <span class="b-state no"><span class="dot"></span>未休</span>
+      {% else %}
+      <span class="b-state ok">✓ 已休</span>
+      {% endif %}
+    </div>
+  {% elif not all_teams %}
+    <div class="vac-empty">
+      <i class="e-ico ri-umbrella-line"></i>
+      <div class="e-txt">{{ name }}，你的假期数据正在路上</div>
+      <div class="e-sub">综合部整理录入后即可查看，稍安勿躁～</div>
+    </div>
+  {% endif %}
+  </div>
+
+  {% if team %}
+  <div class="vac-card team-card">
+    <div class="tc-head">
+      <div class="tc-title"><i class="ri-team-fill"></i>{{ dept }} · 年假总览</div>
+      <span class="tc-badge">只读</span>
+    </div>
+    <div class="tc-sub">共 {{ team_sum.n }} 人 · 剩余少的排在前面 · 点一行看已休日期</div>
+    <div class="tc-sum">
+      <div class="tcs-col"><b>{{ team_sum.n }}</b><span>在册人数</span></div>
+      <div class="tcs-col"><b>{{ team_sum.used }}</b><span>已休合计（天）</span></div>
+      <div class="tcs-col"><b>{{ team_sum.avg }}</b><span>人均剩余（天）</span></div>
+    </div>
+    <div class="tc-list">
+      {% for m in team %}
+      <div class="tc-row{% if m.is_me %} me{% endif %}" onclick="tcToggle(this)">
+        <div class="tcr-main">
+          <div class="tcr-name">{{ m.name }}{% if m.is_me %}<span class="tcr-me">本人</span>{% endif %}</div>
+          <div class="tcr-bar"><i class="{% if m.level %}low{% endif %}" style="width:{{ m.pct }}%"></i></div>
+        </div>
+        <div class="tcr-right">
+          <div class="tcr-remain {{ m.level }}">{{ m.remain }}<small>天</small></div>
+          <div class="tcr-meta">休 {{ m.used }} / 共 {{ m.total }}</div>
+        </div>
+        <i class="ri-arrow-down-s-line tcr-arrow"></i>
+      </div>
+      <div class="tc-detail"><template><div class="tcd-inner">
+        <div class="tcd-label">已休明细 · 共 {{ m.days|length }} 次</div>
+        {% if m.days %}
+        <div class="used-list">
+          {% for d in m.days %}<span class="used-chip">{{ d }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <div class="tcd-empty">今年暂未休年假</div>
+        {% endif %}
+        <div class="tcd-birth">生日假：{% if m.birthday == '未休' %}未休{% else %}已休 {{ m.birthday }}{% endif %}</div>
+      </div></template></div>
+      {% endfor %}
+    </div>
+    <div class="tc-foot">仅科室负责人可见 · 数据只读，如需调整请联系综合部</div>
+  </div>
+  {% endif %}
+
+  {% if all_teams %}
+  <div class="vac-card team-card">
+    <div class="tc-head">
+      <div class="tc-title"><i class="ri-building-4-fill"></i>全公司 · 年假总览</div>
+      <span class="tc-badge">只读</span>
+    </div>
+    <div class="tc-sub">{{ all_sum.depts }} 个科室 · {{ all_sum.n }} 人 · 点科室展开名单</div>
+    <div class="tc-sum">
+      <div class="tcs-col"><b>{{ all_sum.n }}</b><span>在册人数</span></div>
+      <div class="tcs-col"><b>{{ all_sum.used }}</b><span>已休合计（天）</span></div>
+      <div class="tcs-col"><b>{{ all_sum.avg }}</b><span>人均剩余（天）</span></div>
+    </div>
+    <div class="al-tools">
+      <button type="button" class="al-btn" onclick="alToggleAll(true)">全部展开</button>
+      <button type="button" class="al-btn" onclick="alToggleAll(false)">全部收起</button>
+    </div>
+    {% for g in all_teams %}
+    <div class="al-dept">
+      <div class="al-head" onclick="alToggle(this)">
+        <div class="al-dname">{{ g.dept }}{% if g.note %}<em>{{ g.note }}</em>{% endif %}</div>
+        <div class="al-dmeta"><b>{{ g.n }}</b> 人 · 人均剩 <b>{{ g.avg }}</b> 天</div>
+        <i class="ri-arrow-down-s-line al-arrow"></i>
+      </div>
+      <div class="al-body"><div class="al-inner">
+        {% for m in g.members %}
+        <div class="tc-row{% if m.is_me %} me{% endif %}" onclick="tcToggle(this)">
+          <div class="tcr-main">
+            <div class="tcr-name">{{ m.name }}{% if m.is_me %}<span class="tcr-me">本人</span>{% endif %}</div>
+            <div class="tcr-bar"><i class="{% if m.level %}low{% endif %}" style="width:{{ m.pct }}%"></i></div>
+          </div>
+          <div class="tcr-right">
+            <div class="tcr-remain {{ m.level }}">{{ m.remain }}<small>天</small></div>
+            <div class="tcr-meta">休 {{ m.used }} / 共 {{ m.total }}</div>
+          </div>
+          <i class="ri-arrow-down-s-line tcr-arrow"></i>
+        </div>
+        <div class="tc-detail"><template><div class="tcd-inner">
+          <div class="tcd-label">已休明细 · 共 {{ m.days|length }} 次</div>
+          {% if m.days %}
+          <div class="used-list">{% for d in m.days %}<span class="used-chip">{{ d }}</span>{% endfor %}</div>
+          {% else %}
+          <div class="tcd-empty">今年暂未休年假</div>
+          {% endif %}
+          <div class="tcd-birth">生日假：{% if m.birthday == '未休' %}未休{% else %}已休 {{ m.birthday }}{% endif %}</div>
+        </div></template></div>
+        {% endfor %}
+      </div></div>
+    </div>
+    {% endfor %}
+    <div class="tc-foot">仅公司负责人、综合部可见 · 数据只读，如需调整请联系综合部</div>
+  </div>
+  {% endif %}
+
+  <div class="vac-foot">数据由综合部维护 · 如有疑问请联系综合部</div>
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/vacation" class="tab-item active"><i class="ri-umbrella-fill"></i><span>假期</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 进度条加载动画
+(function(){
+  var used=document.querySelector('.rm-bar .used');
+  var left=document.querySelector('.rm-bar .left');
+  if(!used||!left)return;
+  var uw=used.style.width,lw=left.style.width;
+  used.style.width='0%';left.style.width='0%';
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      used.style.width=uw;left.style.width=lw;
+    });
+  });
+})();
+</script>
+<script>
+/* 科室年假总览：点一行展开/收起已休明细（2026.11.19） */
+var _TD = 260;   // 与 CSS .tc-detail 过渡时长一致
+function _fillDetail(d){
+  if(d.getAttribute('data-filled')) return;
+  var tpl = d.querySelector('template');
+  if(tpl && tpl.content){
+    d.appendChild(tpl.content.cloneNode(true));
+    tpl.parentNode.removeChild(tpl);
+  }
+  d.setAttribute('data-filled','1');
+}
+function tcToggle(el){
+  var d = el.nextElementSibling;
+  if(!d || !d.classList.contains('tc-detail')) return;
+  var willOpen = !d.classList.contains('open');
+  el.classList.toggle('open', willOpen);
+  clearTimeout(d.__t);
+  if(willOpen){
+    _fillDetail(d);
+    d.classList.add('open');
+    d.style.maxHeight = d.scrollHeight + 'px';
+    d.__t = setTimeout(function(){ if(d.classList.contains('open')) d.style.maxHeight='none'; }, _TD + 40);
+  } else {
+    d.style.maxHeight = d.scrollHeight + 'px';
+    void d.offsetHeight;
+    d.classList.remove('open');
+    d.style.maxHeight = '0px';
+  }
+}
+/* 全公司总览：整科展开/收起（2026.12.09） */
+function alToggle(el){
+  var box = el.parentNode;
+  if(!box || !box.classList) return;
+  var body = box.querySelector('.al-body');
+  if(!body) return;
+  clearTimeout(body.__t);
+  if(box.classList.contains('open')){
+    body.style.maxHeight = body.scrollHeight + 'px';
+    void body.offsetHeight;
+    box.classList.remove('open');
+    body.style.maxHeight = '0px';
+  } else {
+    box.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    body.__t = setTimeout(function(){ if(box.classList.contains('open')) body.style.maxHeight='none'; }, 340);
+  }
+}
+/* 全部展开/收起不走逐科目动画：15 个科室同时过渡会整页重排，反而卡 */
+function alToggleAll(open){
+  var ds = document.querySelectorAll('.al-dept');
+  for(var i=0;i<ds.length;i++){
+    var b = ds[i].querySelector('.al-body');
+    if(!b) continue;
+    clearTimeout(b.__t);
+    if(open){ ds[i].classList.add('open'); b.style.maxHeight = 'none'; }
+    else { ds[i].classList.remove('open'); b.style.maxHeight = '0px'; }
+  }
+}
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+ 
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>动土作业票 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 90px;min-height:100vh;-webkit-text-size-adjust:100%}
+body.dark{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0ea5e9 0%,#38bdf8 45%,#22d3ee 100%);padding: calc(50px + var(--sat, 0px)) 24px 46px}
+body.dark .hero{background:linear-gradient(135deg,#0c4a6e 0%,#0e7490 55%,#155e75 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:28px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.seg{display:flex;gap:6px;margin:16px 16px 0;padding:4px;background:rgba(255,255,255,0.9);border:1px solid rgba(0,0,0,0.05);border-radius:14px}
+body.dark .seg{background:rgba(30,41,59,0.9);border-color:rgba(255,255,255,0.06)}
+.seg a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 4px;border-radius:11px;font-size:13px;font-weight:700;color:#64748b;text-decoration:none;transition:all .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.seg a i{font-size:15px}
+.seg a.active{background:#0ea5e9;color:#fff;box-shadow:0 2px 8px rgba(14,165,233,0.3)}
+body.dark .seg a{color:#94a3b8}
+body.dark .seg a.active{color:#fff}
+.seg .cnt{font-size:10px;background:rgba(14,165,233,0.15);color:#0ea5e9;border-radius:10px;padding:1px 6px;font-weight:700}
+.seg a.active .cnt{background:rgba(255,255,255,0.25);color:#fff}
+.fill-head{padding:18px 18px 4px;font-size:14px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px;letter-spacing:.5px}
+body.dark .fill-head{color:#e2e8f0}
+.btn-new{display:block;margin:16px 16px 4px;text-align:center;padding:13px;background:linear-gradient(135deg,#0ea5e9,#22d3ee);color:#fff;border-radius:14px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(14,165,233,0.3)}
+.btn-new:active{transform:scale(0.98)}
+.sec{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.sec-t{font-size:14px;font-weight:700;color:#1e293b;letter-spacing:.5px}
+body.dark .sec-t{color:#e2e8f0}
+.list{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.04);text-decoration:none;color:inherit;display:block;-webkit-tap-highlight-color:transparent;animation:fadeUp .3s ease-out both}
+body.dark .card{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,0.06)}
+.row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.ticket{font-size:13px;font-weight:700;color:#0ea5e9}
+.row2{font-size:13px;color:#1e293b;line-height:1.4;margin-bottom:6px}
+body.dark .row2{color:#e2e8f0}
+.meta{font-size:11px;color:#94a3b8}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+.badge i{font-size:12px}
+.b-pending{background:rgba(245,158,11,0.14);color:#d97706}
+.b-safety_passed{background:rgba(59,130,246,0.14);color:#2563eb}
+.b-user7_passed,.b-head_passed{background:rgba(139,92,246,0.14);color:#7c3aed}
+.b-approved{background:rgba(16,185,129,0.14);color:#059669}
+.b-rejected{background:rgba(239,68,68,0.14);color:#dc2626}
+.b-completed{background:rgba(100,116,139,0.14);color:#475569}
+.steps{display:flex;align-items:center;gap:0;margin:10px 0 2px}
+.step{flex:1;text-align:center;position:relative;font-size:10px;color:#94a3b8}
+.step .dot{width:18px;height:18px;border-radius:50%;background:#e2e8f0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin:0 auto 3px;position:relative;z-index:2}
+body.dark .step .dot{background:#334155}
+.step.done{color:#059669}
+.step.done .dot{background:#10b981}
+.step.cur{color:#0ea5e9;font-weight:700}
+.step.cur .dot{background:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,0.18)}
+.step-bar{position:absolute;top:9px;left:-50%;width:100%;height:2px;background:#e2e8f0;z-index:1}
+body.dark .step-bar{background:#334155}
+.step.done .step-bar{background:#10b981}
+.step:first-child .step-bar{display:none}
+.step-lbl{font-size:10px}
+.applicant{font-size:12px;color:#1e293b;font-weight:600}
+body.dark .applicant{color:#e2e8f0}
+.home{font-size:11px;color:#94a3b8;background:rgba(100,116,139,0.12);padding:1px 8px;border-radius:8px;font-weight:600}
+.empty{text-align:center;padding:44px 20px;color:#94a3b8;font-size:13px}
+.empty i{font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.94);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+body.dark .tab-bar{background:rgba(15,23,42,0.94);border-color:rgba(255,255,255,0.06)}
+.tab-bar a{text-decoration:none;color:#94a3b8;text-align:center;font-size:10px;-webkit-tap-highlight-color:transparent}
+.tab-bar a.on{color:#0ea5e9}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/hotwork"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-tools-fill"></i> 动土安全作业票</div>
+    <div class="hero-title"><i class="ri-pen-nib-fill"></i> 动土作业票</div>
+    <div class="hero-sub">核对图纸 · 落实安全措施 · 4步审批</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="seg" id="seg">
+  <a class="{{ 'active' if tab=='all' else '' }}" href="/d?tab=all"><i class="ri-quill-pen-fill"></i> 填票</a>
+  <a class="{{ 'active' if tab=='my' else '' }}" href="/d?tab=my"><i class="ri-file-list-3-fill"></i> 我的{% if my_cnt %}<span class="cnt">{{ my_cnt }}</span>{% endif %}</a>
+  {% if is_safety or is_final or is_dept_safety or is_user7 or is_dept_head %}
+  <a class="{{ 'active' if tab=='pending' else '' }}" href="/d?tab=pending"><i class="ri-timer-flash-fill"></i> 待我审批{% if pending_cnt %}<span class="cnt">{{ pending_cnt }}</span>{% endif %}</a>
+  {% endif %}
+</div>
+
+<div id="content">
+{% if tab=='all' %}
+  <a class="btn-new" href="/d/new"><i class="ri-add-circle-fill"></i> 新建动土作业票</a>
+  <div class="fill-head"><i class="ri-information-fill" style="color:#0ea5e9"></i> 审批流程</div>
+  <div class="sec"><span class="sec-t">提交后按序流转</span></div>
+  <div class="list">
+    <div class="card">
+      <div class="steps">
+        <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">填票</div><div class="step-bar"></div></div>
+        <div class="step"><div class="dot"><i class="ri-user-star-line"></i></div><div class="step-lbl">科室安全员</div><div class="step-bar"></div></div>
+        <div class="step"><div class="dot"><i class="ri-shield-user-line"></i></div><div class="step-lbl">安全部负责人</div><div class="step-bar"></div></div>
+        <div class="step"><div class="dot"><i class="ri-team-line"></i></div><div class="step-lbl">科长</div></div>
+      </div>
+      <div class="row1" style="margin-top:8px;margin-bottom:0"><span class="meta">科室安全员 → 安全部负责人 → 科长 → 完工</span></div>
+    </div>
+  </div>
+{% elif tab=='my' %}
+  <div class="sec"><span class="sec-t"><i class="ri-file-list-3-fill" style="color:#0ea5e9"></i> 我的动土票</span><span class="home">{{ my_cnt }} 张</span></div>
+  <div class="list">
+  {% if rows %}
+    {% for r in rows %}
+    {% set st = r['status'] %}
+    <a class="card" href="/d/{{ r['id'] }}">
+      <div class="row1"><span class="ticket">{{ r['ticket_no'] }}</span><span class="badge b-{{ st }}">{{ status_map.get(st, st) }}</span></div>
+      <div class="row2">{{ r['apply_dept'] or '—' }} · {{ r['work_place'] or '' }} {{ r['work_unit'] or '' }}</div>
+      <div class="row1"><span class="meta"><i class="ri-time-line"></i> {{ r['created_at'][:16] if r['created_at'] else '' }}</span><span class="meta">查看详情</span></div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><i class="ri-inbox-line"></i>还没有动土票<br><br><a class="btn-new" href="/d/new" style="margin:0">去填一张</a></div>
+  {% endif %}
+  </div>
+{% else %}
+  {% if is_dept_safety or is_user7 or is_dept_head %}
+  <div class="sec"><span class="sec-t"><i class="ri-timer-flash-fill" style="color:#0ea5e9"></i> 待我审批</span><span class="home">{{ pending_cnt }} 张待办</span></div>
+  <div class="list">
+  {% if rows %}
+    {% for r in rows %}
+    {% set st = r['status'] %}
+    <a class="card" href="/d/{{ r['id'] }}">
+      <div class="row1"><span class="ticket">{{ r['ticket_no'] }}</span><span class="badge b-{{ st }}">{{ status_map.get(st, st) }}</span></div>
+      <div class="row2"><span class="applicant">{{ r['applicant'] or '' }}</span> · <span class="home">{{ r['apply_dept'] or '' }}</span></div>
+      <div class="row1"><span class="meta"><i class="ri-time-line"></i> {{ r['created_at'][:16] if r['created_at'] else '' }}</span><span class="meta">去审批</span></div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><i class="ri-inbox-fill"></i>暂无待办审批</div>
+  {% endif %}
+  </div>
+  {% endif %}
+{% endif %}
+</div>
+
+<div class="tab-bar">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/hotwork"><i class="ri-file-shield-2-line" style="font-size:20px;display:block"></i>作业票</a>
+  <a href="/dig" class="on"><i class="ri-tools-fill" style="font-size:20px;display:block"></i>动土票</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+</div>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

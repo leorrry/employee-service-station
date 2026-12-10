@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>贪吃蛇 - 职工娱乐</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+body.dark{background:#0f172a}
+.top{display:flex;align-items:center;padding:14px 16px 6px;gap:12px}
+.top .t-title{font-size:20px;font-weight:800;color:#0f172a;transition:color .35s}
+body.dark .top .t-title{color:#f1f5f9}
+.back-link{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.05);color:#0f172a;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;flex-shrink:0}
+body.dark .back-link{background:rgba(255,255,255,0.08);color:#f1f5f9}
+.score-bar{display:flex;gap:10px;padding:6px 16px}
+.score-box{flex:1;background:rgba(0,0,0,0.05);border-radius:14px;padding:8px 12px;text-align:center}
+body.dark .score-box{background:rgba(255,255,255,0.06)}
+.score-box .lb{font-size:11px;color:#94a3b8}
+.score-box .vl{font-size:18px;font-weight:800;color:#0f172a;transition:color .35s}
+body.dark .score-box .vl{color:#f1f5f9}
+.score-box .vl.best{color:#7c3aed}
+.canvas-wrap{display:flex;justify-content:center;padding:10px 16px 0}
+canvas{display:block;width:92vw;max-width:360px;height:auto;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,0.12)}
+.tips{text-align:center;font-size:12px;color:#94a3b8;padding:10px 16px;line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:none;align-items:center;justify-content:center;z-index:99}
+.overlay.show{display:flex}
+.over-box{background:#fff;border-radius:22px;padding:30px 34px;text-align:center;max-width:80vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:fadeUp .3s ease-out}
+body.dark .over-box{background:#1e293b}
+.over-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.over-score{font-size:16px;color:#64748b;margin-bottom:6px}
+body.dark .over-score{color:#94a3b8}
+.over-score b{font-size:26px;color:#7c3aed}
+body.dark .over-score b{color:#a78bfa}
+.over-tip{font-size:13px;color:#f59e0b;margin-bottom:18px;font-weight:600}
+.over-btns{display:flex;gap:10px;justify-content:center}
+.btn{padding:11px 22px;border-radius:14px;border:0;font-size:15px;font-weight:700;cursor:pointer}
+.btn-pri{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.btn-sec{background:rgba(0,0,0,0.06);color:#0f172a}
+body.dark .btn-sec{background:rgba(255,255,255,0.1);color:#f1f5f9}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/games" class="back-link"><i class="ri-arrow-left-line"></i></a>
+  <div class="t-title">贪吃蛇</div>
+</div>
+<div class="score-bar">
+  <div class="score-box"><div class="lb">得分</div><div class="vl" id="score">0</div></div>
+  <div class="score-box"><div class="lb">我的最高</div><div class="vl best" id="best">0</div></div>
+  <div class="score-box"><div class="lb">长度</div><div class="vl" id="len">3</div></div>
+</div>
+<div class="canvas-wrap">
+  <canvas id="cv" width="360" height="470"></canvas>
+</div>
+<div class="tips">滑动屏幕转向（或键盘方向键），吃到红点变长<br>别撞墙、别咬到自己 · 吃得越多速度越快</div>
+
+<div class="overlay" id="overlay">
+  <div class="over-box">
+    <div class="over-title">游戏结束</div>
+    <div class="over-score">本局得分 <b id="overScore">0</b></div>
+    <div class="over-tip" id="overTip"></div>
+    <div class="over-btns">
+      <button class="btn btn-sec" onclick="location.href='/games'">看排行榜</button>
+      <button class="btn btn-pri" onclick="restart()">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var night={{ 'true' if night else 'false' }};
+var myBest={{ my_best|default(0) }};
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=360, H=470, N=20, GRID=16, OFFX=(W-N*GRID)/2, OFFY=36;
+var snake=[], dir={x:1,y:0}, nextDir=null;
+var food={x:0,y:0}, particles=[], floats=[];
+var score=0, speed=150, state='ready', submitted=false;
+var lastStepT=0;
+
+function reset(){
+  snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+  dir={x:1,y:0}; nextDir=null;
+  score=0; speed=150; state='ready'; submitted=false;
+  particles=[]; floats=[];
+  spawnFood();
+  updateUI();
+  document.getElementById('overlay').classList.remove('show');
+}
+function spawnFood(){
+  do{
+    food={x:Math.floor(Math.random()*N), y:Math.floor(Math.random()*N)};
+  }while(snake.some(function(s){return s.x===food.x&&s.y===food.y;}));
+}
+function setDir(d){
+  if(d.x===-dir.x&&d.y===-dir.y)return;   // 防反向
+  nextDir=d;
+}
+function step(){
+  if(state!=='playing')return;
+  if(nextDir){ dir=nextDir; nextDir=null; }
+  var head={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+  // 撞墙
+  if(head.x<0||head.x>=N||head.y<0||head.y>=N){ gameOver(); return; }
+  var willGrow=(head.x===food.x&&head.y===food.y);
+  // 撞自己：不增长时尾部格即将移开不算障碍
+  var limit=snake.length-(willGrow?0:1);
+  for(var i=0;i<limit;i++){
+    if(snake[i].x===head.x&&snake[i].y===head.y){ gameOver(); return; }
+  }
+  snake.unshift(head);
+  if(willGrow){
+    score+=10;
+    spawnParticles(head.x,head.y);
+    addFloat(head.x,head.y,'+10');
+    spawnFood();
+    speed=Math.max(75,speed-4);
+    updateUI();
+  }else{
+    snake.pop();
+  }
+  updateLen();
+}
+function updateLen(){
+  document.getElementById('len').textContent=snake.length;
+}
+function spawnParticles(gx,gy){
+  var cx=OFFX+gx*GRID+GRID/2, cy=OFFY+gy*GRID+GRID/2;
+  for(var i=0;i<8;i++){
+    particles.push({x:cx,y:cy,vx:(Math.random()-0.5)*3.4,vy:(Math.random()-0.5)*3.4,
+      life:0.5+Math.random()*0.3,max:0.8,r:2+Math.random()*2.5,color:i%2?'#f87171':'#fbbf24'});
+  }
+}
+function addFloat(gx,gy,txt){
+  floats.push({x:OFFX+gx*GRID+GRID/2,y:OFFY+gy*GRID,txt:txt,t:0});
+}
+function updateFx(dt){
+  for(var i=particles.length-1;i>=0;i--){
+    var p=particles[i]; p.life-=dt; p.x+=p.vx; p.y+=p.vy; p.vy+=0.12;
+    if(p.life<=0)particles.splice(i,1);
+  }
+  for(var i=floats.length-1;i>=0;i--){
+    var f=floats[i]; f.t+=dt; f.y-=0.7;
+    if(f.t>0.9)floats.splice(i,1);
+  }
+}
+function gameOver(){
+  if(submitted)return; submitted=true;
+  state='over';
+  document.getElementById('overScore').textContent=score;
+  if(score<=0){ document.getElementById('overlay').classList.add('show'); return; }
+  fetch('/api/games/score',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({game:'snake',score:score})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){
+        var tip=(d.best===score)?'🏆 这是你的历史最高分，上榜了！':'成绩已记录，再接再厉！';
+        document.getElementById('overTip').textContent=tip;
+      }
+      document.getElementById('overlay').classList.add('show');
+    }).catch(function(){document.getElementById('overlay').classList.add('show');});
+}
+function updateUI(){
+  document.getElementById('score').textContent=score;
+  if(score>myBest){ myBest=score; document.getElementById('best').textContent=myBest; }
+}
+/* ---------- 绘制 ---------- */
+/* 静态背景（渐变+网格线）离屏缓存：只画一次，每帧 drawImage 贴图 */
+var bgCanvas=document.createElement('canvas');
+bgCanvas.width=W; bgCanvas.height=H;
+(function(){
+  var bctx=bgCanvas.getContext('2d');
+  var g=bctx.createLinearGradient(0,0,0,H);
+  if(night){ g.addColorStop(0,'#0b1220'); g.addColorStop(1,'#1e293b'); }
+  else{ g.addColorStop(0,'#0f766e'); g.addColorStop(1,'#134e4a'); }
+  bctx.fillStyle=g; bctx.fillRect(0,0,W,H);
+  bctx.strokeStyle=night?'rgba(255,255,255,0.05)':'rgba(255,255,255,0.07)';
+  bctx.lineWidth=1;
+  bctx.beginPath();
+  for(var i=0;i<=N;i++){
+    bctx.moveTo(OFFX+i*GRID,OFFY); bctx.lineTo(OFFX+i*GRID,OFFY+N*GRID);
+    bctx.moveTo(OFFX,OFFY+i*GRID); bctx.lineTo(OFFX+N*GRID,OFFY+i*GRID);
+  }
+  bctx.stroke();
+})();
+function draw(ts){
+  ctx.drawImage(bgCanvas,0,0);
+  // 食物（呼吸光晕）
+  var pulse=0.75+0.25*Math.sin(ts/220);
+  var fx=OFFX+food.x*GRID+GRID/2, fy=OFFY+food.y*GRID+GRID/2;
+  ctx.fillStyle='rgba(248,113,113,'+(0.25*pulse)+')';
+  ctx.beginPath(); ctx.arc(fx,fy,GRID*0.62*pulse,0,7); ctx.fill();
+  ctx.fillStyle='#ef4444';
+  ctx.beginPath(); ctx.arc(fx,fy,GRID*0.38,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.8)';
+  ctx.beginPath(); ctx.arc(fx-2,fy-2,2.4,0,7); ctx.fill();
+  // 蛇（头亮绿→尾深绿渐变）
+  var len=snake.length;
+  for(var i=len-1;i>=0;i--){
+    var s=snake[i];
+    var t=i/len;
+    var light=Math.round(62-28*t);   // 头62% 尾34% 亮度
+    ctx.fillStyle='hsl(145, 68%, '+light+'%)';
+    var pad=1.5;
+    var x=OFFX+s.x*GRID+pad, y=OFFY+s.y*GRID+pad, sz=GRID-pad*2;
+    if(i===0){
+      // 头部圆角+眼睛
+      roundRect(x,y,sz,sz,5); ctx.fill();
+      ctx.fillStyle='#fff';
+      var ex=dir.x*3, ey=dir.y*3;
+      ctx.beginPath();
+      ctx.arc(x+sz/2-4+ex,y+sz/2-4+ey,2.4,0,7);
+      ctx.arc(x+sz/2+4+ex,y+sz/2-4+ey,2.4,0,7);
+      ctx.fill();
+      ctx.fillStyle='#0f172a';
+      ctx.beginPath();
+      ctx.arc(x+sz/2-4+ex,y+sz/2-4+ey,1.3,0,7);
+      ctx.arc(x+sz/2+4+ex,y+sz/2-4+ey,1.3,0,7);
+      ctx.fill();
+    }else{
+      roundRect(x,y,sz,sz,4); ctx.fill();
+      // 节间缝隙阴影
+      ctx.fillStyle='rgba(0,0,0,0.08)';
+      roundRect(x+0.5,y+0.5,sz-1,sz-1,4); ctx.strokeStyle='rgba(255,255,255,0.15)';
+      ctx.stroke();
+    }
+  }
+  // 粒子
+  for(var i=0;i<particles.length;i++){
+    var p=particles[i], a=Math.max(0,p.life/p.max);
+    ctx.globalAlpha=a;
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // 飘字
+  for(var i=0;i<floats.length;i++){
+    var f=floats[i], a=Math.max(0,1-f.t/0.9);
+    ctx.globalAlpha=a;
+    ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+    ctx.lineWidth=3; ctx.strokeStyle='rgba(15,23,42,0.4)';
+    ctx.strokeText(f.txt,f.x,f.y);
+    ctx.fillStyle='#fde047';
+    ctx.fillText(f.txt,f.x,f.y);
+  }
+  ctx.globalAlpha=1;
+  // 开始提示
+  if(state==='ready'){
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.font='bold 17px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('滑动开始游戏',W/2,H*0.5);
+  }
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+/* ---------- 主循环：rAF 统一驱动（移动+特效+绘制，单循环无抖动） ---------- */
+var last=0;
+function frame(ts){
+  var dt=Math.min(0.05,(ts-last)/1000||0.016); last=ts;
+  if(state==='playing'&&ts-lastStepT>=speed){ lastStepT=ts; step(); }
+  updateFx(dt);
+  draw(ts);
+  requestAnimationFrame(frame);
+}
+/* ---------- 输入 ---------- */
+var ts0=null;
+cv.addEventListener('touchstart',function(e){
+  ts0=e.touches[0];
+  if(state==='ready'){ state='playing'; lastStepT=performance.now(); }
+  e.preventDefault();
+},{passive:false});
+cv.addEventListener('touchend',function(e){
+  if(!ts0)return;
+  var t=e.changedTouches[0];
+  var dx=t.clientX-ts0.clientX, dy=t.clientY-ts0.clientY;
+  ts0=null;
+  var ax=Math.abs(dx), ay=Math.abs(dy);
+  if(Math.max(ax,ay)<24)return;
+  if(ax>ay)setDir({x:dx>0?1:-1,y:0});
+  else setDir({x:0,y:dy>0?1:-1});
+},{passive:true});
+document.addEventListener('keydown',function(e){
+  var k=e.key.toLowerCase();
+  if(state==='ready'){ state='playing'; startTimer(); }
+  if(k==='arrowup'||k==='w'){e.preventDefault();setDir({x:0,y:-1});}
+  else if(k==='arrowdown'||k==='s'){e.preventDefault();setDir({x:0,y:1});}
+  else if(k==='arrowleft'||k==='a'){e.preventDefault();setDir({x:-1,y:0});}
+  else if(k==='arrowright'||k==='d'){e.preventDefault();setDir({x:1,y:0});}
+});
+function restart(){
+  reset();
+}
+restart();
+requestAnimationFrame(frame);
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

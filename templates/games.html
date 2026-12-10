@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>职工娱乐 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 60px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7c3aed 0%,#8b5cf6 45%,#a78bfa 100%);padding: calc(52px + var(--sat, 0px)) 24px 44px}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.1) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.2);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:rgba(255,255,255,0.9);border-radius:22px;margin:18px 16px 14px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,0.03),0 14px 34px rgba(124,58,237,0.08);border:1px solid rgba(255,255,255,0.75);position:relative;z-index:4;transition:background .25s,border-color .25s;animation:fadeUp .4s ease-out both}
+body.dark .panel{background:rgba(30,41,59,0.88);border-color:rgba(255,255,255,0.05)}
+.panel-title{font-size:16px;font-weight:700;color:#0f172a;margin-bottom:14px;display:flex;align-items:center;gap:8px;transition:color .35s}
+body.dark .panel-title{color:#f1f5f9}
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-card{display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:18px;padding:22px 12px;color:#fff;text-decoration:none;transition:transform .15s}
+.game-card:active{transform:scale(0.96)}
+/* 水滴勇者专属卡片：深海渐变+波光动效 */
+.game-card.hero{background:linear-gradient(150deg,#0e5a8a 0%,#1d8fd0 55%,#4fc3f7 100%);box-shadow:0 8px 20px rgba(29,143,208,0.35);position:relative;overflow:hidden}
+.game-card.hero::after{content:'';position:absolute;left:-60%;top:0;bottom:0;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,0.28),transparent);transform:skewX(-18deg);animation:heroShine 3.2s ease-in-out infinite}
+@keyframes heroShine{0%,55%{left:-60%}85%,100%{left:130%}}
+.game-card.hero .game-emoji{animation:heroFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 8px rgba(6,50,77,0.45))}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+/* 非水滴游戏维持原紫色 */
+.game-card:not(.hero){background:linear-gradient(135deg,#7c3aed,#a78bfa);box-shadow:0 8px 20px rgba(124,58,237,0.25)}
+/* 水滴勇者榜单分数分档 */
+.rank-score.hi-gold{color:#f59e0b;text-shadow:0 0 8px rgba(245,158,11,0.35)}
+body.dark .rank-score.hi-gold{color:#fbbf24}
+.rank-score.hi-silver{color:#0e7490}
+body.dark .rank-score.hi-silver{color:#67e8f9}
+.game-emoji{font-size:40px;line-height:1}
+.game-name{font-size:18px;font-weight:700}
+.game-desc{font-size:12px;opacity:0.9}
+.game-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,0.04);border:1.5px dashed rgba(0,0,0,0.15);border-radius:18px;padding:22px 12px;color:#94a3b8;font-size:13px;min-height:110px}
+body.dark .game-more{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.1);color:#64748b}
+.board-box{border:1px solid rgba(124,58,237,0.15);border-radius:16px;padding:14px;background:rgba(124,58,237,0.04)}
+body.dark .board-box{border-color:rgba(167,139,250,0.2);background:rgba(124,58,237,0.08)}
+.tab{display:flex;gap:8px;margin-bottom:12px}
+.tab button{flex:1;padding:8px 0;border-radius:12px;border:0;font-size:13px;font-weight:600;background:rgba(0,0,0,0.05);color:#64748b;cursor:pointer}
+body.dark .tab button{background:rgba(255,255,255,0.06);color:#94a3b8}
+.tab button.on{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.rank-row{display:flex;align-items:center;padding:9px 4px;border-bottom:0.5px solid rgba(0,0,0,0.05);font-size:14px}
+body.dark .rank-row{border-color:rgba(255,255,255,0.06)}
+.rank-row:last-child{border-bottom:0}
+.rank-no{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:rgba(0,0,0,0.05);color:#94a3b8;margin-right:12px;flex-shrink:0}
+body.dark .rank-no{background:rgba(255,255,255,0.08);color:#64748b}
+.rank-no.top1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff}
+.rank-no.top2{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#fff}
+.rank-no.top3{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.rank-name{flex:1;font-weight:600;color:#0f172a}
+body.dark .rank-name{color:#f1f5f9}
+.rank-score{font-weight:700;color:#7c3aed;font-size:15px}
+body.dark .rank-score{color:#a78bfa}
+.empty-tip{text-align:center;color:#94a3b8;font-size:13px;padding:18px 0}
+.my-best{text-align:center;margin-top:12px;font-size:13px;color:#64748b}
+body.dark .my-best{color:#94a3b8}
+.my-best b{color:#7c3aed;font-size:16px}
+body.dark .my-best b{color:#a78bfa}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a href="/" class="back-btn"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">FUN ZONE</div>
+    <div class="hero-title">职工娱乐</div>
+    <div class="hero-sub">工作之余 放松一下 · 成绩自动上榜</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="panel">
+  <div class="panel-title"><i class="ri-gamepad-fill" style="color:#7c3aed"></i>游戏大厅</div>
+  <div class="game-grid">
+    {% for g in games %}
+    <a href="/games/{{ g.key }}" class="game-card {{ 'hero' if g.key=='hero' else '' }}">
+      <div class="game-emoji">{{ g.emoji }}</div>
+      <div class="game-name">{{ g.name }}</div>
+      <div class="game-desc">{{ g.desc }}</div>
+    </a>
+    {% endfor %}
+    <div class="game-more"><i class="ri-add-circle-line" style="font-size:24px"></i>更多游戏<br>敬请期待</div>
+  </div>
+</div>
+
+{% for g in games %}
+<div class="panel">
+  <div class="panel-title"><i class="ri-trophy-fill" style="color:#f59e0b"></i>{{ g.name }} 排行榜</div>
+  {% set b = boards[g.key] %}
+  <div class="tab">
+    <button id="tab{{ g.key }}Today" class="on" onclick="switchTab('{{ g.key }}','today')">今日榜</button>
+    <button id="tab{{ g.key }}Hist" onclick="switchTab('{{ g.key }}','hist')">历史榜</button>
+  </div>
+  <div id="board{{ g.key }}Today" class="board-box">
+    {% if b.today %}
+      {% for r in b.today %}
+      <div class="rank-row">
+        <div class="rank-no {{ 'top1' if loop.index==1 else ('top2' if loop.index==2 else ('top3' if loop.index==3 else '')) }}">{{ loop.index }}</div>
+        <div class="rank-name">{{ r.name }}</div>
+        <div class="rank-score {{ 'hi-gold' if (g.key=='hero' and r.score>=3000) else ('hi-silver' if (g.key=='hero' and r.score>=1000) else '') }}">{{ r.score }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-tip">今日还没人上榜，快来抢第一！</div>
+    {% endif %}
+  </div>
+  <div id="board{{ g.key }}Hist" class="board-box" style="display:none">
+    {% if b.history %}
+      {% for r in b.history %}
+      <div class="rank-row">
+        <div class="rank-no {{ 'top1' if loop.index==1 else ('top2' if loop.index==2 else ('top3' if loop.index==3 else '')) }}">{{ loop.index }}</div>
+        <div class="rank-name">{{ r.name }}</div>
+        <div class="rank-score {{ 'hi-gold' if (g.key=='hero' and r.score>=3000) else ('hi-silver' if (g.key=='hero' and r.score>=1000) else '') }}">{{ r.score }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-tip">历史榜空空如也</div>
+    {% endif %}
+  </div>
+  <div class="my-best">我的最高分：<b>{{ b.my_best }}</b></div>
+</div>
+{% endfor %}
+
+<script>
+function switchTab(gk,k){
+  document.getElementById('tab'+gk+'Today').classList.toggle('on', k==='today');
+  document.getElementById('tab'+gk+'Hist').classList.toggle('on', k==='hist');
+  document.getElementById('board'+gk+'Today').style.display = k==='today' ? '' : 'none';
+  document.getElementById('board'+gk+'Hist').style.display = k==='hist' ? '' : 'none';
+}
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

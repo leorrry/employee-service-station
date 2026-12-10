@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+    <title>无权限 - 职工服务小站</title>
+    <link rel="manifest" href="/static/manifest.json?v20260731b">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="职工小站">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Noto Sans SC",sans-serif; background:#f0f2f5;transition:background .35s; min-height:100vh;; display:flex; align-items:center; justify-content:center; padding:20px; 
+  -webkit-text-size-adjust:100%!important;
+  overscroll-behavior:contain;
+}
+
+        .box { background:#fff; border-radius:16px; padding:40px 30px; text-align:center; max-width:340px; width:100%; box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+        .icon { font-size:48px; margin-bottom:12px; }
+        h2 { font-size:18px; color:#1a1a2e; margin-bottom:8px; }
+        p { font-size:13px; color:#888; margin-bottom:20px; line-height:1.6; }
+        .btn { display:inline-block; padding:10px 28px; background:#2563eb; color:#fff; border-radius:10px; text-decoration:none; font-size:14px; }
+        .btn:hover { background:#1d4ed8; }
+    
+        .home-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:12px 20px;z-index:100;border-top:1px solid #eef2f6;box-shadow:0 -4px 20px rgba(37,99,235,0.04);}
+        .home-bar a{color:#2563eb;text-decoration:none;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;}
+        .home-icon{font-size:18px;}
+    
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:1px solid #e2e8f0}
+.home-bar{background:#fff;transition:background .35s}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;text-decoration:none;color:#64748b;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#2563eb}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:20px;height:3px;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+body.dark .home-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.04)}
+body.dark .tab-item.active{color:#60a5fa}
+body.dark .tab-indicator{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.item,.card,.day-section,.contract-item,.contact-item,.row-item,.log-item,.stat-row,.dept-card,.row{animation:fadeUp .35s ease-out both}
+.item:nth-child(1),.card:nth-child(1),.day-section:nth-child(1),.contract-item:nth-child(1),.contact-item:nth-child(1),.row-item:nth-child(1),.log-item:nth-child(1),.stat-row:nth-child(1),.dept-card:nth-child(1),.row:nth-child(1){animation-delay:.05s}
+.item:nth-child(2),.card:nth-child(2),.day-section:nth-child(2),.contract-item:nth-child(2),.contact-item:nth-child(2),.row-item:nth-child(2),.log-item:nth-child(2),.stat-row:nth-child(2),.dept-card:nth-child(2),.row:nth-child(2){animation-delay:.1s}
+.item:nth-child(3),.card:nth-child(3),.day-section:nth-child(3),.contract-item:nth-child(3),.contact-item:nth-child(3),.row-item:nth-child(3),.log-item:nth-child(3),.stat-row:nth-child(3),.dept-card:nth-child(3),.row:nth-child(3){animation-delay:.15s}
+.item:nth-child(4),.card:nth-child(4),.day-section:nth-child(4),.contract-item:nth-child(4),.contact-item:nth-child(4),.row-item:nth-child(4),.log-item:nth-child(4),.stat-row:nth-child(4),.dept-card:nth-child(4),.row:nth-child(4){animation-delay:.2s}
+</style>
+<script>!function(){function a(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"),h=t.getHours();if(d&&d.date===s){if(d.dark)document.body.classList.add("dark")}else if(h>=18||h<6)document.body.classList.add("dark")}catch(e){}}if(document.body)a();else document.addEventListener("DOMContentLoaded",a)}();</script>
+<script src="/static/dark-mode.js?v20261028a"></script>
+<div class="top-bar"><h1>无权限访问</h1></div>
+</i> 返回首页</a></div>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

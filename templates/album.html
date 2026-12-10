@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>职工相册 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色（夜间深色/白天浅色），不等CSS和body脚本
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;background:#f2f5f9;padding:0 0 72px;min-height:100vh;transition:background .35s;overflow-x:hidden}
+/* Banner：渐变+深色过渡层+柔和光晕（吸顶固定，滚动时一直显示） */
+.banner{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 45%,#3b82f6 75%,#60a5fa 100%);padding: calc(52px + var(--sat, 0px)) 20px 34px;position:fixed;top:0;left:0;right:0;z-index:40;overflow:hidden}
+.banner::before{content:'';position:absolute;width:200px;height:200px;top:-60px;right:-40px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,220,100,0.35) 0%,rgba(255,220,100,0.1) 40%,transparent 72%);z-index:1;animation:glowBreath 5s ease-in-out infinite}
+.banner::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#0c0e2b 0%,#1a1040 40%,#0f172a 100%);opacity:0;transition:opacity .45s ease;z-index:0}
+body.dark .banner::after{opacity:1}
+@keyframes glowBreath{0%,100%{transform:scale(0.85)}50%{transform:scale(1.2)}}
+.banner-inner{display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
+.banner h1{color:#fff;font-size:26px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:85%}
+.banner p{color:rgba(255,255,255,0.7);font-size:13px;margin-top:5px;text-align:center;letter-spacing:0.5px}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);border:0.5px solid rgba(255,255,255,0.15);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,0.1),inset 0 1px 0 rgba(255,255,255,0.2);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+/* 年份分组（iOS大标题分节） */
+.year-section{margin:18px 14px 0}
+.year-header{font-size:17px;font-weight:700;color:#1e293b;padding:8px 4px 10px;letter-spacing:0.3px;transition:color .35s}
+body.dark .year-header{color:#e2e8f0}
+/* 相册卡片：封面大图+底部渐变遮罩+标题浮图（苹果相册风格） */
+.album-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+.album-card{position:relative;border-radius:20px;overflow:hidden;text-decoration:none;display:block;background:#e2e8f0;box-shadow:0 1px 2px rgba(0,0,0,0.03),0 8px 24px rgba(30,58,138,0.08);border:0.5px solid rgba(255,255,255,0.6);transition:transform .2s,box-shadow .2s}
+.album-card:active{transform:scale(0.96)}
+.album-cover{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.album-card::after{content:'';position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,rgba(2,6,23,0.72) 0%,rgba(2,6,23,0.28) 45%,transparent 100%);pointer-events:none}
+.album-info{position:absolute;left:0;right:0;bottom:0;padding:12px 12px 10px;z-index:2}
+.album-title{font-size:13px;font-weight:600;color:#fff;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px rgba(0,0,0,0.35)}
+.album-count{font-size:11px;color:rgba(255,255,255,0.85);margin-top:3px;font-weight:500}
+.album-num{position:absolute;top:10px;right:10px;z-index:2;background:rgba(2,6,23,0.45);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;border:0.5px solid rgba(255,255,255,0.25)}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.footer-bar{text-align:center;padding:24px 16px 30px;font-size:12px;color:#94a3b8}
+body.dark{background:#0f172a}
+/* html.dark 由head防闪白脚本设置：页面加载瞬间body就是正确背景色（不依赖body脚本） */
+html.dark body{background:#0f172a}
+body.dark .album-card{background:#1e293b;border-color:rgba(255,255,255,0.06)}
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item i{font-size:22px}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+/* 详情页预渲染iframe（移出屏幕外隐藏：渲染不冻结、滚动正常；显示瞬间到位不滑动） */
+#detailFrame{position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:9990;transform:translateX(100%);pointer-events:none;-webkit-overflow-scrolling:touch;background:#f2f5f9}
+#detailFrame.show{transform:translateX(0);pointer-events:auto}
+body.dark #detailFrame{background:#0f172a}
+/* 相册加载遮罩：点相册→iframe加载完成前显示，加载完撤掉 */
+#albumLoading{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9995;display:none;align-items:center;justify-content:center;background:rgba(242,245,249,0.92);flex-direction:column;gap:14px}
+body.dark #albumLoading{background:rgba(15,23,42,0.92)}
+#albumLoading .al-spin{width:34px;height:34px;border:3px solid rgba(59,130,246,0.2);border-top-color:#3b82f6;border-radius:50%;animation:alRotate .8s linear infinite}
+@keyframes alRotate{to{transform:rotate(360deg)}}
+#albumLoading .al-tip{color:#64748b;font-size:14px;letter-spacing:0.5px}
+body.dark #albumLoading .al-tip{color:#94a3b8}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script><div class="banner">
+  <a href="/" class="back-btn" id="albBack"><i class="ri-arrow-left-s-line"></i></a>
+  <div class="banner-inner"><h1>职工相册</h1></div>
+  <p>{{ total_albums }}个相册 · {{ total }}张照片</p>
+</div>
+
+{% for year, albums in years %}
+<div class="year-section">
+  <div class="year-header">{{ year }}年</div>
+  <div class="album-grid">
+    {% for album in albums %}
+    <a href="/album/{{ album.folder }}" class="album-card">
+      <img class="album-cover" src="{{ album.cover_src }}?v={{ v }}" alt="{{ album.title }}" loading="lazy" data-base="{{ album.cover_src }}?v={{ v }}" data-fb="{{ album.cover_fb }}?v={{ v }}" onerror="coverRetry(this)">
+      <span class="album-num">{{ album.count }}</span>
+      <div class="album-info">
+        <div class="album-title">{{ album.title }}</div>
+        <div class="album-count">{{ album.count }}张照片</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div style="text-align:center;padding:60px 20px;color:#94a3b8">
+  <i class="ri-gallery-line" style="font-size:48px;display:block;margin-bottom:12px"></i>
+  暂无照片
+</div>
+{% endfor %}
+
+<div class="footer-bar">示例单位 · 职工相册</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span></a>
+</div>
+
+<!-- 详情页预渲染容器：点相册→后台加载→显示，零整页导航零白屏 -->
+<iframe id="detailFrame" title="相册详情"></iframe>
+
+<!-- 相册加载遮罩：点相册→iframe加载完成前显示 -->
+<div id="albumLoading">
+  <div class="al-spin"></div>
+  <div class="al-tip">正在加载相册…</div>
+</div>
+
+<script>
+// 吸顶banner：内容区让出banner高度（适配不同机型状态栏）
+(function(){
+  var b = document.querySelector('.banner');
+  if (b) document.body.style.paddingTop = b.offsetHeight + 'px';
+})();
+// 返回键：iframe内回主页（隐藏iframe），独立访问回上一页
+document.addEventListener('DOMContentLoaded', function(){
+  var b = document.getElementById('albBack');
+  if (b) b.onclick = function(e){
+    e.preventDefault();
+    if (window.self !== window.top) {
+      try { window.top.postMessage({cmd:'hideAll'}, '*'); return; } catch(err){}
+    }
+    location.href = '/';
+  };
+});
+
+// ===== 详情页预渲染切换：点相册卡片不再整页导航，后台加载完瞬间切换（消除Safari/X5的iframe内导航白屏）=====
+(function(){
+  var df = document.getElementById('detailFrame');
+  if (!df) return;
+  var pendingHref = null, loadTimer = null, showing = false;
+
+  function norm(u){ try { return decodeURIComponent(u); } catch(e) { return u; } }
+
+  function replayDetail(){
+    // 重播详情页一次性入场动画（预渲染时动画已播完）
+    try {
+      var doc = df.contentDocument;
+      if (!doc) return;
+      var els = doc.querySelectorAll('*');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el === doc.body) continue;
+        var cs = doc.defaultView.getComputedStyle(el);
+        if (cs.animationName && cs.animationName !== 'none' && cs.animationIterationCount !== 'infinite') {
+          el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+        }
+      }
+    } catch(err) {}
+    // 兜底：懒加载图片强制加载（隐藏iframe内lazy不加载）
+    try {
+      var imgs = df.contentDocument.querySelectorAll('img[loading="lazy"]');
+      for (var j = 0; j < imgs.length; j++) {
+        imgs[j].loading = 'eager';
+        if (imgs[j].src && !imgs[j].complete) { var s = imgs[j].src; imgs[j].src = s; }
+      }
+    } catch(err) {}
+  }
+
+  function showDetail(){
+    if (showing) return;
+    showing = true;
+    df.classList.add('show');
+    document.body.style.overflow = 'hidden';  // 锁列表页滚动（X5滚动链）
+    replayDetail();
+    // 通知详情iframe强制加载视口内缩略图（隐藏预渲染时IO不触发）
+    try { df.contentWindow.postMessage({cmd:'forceLazyLoad'}, '*'); } catch(err){}
+  }
+  function hideDetail(){
+    showing = false;
+    df.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  // 详情页加载完成且正是目标页 → 仅当是"点击触发的预加载"才显示（滑动触发的预加载只加载不显示，防止上滑误进）
+  var clickPending = false;
+  df.addEventListener('load', function(){
+    if (!pendingHref) return;
+    var actual = '';
+    try { actual = norm(df.contentWindow.location.pathname); } catch(e) {}
+    if (actual === norm(pendingHref)) {
+      clearTimeout(loadTimer);
+      var wasClick = clickPending;
+      pendingHref = null; clickPending = false;
+      hideAlbumLoading();
+      if (wasClick) showDetail();
+    }
+  });
+
+  // 相册加载遮罩：显示/隐藏
+  var alEl = document.getElementById('albumLoading');
+  function showAlbumLoading(){ if (alEl) alEl.style.display = 'flex'; }
+  function hideAlbumLoading(){ if (alEl) alEl.style.display = 'none'; }
+
+  // 统一入口：fromClick=true 预加载+显示（点击）；false 只预加载（touchstart滑动预取）
+  function preloadDetail(href, fromClick){
+    if (!href || href === '#') return;
+    var actual = '';
+    try { actual = norm(df.contentWindow.location.pathname); } catch(e) {}
+    if (actual === norm(href)) { if (fromClick) showDetail(); return; }  // 已在目标页：点击才显示
+    pendingHref = href;
+    clickPending = !!fromClick;
+    clearTimeout(loadTimer);
+    if (fromClick) showAlbumLoading();  // 点击：先盖遮罩，加载完撤
+    df.src = href;  // 后台预加载（隐藏状态，加载过程不可见）
+    loadTimer = setTimeout(function(){ pendingHref = null; clickPending = false; hideAlbumLoading(); if (fromClick) showDetail(); }, 3000);  // 兜底
+  }
+
+  // 滑动防误触：位移>8px判定滚动。touchstart只预加载（不显示），click（非滑动）才真正进入
+  var touchY = 0, touchMoved = false;
+  document.addEventListener('touchstart', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a.album-card') : null;
+    if (!a) return;
+    touchY = e.touches[0].clientY;
+    touchMoved = false;
+    preloadDetail(a.getAttribute('href'), false);  // 预加载不显示
+  }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if (!e.touches) return;
+    var dy = Math.abs(e.touches[0].clientY - touchY);
+    if (dy > 8) touchMoved = true;  // 上滑/下滑滚动中
+  }, {passive: true});
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a.album-card') : null;
+    if (!a) return;
+    e.preventDefault();
+    if (touchMoved) { touchMoved = false; return; }  // 滚动松手误触，不进相册
+    hxTopPush(); preloadDetail(a.getAttribute('href'), true);  // 轻点：预加载+显示
+  });
+  // 桌面hover预加载（调试用）
+  document.addEventListener('mouseover', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a.album-card') : null;
+    if (a) preloadDetail(a.getAttribute('href'), false);
+  });
+
+  // 详情页返回键 → 隐藏详情回列表；转发主题同步给详情iframe（主页→列表→详情两级传递）
+  window.addEventListener('message', function(e){
+    if (!e.data) return;
+    if (e.data.cmd === 'albumBack') hideDetail();
+    if (e.data.cmd === 'resetDetail') hideDetail();  // 主页hideAll/showMy时收起详情（嵌套iframe）
+    if (e.data.cmd === 'themeSync') {
+      try { df.contentWindow.postMessage({cmd:'themeSync', dark:e.data.dark}, '*'); } catch(err){}
+    }
+  });
+})();
+</script>
+<script>
+// ===== HX_TOP_BEGIN =====
+// 二级页登记：告诉主页壳"又进了一层"（必须同步调用，iOS 对异步 pushState 可能不认账）
+function hxTopPush(){
+  try { if (window.self !== window.top && window.top.hxPush) window.top.hxPush(2); } catch(e){}
+}
+// 主页壳叫我们"退一级" → 收起本页的二级视图（幂等，重复调用无害）
+window.addEventListener('message', function(e){
+  if (!e.data || e.data.cmd !== 'popDetail') return;
+  try {
+    if (typeof hideDetail === 'function') hideDetail();
+  } catch(err){}
+});
+// ===== HX_TOP_END =====
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+<script>
+function coverRetry(img){
+  var n = +(img.dataset.r || 0), base = img.getAttribute('data-base') || img.src;
+  if (n < 2) { img.dataset.r = n + 1; img.src = base + '&r=' + (n + 1); return; }
+  var fb = img.dataset.fb;
+  if (fb) { img.dataset.fb = ''; img.src = fb; return; }
+  img.style.background = '#e2e8f0';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#241d15' if night else '#c9a87c' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>菜品点评 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航时 html 背景第一时间就得是对的
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#241d15':'#c9a87c';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;
+  color:#3a2e1c;padding-bottom:120px;min-height:100vh;-webkit-text-size-adjust:100%!important;
+  background:#c9a87c;
+  background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.10) 0 2px,transparent 2px),
+                   radial-gradient(circle at 70% 65%,rgba(0,0,0,.07) 0 2px,transparent 2px),
+                   radial-gradient(circle at 45% 85%,rgba(255,255,255,.07) 0 1.5px,transparent 2px);
+  background-size:17px 17px,23px 23px,13px 13px;transition:background .35s}
+body.dark{background:#241d15;color:#e8dcc8;
+  background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.04) 0 2px,transparent 2px),
+                   radial-gradient(circle at 70% 65%,rgba(0,0,0,.25) 0 2px,transparent 2px),
+                   radial-gradient(circle at 45% 85%,rgba(255,255,255,.03) 0 1.5px,transparent 2px)}
+
+/* ===== 木牌抬头（2026.9.21 业务方：hero 要居中，靠左不好看；并补子页面统一的进页面动画） ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* 便签纸卡片自带倾斜，动画里要把倾斜角带上，否则 animation-fill-mode:both 会把 rotate 覆盖掉 */
+@keyframes cardInTilt{from{opacity:0;transform:translateY(22px) scale(.98) rotate(var(--tilt,-.35deg))}
+  to{opacity:1;transform:translateY(0) scale(1) rotate(var(--tilt,-.35deg))}}
+@keyframes boardIn{from{opacity:0}to{opacity:1}}
+.board{background:linear-gradient(180deg,#8d6134,#6d4823);padding:calc(env(safe-area-inset-top) + 14px) 16px 20px;
+  box-shadow:0 5px 16px rgba(60,35,10,.35);position:relative;text-align:center;animation:boardIn .3s ease-out both}
+.board::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 3px,transparent 3px 9px);pointer-events:none}
+body.dark .board{background:linear-gradient(180deg,#4a3421,#33230f)}
+.backrow{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exp{display:none;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#4a3421;
+  background:linear-gradient(180deg,#f2ddb0,#dcbe86);border-radius:999px;padding:6px 12px;text-decoration:none;
+  box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.exp.on{display:inline-flex}
+.exp:active{transform:scale(.94)}
+.exp i{font-size:14px}
+.back{position:relative;z-index:2;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;
+  color:#f6e6c8;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 12px;text-decoration:none}
+.back:active{transform:scale(.94)}
+.board h1{position:relative;z-index:2;font-size:28px;font-weight:900;color:#fff3dc;letter-spacing:3px;margin-top:13px;
+  text-shadow:0 2px 0 rgba(0,0,0,.35);animation:fadeUp .45s .05s ease-out both}
+.board .sub{position:relative;z-index:2;font-size:12.5px;color:#e3c9a0;margin-top:6px;letter-spacing:1px;
+  animation:fadeUp .45s .12s ease-out both}
+.board .pin{position:absolute;right:20px;top:calc(env(safe-area-inset-top) + 22px);width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#ff8a80,#d32f2f);box-shadow:0 3px 6px rgba(0,0,0,.35);z-index:2}
+.board .menick{position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;margin-top:11px;
+  font-size:11.5px;font-weight:700;color:#ffe9bd;background:rgba(0,0,0,.2);border-radius:999px;padding:5px 11px;
+  animation:fadeUp .45s .19s ease-out both}
+.board .menick b{color:#fff3dc}
+
+/* ===== 月份木夹 ===== */
+.mrow{display:flex;gap:8px;padding:16px 14px 4px;animation:fadeUp .45s .25s ease-out both}
+.mbtn{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:800;letter-spacing:.5px;
+  background:#f3e5c8;color:#8d6134;border:1.5px dashed #b8945f;border-radius:9px;cursor:pointer}
+.mbtn.on{background:#fff8e8;color:#5b3d16;border:1.5px solid #8d6134;box-shadow:0 2px 6px rgba(80,50,15,.25)}
+body.dark .mbtn{background:#2f2618;color:#c9a87c;border-color:#5c4526}
+body.dark .mbtn.on{background:#4a3a22;color:#ffe9bd;border-color:#c9a87c}
+.mnote{text-align:center;font-size:11.5px;color:#7b6446;padding:8px 0 6px;text-shadow:0 1px 0 rgba(255,255,255,.35);
+  animation:fadeUp .45s .3s ease-out both}
+body.dark .mnote{color:#a58f6d;text-shadow:none}
+
+/* ===== 每周一块（2026.9.21 业务方：月份点进去按「几号到几号的一周菜谱」看） ===== */
+.wk{margin:16px 0 4px;animation:cardIn .45s cubic-bezier(.34,1.56,.64,1) both}
+.wkhd{display:flex;align-items:center;gap:8px;margin:0 12px;padding:10px 13px;cursor:pointer;position:relative;
+  background:linear-gradient(180deg,#8d6134,#70491f);border-radius:8px;box-shadow:0 4px 10px rgba(60,35,10,.32);
+  color:#fff3dc;-webkit-user-select:none;user-select:none}
+body.dark .wkhd{background:linear-gradient(180deg,#4a3421,#33230f)}
+.wkhd .wl{font-size:14px;font-weight:900;letter-spacing:.6px}
+.wkhd .wb{font-size:10.5px;font-weight:800;color:#5b3d16;background:#ffca28;border-radius:5px;padding:2px 7px;flex:none}
+.wkhd .wn{margin-left:auto;font-size:11px;color:#e3c9a0;font-weight:700;flex:none}
+.wkhd i{font-size:17px;color:#f6e6c8;flex:none}
+.wkhd:active{transform:scale(.99)}
+.wkbd{display:none;padding-top:4px}
+.wk.open .wkbd{display:block}
+.wk.open .wkhd{box-shadow:0 4px 10px rgba(60,35,10,.32),inset 0 -3px 0 #ffca28}
+.wk.open .wk .daytag:first-child{margin-top:12px}
+
+/* ===== 每天的板区 ===== */
+.daytag{display:inline-flex;align-items:center;gap:7px;margin:14px 0 10px 16px;background:#6d4823;color:#fdf0d8;
+  font-size:13px;font-weight:800;letter-spacing:1px;padding:6px 13px;border-radius:6px;box-shadow:0 3px 7px rgba(60,35,10,.3)}
+.daytag .w{font-size:11px;color:#d8bb8f;font-weight:700}
+.daytag .td{margin-left:3px;background:#ff8f00;color:#fff;border-radius:5px;padding:1px 6px;font-size:10.5px}
+body.dark .daytag{background:#3a2b18;color:#f0dfc0}
+.boardwrap{padding:0 12px 4px}
+.card2{--tilt:-.35deg;background:#fffdf6;border-radius:4px;padding:13px 14px;margin-bottom:16px;position:relative;
+  animation:cardInTilt .4s cubic-bezier(.34,1.56,.64,1) both;
+  box-shadow:0 5px 14px rgba(70,45,15,.28);transform:rotate(var(--tilt))}
+.card2:nth-child(even){--tilt:.4deg}
+body.dark .card2{background:#2b241a;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+.card2 .pin2{position:absolute;left:50%;top:-9px;margin-left:-8px;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 34% 32%,#ffe082,#f9a825);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.card2 .tp{display:flex;align-items:flex-start;gap:10px}
+.card2 .tp .nm{flex:1;min-width:0}
+.card2 .tp b{font-size:16px;font-weight:800;letter-spacing:.3px}
+.card2 .tp .tg{font-size:10.5px;color:#a08a63;font-weight:700;letter-spacing:1px;display:block;margin-top:2px}
+body.dark .card2 .tp .tg{color:#8d7a58}
+.vv{display:flex;gap:6px;flex:none}
+.vv button{display:flex;align-items:center;gap:4px;border:none;border-radius:999px;padding:6px 11px;font-size:13px;
+  font-weight:800;cursor:pointer;background:#f0e8d4;color:#9c8a66;font-family:inherit;transition:transform .15s}
+.vv button i{font-size:15px}
+.vv button .n{font-size:15px;line-height:1;font-weight:800}
+.vv button:active{transform:scale(.9)}
+.vv .lk.on{background:#ffe3e0;color:#e5352b}
+.vv .ds.on{background:#e2eeff;color:#0b6ad4}
+.vv.no{opacity:.75}
+body.dark .vv button{background:#3a3125;color:#9c8a66}
+body.dark .vv .lk.on{background:#4a2a26;color:#ff7b6f}
+body.dark .vv .ds.on{background:#22344a;color:#6cb0ff}
+
+/* ===== 便签评论 ===== */
+.dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#8d6134;
+  background:#f3e5c8;border:1.5px dashed #c9a87c;border-radius:999px;padding:5px 11px;cursor:pointer;margin-top:11px}
+body.dark .dot{background:#2f2618;color:#c9a87c;border-color:#5c4526}
+.notes{margin-top:13px;display:none}
+.notes.open{display:block}
+.note{background:#fff59d;border-radius:3px;padding:9px 11px 10px;margin:0 0 9px;position:relative;
+  box-shadow:0 2px 7px rgba(70,45,15,.22);transform:rotate(-.5deg);width:94%}
+.note:nth-child(3n){background:#c8e6c9;transform:rotate(.7deg);margin-left:6%}
+.note:nth-child(3n+1){background:#bbdefb;transform:rotate(-.7deg)}
+.note:nth-child(4n){background:#ffe0b2;transform:rotate(.45deg);margin-left:3%}
+.note .hd{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.note .nk{font-size:12px;font-weight:900;color:#4a3a1c;letter-spacing:.3px}
+.note .tm{font-size:10.5px;color:rgba(74,58,28,.55);font-weight:600}
+.note .tx{font-size:13.5px;line-height:1.55;color:#3a2e1c;word-break:break-word}
+.note .tape{position:absolute;top:-7px;left:14px;width:38px;height:14px;background:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.7)}
+.note .del{margin-left:auto;font-size:15px;color:rgba(74,58,28,.42);cursor:pointer;padding:0 2px;line-height:1}
+/* 跟帖「回复」按钮：2026.9.21 业务方说太不明显 → 做成实心药丸+图标，尺寸放大 */
+.note .rpbtn{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#8d6134,#70491f);padding:5px 14px;border-radius:999px;cursor:pointer;
+  margin-left:6px;letter-spacing:.5px;line-height:1.5;border:1px solid rgba(255,255,255,.4);
+  box-shadow:0 2px 6px rgba(110,72,26,.42);-webkit-tap-highlight-color:transparent;
+  transition:transform .08s,box-shadow .08s}
+.note .rpbtn i{font-size:16px;line-height:1}
+.note .rpbtn:active{transform:translateY(1px) scale(.96);box-shadow:0 1px 3px rgba(110,72,26,.5)}
+.note.gone{background:#eceae2!important;transform:none;margin-left:0;width:100%}
+.note.gone .tx{color:rgba(74,58,28,.45);font-style:italic}
+.rpl{margin:8px 0 0 14px;padding:7px 10px;background:rgba(255,255,255,.55);border-radius:3px;position:relative}
+.rpl .nk{font-size:11.5px}
+.rpl .tx{font-size:13px}
+.at{color:#0b6ad4;font-weight:900}
+.meb{font-size:10px;font-weight:800;color:#fff;background:#43a047;border-radius:4px;padding:1px 5px}
+.nonote{background:#f0e8d4!important;text-align:center;color:#a08a63;font-size:12.5px;width:100%;margin:0;transform:none}
+/* 展开区里的「贴张便签」按钮 + 空态便签可点（2026.9.21 修：原来只有「回复」能叫出输入框，一条便签都没有时根本写不了） */
+.note.nonote[data-add]{cursor:pointer}
+.addnote{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:800;
+  color:#8d6134;background:rgba(255,255,255,.5);border:1.5px dashed #c9a87c;border-radius:6px;
+  padding:10px 0;cursor:pointer;width:100%}
+.addnote:active{background:rgba(255,255,255,.85)}
+body.dark .addnote{background:rgba(255,255,255,.06);color:#c9a87c;border-color:#5c4526}
+body.dark .addnote:active{background:rgba(255,255,255,.13)}
+body.dark .note{background:#4a421f;box-shadow:0 2px 7px rgba(0,0,0,.4)}
+body.dark .note:nth-child(3n){background:#26402c}
+body.dark .note:nth-child(3n+1){background:#1f3348}
+body.dark .note:nth-child(4n){background:#453522}
+body.dark .note .nk{color:#f2e5c8}
+body.dark .note .tx{color:#e8dcc8}
+body.dark .note .tm{color:rgba(232,220,200,.5)}
+body.dark .note .del{color:rgba(232,220,200,.5)}
+body.dark .note .rpbtn{background:linear-gradient(135deg,#d29c54,#a9762f);color:#fff;border-color:rgba(255,255,255,.28);
+  box-shadow:0 2px 7px rgba(0,0,0,.5)}
+body.dark .note .tape{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.14)}
+body.dark .note.gone{background:#2b241a!important}
+body.dark .rpl{background:rgba(255,255,255,.07)}
+body.dark .nonote{background:#2f2618!important;color:#8d7a58}
+
+/* ===== 便签式输入（2026.9.21 业务方：别做在屏幕底部，一点页面乱动 —— 改成中间弹出来） ===== */
+.barbg{position:fixed;inset:0;z-index:105;background:rgba(30,20,8,.38);opacity:0;pointer-events:none;
+  transition:opacity .18s ease}
+.barbg.on{opacity:1;pointer-events:auto}
+.bar{position:fixed;left:50%;top:50%;z-index:106;width:min(340px,88vw);
+  /* 键盘弹出时用 --kb 把弹窗上提半个键盘高度，保证输入框永远在键盘上方（不必等布局视口变化） */
+  transform:translate(-50%,calc(-50% - var(--kb,0px)/2)) scale(.9);opacity:0;pointer-events:none;
+  background:#fff59d;border-radius:14px;padding:16px 15px 14px;display:flex;flex-direction:column;gap:11px;
+  box-shadow:0 18px 46px rgba(40,22,5,.45);
+  transition:opacity .18s ease,transform .24s cubic-bezier(.34,1.5,.64,1)}
+.bar.on{opacity:1;pointer-events:auto;transform:translate(-50%,calc(-50% - var(--kb,0px)/2)) scale(1)}
+/* 触摸设备（手机）一进来就按「键盘已弹出」摆位：JS 没跑起来也不至于先被键盘盖一下 */
+@media (hover:none) and (pointer:coarse){ :root{ --kb:40vh } }
+.bar::before{content:'';position:absolute;left:50%;top:-9px;width:56px;height:18px;margin-left:-28px;
+  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);border-radius:2px;
+  box-shadow:0 1px 3px rgba(60,35,10,.18)}
+body.dark .barbg{background:rgba(12,8,2,.55)}
+body.dark .bar{background:#5a4d24;border:1px solid rgba(255,226,150,.18);box-shadow:0 18px 46px rgba(0,0,0,.72)}
+body.dark .bar::before{display:none}   /* 夜里那块浅色胶带太扎眼，直接不要 */
+.bar .towho{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#5b3d16;
+  line-height:1.35;word-break:break-all}
+.bar .towho .x{margin-left:auto;flex:none;cursor:pointer;font-size:18px;color:#a08a63;padding:2px 2px 2px 10px}
+body.dark .bar .towho{color:#ffe9bd}
+body.dark .bar .towho .x{color:#d9c091}
+.bar .row{display:flex;gap:8px;align-items:center}
+.bar input{flex:1;min-width:0;border:none;background:rgba(255,255,255,.7);border-radius:8px;
+  padding:12px;font-size:15px;outline:none;font-family:inherit;color:#3a2e1c}
+body.dark .bar input{background:rgba(0,0,0,.38);color:#f4ead6}
+.bar input::placeholder{color:rgba(74,58,28,.5)}
+body.dark .bar input::placeholder{color:#d8cdb2}
+.bar .anonhint{font-size:11px;color:rgba(74,58,28,.75);display:flex;align-items:center;gap:4px;line-height:1.4}
+body.dark .bar .anonhint{color:#cdc2a4}
+.send{width:44px;height:44px;flex:none;border:none;border-radius:8px;background:#8d6134;color:#fff3dc;
+  display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+body.dark .send{background:#a8763f;border:1px solid rgba(255,232,180,.55)}
+.send:disabled{opacity:.5}
+body.modalopen{overflow:hidden}
+
+/* ===== 匿名昵称弹层 ===== */
+.popbg{position:fixed;inset:0;z-index:29;background:rgba(30,20,8,.28)}
+.pop{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffdf6;border-top:4px solid #8d6134;
+  /* 2026.9.21：新增底部 tab 栏(64px)后，弹层底部留白要避开它，否则「知道了」按钮被压住 */
+  padding:16px 18px calc(78px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(60,35,10,.35)}
+body.dark .pop{background:#2b241a;box-shadow:0 -6px 20px rgba(0,0,0,.6)}
+.pop .t{font-size:11px;color:#a08a63;letter-spacing:2px;font-weight:700}
+.pop .n{font-size:19px;font-weight:900;color:#6d4823;margin-top:6px;letter-spacing:1px}
+body.dark .pop .n{color:#ffe9bd}
+.pop .d{font-size:12.5px;color:#7b6446;line-height:1.65;margin-top:7px}
+body.dark .pop .d{color:#a58f6d}
+.pop .x{margin-top:13px;text-align:center;font-size:13.5px;font-weight:800;color:#fff3dc;background:#8d6134;
+  border-radius:6px;padding:11px 0;cursor:pointer}
+.loading{text-align:center;padding:36px 0;color:#7b6446;font-size:13px}
+.toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(30,20,8,.9);color:#fff;
+  font-size:13.5px;padding:10px 18px;border-radius:8px;z-index:130;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+
+/* ===== 底部 tab 栏（2026.9.21 业务方：其他子页面下面都有「首页」，菜品点评也得有，要一样） ===== */
+.tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:space-around;
+  padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(90,60,25,.14);
+  background:rgba(250,242,229,.94);animation:tabUp .35s .1s ease-out both;
+  transition:opacity .18s ease,transform .18s ease}
+/* ⚠️ 写便签时把底栏收下去：底栏 z-index:100 压在输入条(z-index:20)上面，不收就会盖住输入框（2026.9.21 业务方报）
+   animation:none 必须写——tabUp 带 fill-mode:both，会把 opacity/transform 钉在终值上，光给 class 改样式压不住 */
+body.typing .tab-bar{animation:none;opacity:0;transform:translateY(100%);pointer-events:none}
+body.dark .tab-bar{background:rgba(36,29,21,.94);border-top-color:rgba(255,255,255,.06)}
+@keyframes tabUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;
+  color:#9c8a66;font-size:10px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tab-item i{font-size:22px}
+.tab-item.active{color:#8d6134}
+body.dark .tab-item{color:#7d6a4c}
+body.dark .tab-item.active{color:#e0b978}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#8d6134,#c9a05a);
+  border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+.tab-item.active .tab-indicator{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="board">
+  <span class="pin"></span>
+  <div class="backrow"><a class="back" href="/" id="drBack"><i class="ri-arrow-left-s-line"></i>返回</a><a class="exp" id="expBtn" href="#"><i class="ri-file-excel-2-line"></i>导出 Excel</a></div>
+  <h1>菜品点评</h1>
+  <div class="sub">好不好吃，说两句 · 全程匿名</div>
+  <div class="menick"><i class="ri-user-3-line"></i>本次随机昵称：<b id="meNick">{{ me_nick }}</b></div>
+</div>
+
+<div class="mrow" id="mRow"></div>
+<div class="mnote" id="mNote">一周一周地看 · 点周条展开/收起 · 往日的菜也能评</div>
+
+<div id="bd"><div class="loading"><i class="ri-loader-4-line"></i> 加载中…</div></div>
+
+<div class="barbg" id="barBg"></div>
+<div class="bar" id="bar" role="dialog" aria-modal="true" aria-label="写便签">
+  <div class="towho"><i class="ri-sticky-note-line"></i><span id="toWho">贴便签</span><span class="x" id="barX"><i class="ri-close-line"></i></span></div>
+  <div class="row">
+    <input id="inp" maxlength="200" placeholder="说两句…（匿名）">
+    <button class="send" id="sendBtn"><i class="ri-send-plane-fill"></i></button>
+  </div>
+  <div class="anonhint"><i class="ri-shield-user-line"></i>以<span id="anonWho">匿名</span>的身份发出，谁也看不到你是谁</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 底部 tab 栏（与菜单/大桶水/我的等子页面同款：底栏「首页」就是回主页的入口） -->
+<div class="tab-bar">
+  <a href="/" class="tab-item" id="tabHome"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/dish_review" class="tab-item active"><i class="ri-sticky-note-fill"></i><span>点评</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item" id="tabMy"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+var MONTHS = {{ months|tojson }};
+var CUR = {{ month0|tojson }};
+var ME_NICK = {{ me_nick|tojson }};
+var IS_ADMIN = {{ 'true' if is_admin else 'false' }};
+// 管理员：一键导出当月点评记录（2026.9.21 业务方需求）
+(function(){
+  var b = document.getElementById('expBtn');
+  if (!b) return;
+  if (IS_ADMIN) b.classList.add('on');
+  b.addEventListener('click', function(e){
+    e.preventDefault();
+    var _u = '/dish_review/export?m=' + encodeURIComponent(CUR);
+    if (window.SF && SF.canShare) { SF.open(_u, '菜品点评_' + CUR + '.xlsx'); }
+    else { location.href = _u; }
+  });
+})();
+var DATA = null;          // 当前月份数据
+var PICK = null;          // 正在给哪道菜贴便签 {menu_id, field, name}
+var REPLY = null;         // 回复某条便签 {id, nick}
+var OPENWK = {};          // 手动展开/收起过的周（跨刷新保持）
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function atx(t){ return esc(t).replace(/@([^\s@]+)/g,'<span class="at">@$1</span>'); }
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._tm); t._tm=setTimeout(function(){t.classList.remove('on');},1600);
+}
+function key(d){ return d.menu_id+'|'+d.field+'|'+d.name; }
+function eachComment(fn){
+  ((DATA && DATA.days) || []).forEach(function(day){
+    day.dishes.forEach(function(x){
+      (x.comments || []).forEach(function walk(c){ fn(c); (c.replies || []).forEach(walk); });
+    });
+  });
+}
+
+/* ---------- 渲染（唯一渲染器：首屏与刷新都走这里，杜绝结构漂移） ---------- */
+function noteHtml(c, isReply){
+  var cls = 'note' + (isReply ? ' rpl' : '') + (c.deleted ? ' gone' : '');
+  var h = '<div class="'+cls+'" data-cid="'+c.id+'">';
+  if(!isReply) h += '<span class="tape"></span>';
+  h += '<div class="hd"><span class="nk">'+esc(c.nick)+'</span>'
+     + (c.mine ? '<span class="meb">我</span>' : '')
+     + '<span class="tm">'+esc(c.tm)+'</span>';
+  if(!c.deleted){
+    h += '<span class="rpbtn" data-reply="'+c.id+'" data-nick="'+esc(c.nick)+'"><i class="ri-reply-line"></i>回复</span>';
+    if(c.can_del) h += '<span class="del" data-del="'+c.id+'"><i class="ri-close-line"></i></span>';
+  }
+  h += '</div><div class="tx">' + (c.deleted ? '这条便签已被删除' : atx(c.content)) + '</div>';
+  if(c.replies && c.replies.length){
+    h += c.replies.map(function(r){ return noteHtml(r, true); }).join('');
+  }
+  return h + '</div>';
+}
+
+function dishHtml(dis, readonly){
+  var vote = '';
+  if(dis.can_vote){
+    vote = '<div class="vv'+(readonly?' no':'')+'">'
+      + '<button class="lk'+(dis.mine==='like'?' on':'')+'" data-vote="like" data-k="'+esc(key(dis))+'"'
+      +   ' data-menu="'+dis.menu_id+'" data-field="'+esc(dis.field)+'" data-name="'+esc(dis.name)+'"'+(readonly?' disabled':'')+'>'
+      +   '<i class="ri-heart-3-'+(dis.mine==='like'?'fill':'line')+'"></i><span class="n">'+dis.like+'</span></button>'
+      + '<button class="ds'+(dis.mine==='dislike'?' on':'')+'" data-vote="dislike" data-k="'+esc(key(dis))+'"'
+      +   ' data-menu="'+dis.menu_id+'" data-field="'+esc(dis.field)+'" data-name="'+esc(dis.name)+'"'+(readonly?' disabled':'')+'>'
+      +   '<i class="ri-thumb-down-'+(dis.mine==='dislike'?'fill':'line')+'"></i><span class="n">'+dis.dislike+'</span></button></div>';
+  }
+  var notes;
+  if(dis.comments.length){
+    notes = dis.comments.map(function(c){ return noteHtml(c, false); }).join('');
+    if(!readonly) notes += '<div class="addnote" data-add="1"><i class="ri-add-line"></i> 贴张便签</div>';
+  }else{
+    notes = '<div class="note nonote"' + (readonly ? '' : ' data-add="1"')
+      + '>' + (readonly ? '还没有人贴便签' : '还没有人贴便签，点这里写第一张') + '</div>';
+  }
+  var dotTxt = dis.n_notes ? (dis.n_notes + ' 张便签') : (readonly ? '还没有人贴便签' : '写张便签');
+  return '<div class="card2" data-key="'+esc(key(dis))+'" data-menu="'+dis.menu_id+'" data-field="'+esc(dis.field)+'" data-name="'+esc(dis.name)+'">'
+    + '<span class="pin2"></span>'
+    + '<div class="tp"><div class="nm"><b>'+esc(dis.name)+'</b><span class="tg">'+dis.cat+'</span></div>'+vote+'</div>'
+    + '<div class="dot" data-toggle="1"'+(dis.n_notes ? '' : ' data-nonote="'+(readonly?'0':'1')+'"')+'>'
+    + '<i class="ri-'+((!dis.n_notes && !readonly) ? 'add-line' : 'sticky-note-line')+'"></i>'
+    + dotTxt + '<i class="ri-arrow-down-s-line"></i></div>'
+    + '<div class="notes">'+notes+'</div></div>';
+}
+
+function render(){
+  var d = DATA, bd = document.getElementById('bd');
+  if(!d || !d.days || !d.days.length){
+    bd.innerHTML = '<div class="loading">这个月还没有菜谱</div>';
+    document.getElementById('mNote').textContent = '一周一周地看 · 点周条展开/收起 · 往日的菜也能评';
+    return;
+  }
+  var ro = !!d.readonly;
+  var weeks = d.weeks || [];
+  if(!weeks.length) weeks = [{k:'', label:'', n_days:0, n_dishes:0, dates:d.days.map(function(x){ return x.date; })}];
+  var hasCur = weeks.some(function(w){ return w.k === d.cur_week; });
+  bd.innerHTML = weeks.map(function(w, wi){
+    var ds = d.days.filter(function(x){ return w.dates ? w.dates.indexOf(x.date) >= 0 : true; });
+    var defOpen = (w.k === d.cur_week) || weeks.length === 1 || (!hasCur && wi === 0);
+    var open = (w.k in OPENWK) ? OPENWK[w.k] : defOpen;
+    var inner = ds.map(function(day){
+      var tag = '<div class="daytag">'+day.md+' <span class="w">'+day.wd+'</span>'+(day.today?'<span class="td">今天</span>':'')+'</div>';
+      return tag + '<div class="boardwrap">' + day.dishes.map(function(x){ return dishHtml(x, ro); }).join('') + '</div>';
+    }).join('');
+    return '<div class="wk'+(open?' open':'')+'" data-wk="'+w.k+'">'
+      + '<div class="wkhd" data-wk="'+w.k+'"><span class="wl">'+w.label+'</span>'
+      + (w.badge ? '<span class="wb">'+w.badge+'</span>' : '')
+      + '<span class="wn">'+(w.n_all && w.n_all > w.n_days ? (w.n_days+'/'+w.n_all+' 天') : (w.n_days||ds.length)+' 天')+' · '+(w.n_dishes||0)+' 道菜</span>'
+      + '<i class="ri-arrow-'+(open?'up':'down')+'-s-line"></i></div>'
+      + '<div class="wkbd">'+inner+'</div></div>';
+  }).join('');
+  document.getElementById('mNote').textContent = '一周一周地看 · 点周条展开/收起 · 往日的菜也能评';
+  document.getElementById('meNick').textContent = ME_NICK;
+}
+
+function renderMonths(){
+  document.getElementById('mRow').innerHTML = MONTHS.map(function(m){
+    var t = m.slice(5).replace(/^0/,'') + '月';
+    return '<div class="mbtn'+(m===CUR?' on':'')+'" data-m="'+m+'">'+t+'</div>';
+  }).join('');
+}
+
+function load(month, keepScroll){
+  var y = window.scrollY;
+  document.getElementById('bd').innerHTML = '<div class="loading"><i class="ri-loader-4-line"></i> 加载中…</div>';
+  fetch('/api/dish_review/list'+(month?'?month='+month:''), {credentials:'same-origin'})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j || !j.ok) throw 0;
+      DATA = j; CUR = j.month; MONTHS = j.months || MONTHS;
+      if(j.me && j.me.nick){ ME_NICK = j.me.nick; }
+      IS_ADMIN = !!(j.me && j.me.is_admin);
+      renderMonths(); render();
+      window.scrollTo(0, keepScroll ? y : 0);
+    })
+    .catch(function(){ document.getElementById('bd').innerHTML = '<div class="loading">加载失败，请下拉刷新</div>'; });
+}
+
+/* ---------- 交互 ---------- */
+/* 2026.9.21 业务方：输入框别钉在屏幕底部（一点就页面乱动），改成屏幕中间弹出来 */
+function closeBar(){
+  document.getElementById('bar').classList.remove('on');
+  document.getElementById('barBg').classList.remove('on');
+  document.body.classList.remove('modalopen');
+  document.body.classList.remove('typing');
+  if(window.KB) KB.stop();                        // 停掉键盘重测，--kb 归零
+  PICK = null; REPLY = null;
+}
+window.__closeBar = closeBar;
+
+function openBar(dis){
+  PICK = dis; REPLY = null;
+  if(window.__closePop) window.__closePop();      // 匿名昵称弹层先收掉
+  document.getElementById('toWho').textContent = '给「' + dis.name + '」贴便签';
+  document.getElementById('inp').value = '';
+  document.getElementById('inp').placeholder = '说两句…（匿名）';
+  var aw = document.getElementById('anonWho'); if(aw) aw.textContent = ME_NICK || '匿名';
+  document.getElementById('barBg').classList.add('on');
+  document.getElementById('bar').classList.add('on');
+  document.body.classList.add('modalopen');   // 弹窗期间锁背景滚动
+  document.body.classList.add('typing');      // 顺手把底部 tab 栏也收下去，弹窗更干净
+  var inp = document.getElementById('inp');
+  // ⚠️ iOS 要求 focus 在点击手势里同步调用，否则键盘不弹（原来只 setTimeout 120ms，等于不弹）
+  try{ inp.focus(); }catch(e){}
+  setTimeout(function(){ try{ if(document.activeElement !== inp) inp.focus(); }catch(e){} }, 150);
+  if(window.KB) KB.start();   // 键盘避让开始重测（键盘是动画弹出来的，得盯着量）
+}
+
+/* 键盘避让 ————————————————————————————————————————————
+   2026.9.21 业务方两轮反馈：①iPhone 微信里输入框还是被键盘盖住 ②改完变成「先在下面被遮住、再突然弹上去」。
+   根因①：微信的 WKWebView 里 visualViewport 经常不跟着键盘缩，只认它就会一直算出 0。
+   根因②：量键盘要等它弹完（几百毫秒），这段时间弹窗还停在屏幕正中 → 先被盖、再跳。
+   对策：**先假定键盘已经弹出来了**——触摸设备一进页面就把 --kb 设成 40% 屏高（这时弹窗还没打开，
+        谁也看不见），所以点开时它已经在键盘上方，之后量到真值只差几十像素，肉眼看不出来。
+        三个来源取最大补正；真量不到就保持假定值，绝不回到屏幕正中。 */
+var KB = (function(){
+  var MAX = 420;                       // 键盘最高按这么多算
+  var vv = window.visualViewport;
+  var base = window.innerHeight;       // 弹窗打开、键盘还没弹时的高度
+  var isTouch = ('ontouchstart' in window) ||
+    (window.matchMedia && window.matchMedia('(hover:none) and (pointer:coarse)').matches);
+  var timer = null, t0 = 0;
+
+  function assumed(){                  // 假定键盘高度：触摸设备 40% 屏高，电脑 0
+    return isTouch ? Math.round(Math.min(window.innerHeight, 900) * 0.4) : 0;
+  }
+  function set(kb){
+    document.documentElement.style.setProperty('--kb', Math.round(kb) + 'px');
+    return kb;
+  }
+  function raw(){
+    var h = window.innerHeight;
+    var vvH = vv ? (vv.height + vv.offsetTop) : h;
+    var dH = (document.documentElement && document.documentElement.clientHeight) || h;
+    return Math.min(Math.max(h - vvH, h - dH, base - h, 0), MAX);
+  }
+  function tick(){
+    // 量到真值用真值；量不到（微信那套）就保持假定值 —— 两种情况都不会回到屏幕正中
+    return set(raw() || assumed());
+  }
+  function start(){
+    base = Math.max(base, window.innerHeight);
+    t0 = Date.now();
+    if(!timer) timer = setInterval(tick, 100);
+    tick();
+  }
+  function stop(){
+    if(timer){ clearInterval(timer); timer = null; }
+    t0 = 0;
+    set(assumed());                    // 归位到假定值而不是 0：下次点开才不会又先低后跳
+  }
+  if(vv){ vv.addEventListener('resize', tick); vv.addEventListener('scroll', tick); }
+  window.addEventListener('resize', tick);
+  window.addEventListener('orientationchange', function(){ setTimeout(tick, 120); });
+  document.addEventListener('focusin', tick);
+  document.addEventListener('focusout', function(){ setTimeout(tick, 60); });
+  set(assumed());                      // 进页面先摆好，等弹窗打开时就已经在键盘上方
+  window.__kbTick = tick;
+  return {start:start, stop:stop, tick:tick};
+})();
+
+document.addEventListener('click', function(ev){
+  var t = ev.target;
+
+  // 月份切换
+  var mb = t.closest ? t.closest('.mbtn') : null;
+  if(mb){ if(mb.getAttribute('data-m') !== CUR) load(mb.getAttribute('data-m'), false); return; }
+
+  // 周条展开/收起（2026.9.21 业务方：一个周一个周的来）
+  var wh = t.closest ? t.closest('.wkhd') : null;
+  if(wh){
+    var wkc = wh.parentNode;
+    var op = wkc.classList.toggle('open');
+    wh.querySelector('i:last-child').className = op ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line';
+    OPENWK[wh.getAttribute('data-wk')] = op;
+    return;
+  }
+
+  // 写便签：空态那张纸、展开区里的「贴张便签」按钮
+  var ad = t.closest ? t.closest('[data-add]') : null;
+  if(ad){
+    var cardA = ad.closest('.card2');
+    openBar({menu_id: +cardA.getAttribute('data-menu'), field: cardA.getAttribute('data-field'), name: cardA.getAttribute('data-name')});
+    return;
+  }
+
+  // 展开/收起便签
+  var dt = t.closest ? t.closest('.dot') : null;
+  if(dt){
+    var card = dt.closest('.card2');
+    var box = card.querySelector('.notes');
+    var open = box.classList.toggle('open');
+    dt.querySelector('i:last-child').className = open ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line';
+    // 一条便签都没有时，点「写张便签」直接把输入框叫出来
+    if(dt.getAttribute('data-nonote') === '1'){
+      openBar({menu_id: +card.getAttribute('data-menu'), field: card.getAttribute('data-field'), name: card.getAttribute('data-name')});
+    }
+    return;
+  }
+
+  // 回复某条便签
+  var rb = t.closest ? t.closest('[data-reply]') : null;
+  if(rb){
+    var card2 = rb.closest('.card2');
+    openBar({menu_id: +card2.getAttribute('data-menu'), field: card2.getAttribute('data-field'), name: card2.getAttribute('data-name')});
+    REPLY = {id: +rb.getAttribute('data-reply'), nick: rb.getAttribute('data-nick')};
+    document.getElementById('toWho').textContent = '回复 ' + REPLY.nick;
+    var inp = document.getElementById('inp');
+    inp.value = '@' + REPLY.nick + ' ';
+    inp.placeholder = '回复…';
+    try{ inp.focus(); }catch(e){}
+    return;
+  }
+
+  // 删便签
+  var db = t.closest ? t.closest('[data-del]') : null;
+  if(db){
+    var cid = +db.getAttribute('data-del');
+    var byAdmin = false;
+    eachComment(function(c){ if(c.id === cid) byAdmin = (!c.mine && IS_ADMIN); });
+    if(!confirm(byAdmin ? '删除这条便签？（管理员删除，留痕）' : '删除自己的这条便签？')) return;
+    fetch('/api/dish_review/delete', {method:'POST', headers:{'Content-Type':'application/json'},
+      credentials:'same-origin', body: JSON.stringify({id: cid})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j && j.ok){ toast('已删除'); load(CUR, true); } else { toast((j && j.error) || '删除失败'); } })
+      .catch(function(){ toast('网络异常'); });
+    return;
+  }
+
+  // 打分
+  var vb = t.closest ? t.closest('.vv button') : null;
+  if(vb){
+    if(vb.disabled) return;
+    var now = vb.classList.contains('on');
+    var payload = {menu_id: +vb.getAttribute('data-menu'), dish_field: vb.getAttribute('data-field'),
+                   dish_name: vb.getAttribute('data-name'), reaction: now ? '' : vb.getAttribute('data-vote')};
+    fetch('/api/dish/react', {method:'POST', headers:{'Content-Type':'application/json'},
+      credentials:'same-origin', body: JSON.stringify(payload)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || !j.ok){ toast((j && j.error) || '打分失败'); return; }
+        var box = vb.parentNode;
+        box.querySelectorAll('button').forEach(function(b){
+          var rk = b.getAttribute('data-vote');
+          b.classList.toggle('on', j.mine === rk);
+          b.querySelector('i').className = (rk === 'like' ? 'ri-heart-3-' : 'ri-thumb-down-') + (j.mine === rk ? 'fill' : 'line');
+          b.querySelector('.n').textContent = (rk === 'like' ? j.like : j.dislike);
+        });
+      })
+      .catch(function(){ toast('网络异常'); });
+    return;
+  }
+});
+
+document.getElementById('barX').addEventListener('click', closeBar);
+document.getElementById('barBg').addEventListener('click', closeBar);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeBar(); });
+
+document.getElementById('sendBtn').addEventListener('click', function(){
+  if(!PICK) return;
+  var inp = document.getElementById('inp');
+  var txt = (inp.value || '').replace(/^\s*@[^\s@]+\s*/, '').trim();
+  if(!txt){ toast('说两句吧'); return; }
+  var btn = this; btn.disabled = true;
+  fetch('/api/dish_review/comment', {method:'POST', headers:{'Content-Type':'application/json'},
+    credentials:'same-origin', body: JSON.stringify({menu_id: PICK.menu_id, dish_field: PICK.field,
+      dish_name: PICK.name, content: txt, parent_id: REPLY ? REPLY.id : 0})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      btn.disabled = false;
+      if(!j || !j.ok){ toast((j && j.error) || '发送失败'); return; }
+      inp.value = '';
+      closeBar();
+      load(CUR, true);
+      toast('已贴上便签');
+    })
+    .catch(function(){ btn.disabled = false; toast('网络异常'); });
+});
+
+document.getElementById('inp').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('sendBtn').click(); }
+});
+
+/* 首次进入提示匿名昵称 */
+(function(){
+  if(localStorage.getItem('dish_review_anon_seen')) return;
+  var pop = document.createElement('div');
+  pop.className = 'pop';
+  pop.innerHTML = '<div class="t">本次随机昵称</div><div class="n">'+esc(ME_NICK)+'</div>'
+    + '<div class="d">每次进这个页面都会换一个新的，谁也认不出你是谁；名字只跟着你发的那条便签走。</div>'
+    + '<div class="x" id="popX">知道了</div>';
+  var bg = document.createElement('div');
+  bg.className = 'popbg';
+  // ⚠️ 这层必须能被点掉：否则它压在输入条(z-index 20)上面，让人以为「点了写不了」
+  function closePop(){
+    try{ localStorage.setItem('dish_review_anon_seen', '1'); }catch(e){}
+    if(pop.parentNode) pop.remove();
+    if(bg.parentNode) bg.remove();
+  }
+  bg.addEventListener('click', closePop);
+  document.body.appendChild(bg);
+  document.body.appendChild(pop);
+  pop.querySelector('#popX').addEventListener('click', closePop);
+  window.__closePop = closePop;
+})();
+
+renderMonths();
+load(CUR, false);
+
+/* ===== 底部 tab 栏 + 返回：iframe 内通知父页收起（与菜单/大桶水等子页面同一套协议） ===== */
+(function(){
+  var inIframe = false;
+  try { inIframe = window.self !== window.top; } catch(e){ inIframe = true; }
+  function home(){
+    if(inIframe){ try{ window.top.postMessage({cmd:'hideAll'}, '*'); return; }catch(e){} }
+    location.href = '/';
+  }
+  function mine(){
+    if(inIframe){ try{ window.top.postMessage({cmd:'showMy'}, '*'); return; }catch(e){} }
+    location.href = '/my';
+  }
+  var b = document.getElementById('drBack'); if(b) b.onclick = function(e){ e.preventDefault(); home(); };
+  var t1 = document.getElementById('tabHome'); if(t1) t1.onclick = function(e){ e.preventDefault(); home(); };
+  var t2 = document.getElementById('tabMy'); if(t2) t2.onclick = function(e){ e.preventDefault(); mine(); };
+})();
+</script>
+<script src="/static/share-file.js?v=1"></script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

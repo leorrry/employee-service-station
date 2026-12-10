@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>2048 - 职工娱乐</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important;user-select:none;-webkit-user-select:none;touch-action:none}
+body.dark{background:#0f172a}
+.top{display:flex;align-items:center;padding:14px 16px 6px;gap:12px}
+.top .t-title{font-size:20px;font-weight:800;color:#0f172a;transition:color .35s}
+body.dark .top .t-title{color:#f1f5f9}
+.back-link{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.05);color:#0f172a;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;flex-shrink:0}
+body.dark .back-link{background:rgba(255,255,255,0.08);color:#f1f5f9}
+.score-bar{display:flex;gap:10px;padding:6px 16px}
+.score-box{flex:1;background:rgba(0,0,0,0.05);border-radius:14px;padding:8px 12px;text-align:center}
+body.dark .score-box{background:rgba(255,255,255,0.06)}
+.score-box .lb{font-size:11px;color:#94a3b8}
+.score-box .vl{font-size:18px;font-weight:800;color:#0f172a;transition:color .35s}
+body.dark .score-box .vl{color:#f1f5f9}
+.score-box .vl.best{color:#7c3aed}
+.board-wrap{display:flex;justify-content:center;padding:14px 16px}
+.board{position:relative;width:92vw;max-width:420px;height:92vw;max-height:420px;background:#bbada0;border-radius:12px;padding:10px}
+body.dark .board{background:rgba(255,255,255,0.12)}
+.bg-cell{position:absolute;left:0;top:0;background:#cdc1b4;border-radius:6px}
+body.dark .bg-cell{background:rgba(255,255,255,0.08)}
+.tile{position:absolute;left:0;top:0;transition:transform .12s ease;will-change:transform;z-index:2}
+.tile-inner{width:100%;height:100%;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#776e65;line-height:1;background:#cdc1b4}
+body.dark .tile-inner{background:rgba(255,255,255,0.1)}
+.tile-inner.pop{animation:pop .18s ease-out}
+@keyframes pop{0%{transform:scale(0.6)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.t2{background:#eee4da!important}
+.t4{background:#ede0c8!important}
+.t8{background:#f2b179!important;color:#f9f6f2!important}
+.t16{background:#f59563!important;color:#f9f6f2!important}
+.t32{background:#f67c5f!important;color:#f9f6f2!important}
+.t64{background:#f65e3b!important;color:#f9f6f2!important}
+.t128{background:#edcf72!important;color:#f9f6f2!important}
+.t256{background:#edcc61!important;color:#f9f6f2!important}
+.t512{background:#edc850!important;color:#f9f6f2!important}
+.t1024{background:#edc53f!important;color:#f9f6f2!important}
+.t2048{background:#edc22e!important;color:#f9f6f2!important;box-shadow:0 0 24px rgba(237,194,46,0.5)}
+.tsuper{background:#3c3a32!important;color:#f9f6f2!important}
+.tips{text-align:center;font-size:12px;color:#94a3b8;padding:2px 16px 10px;line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,0.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:99}
+.overlay.show{display:flex}
+.over-box{background:#fff;border-radius:22px;padding:30px 34px;text-align:center;max-width:80vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:fadeUp .3s ease-out}
+body.dark .over-box{background:#1e293b}
+.over-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.over-score{font-size:16px;color:#64748b;margin-bottom:6px}
+body.dark .over-score{color:#94a3b8}
+.over-score b{font-size:26px;color:#7c3aed}
+body.dark .over-score b{color:#a78bfa}
+.over-tip{font-size:13px;color:#f59e0b;margin-bottom:18px;font-weight:600}
+.over-btns{display:flex;gap:10px;justify-content:center}
+.btn{padding:11px 22px;border-radius:14px;border:0;font-size:15px;font-weight:700;cursor:pointer}
+.btn-pri{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.btn-sec{background:rgba(0,0,0,0.06);color:#0f172a}
+body.dark .btn-sec{background:rgba(255,255,255,0.1);color:#f1f5f9}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/games" class="back-link"><i class="ri-arrow-left-line"></i></a>
+  <div class="t-title">2048</div>
+</div>
+<div class="score-bar">
+  <div class="score-box"><div class="lb">得分</div><div class="vl" id="score">0</div></div>
+  <div class="score-box"><div class="lb">我的最高</div><div class="vl best" id="best">0</div></div>
+  <div class="score-box"><div class="lb">本站记录</div><div class="vl" id="record">--</div></div>
+</div>
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
+<div class="tips">手机：滑动屏幕移动 · 电脑：方向键 / WASD<br>相同数字碰一起会合并翻倍，合出 2048 即通关</div>
+
+<div class="overlay" id="overlay">
+  <div class="over-box">
+    <div class="over-title" id="overTitle">游戏结束</div>
+    <div class="over-score">本局得分 <b id="overScore">0</b></div>
+    <div class="over-tip" id="overTip"></div>
+    <div class="over-btns">
+      <button class="btn btn-sec" onclick="location.href='/games'">看排行榜</button>
+      <button class="btn btn-pri" onclick="restart()">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var N=4, score=0, over=false, submitted=false, wonFlag=false, myBest={{ my_best|default(0) }};
+// 官方2048算法（tile对象版）：0上 1右 2下 3左
+var VEC = [[-1,0],[0,1],[1,0],[0,-1]];
+var grid=[], tiles=[];  // grid[r][c]=tile|null, tiles=活跃tile列表
+var PAD=10, GAP=10, cellSize=0;
+
+function cellPos(r,c){return {x:PAD+c*(cellSize+GAP), y:PAD+r*(cellSize+GAP)};}
+function getTile(r,c){return (r>=0&&r<N&&c>=0&&c<N)?grid[r][c]:null;}
+function setTile(t){grid[t.r][t.c]=t;}
+function clearTile(t){grid[t.r][t.c]=null;}
+function emptyCells(){var a=[];for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(!grid[r][c])a.push([r,c]);return a;}
+function addRandomTile(){
+  var a=emptyCells(); if(!a.length)return false;
+  var p=a[Math.floor(Math.random()*a.length)];
+  var t={value:Math.random()<0.9?2:4, r:p[0], c:p[1], or:p[0], oc:p[1], isNew:true, merged:false};
+  tiles.push(t); setTile(t); return true;
+}
+function move(dir){
+  var v=VEC[dir], moved=false;
+  tiles.forEach(function(t){t.or=t.r;t.oc=t.c;t.isNew=false;t.merged=false;});
+  var rows=[],cols=[];
+  for(var i=0;i<N;i++){rows.push(i);cols.push(i);}
+  if(v[0]===1)rows.reverse();
+  if(v[1]===1)cols.reverse();
+  for(var ri=0;ri<N;ri++)for(var ci=0;ci<N;ci++){
+    var r=rows[ri], c=cols[ci];
+    var tile=getTile(r,c);
+    if(!tile)continue;
+    var fr=r, fc=c, nr=r+v[0], nc=c+v[1];
+    while(nr>=0&&nr<N&&nc>=0&&nc<N&&!getTile(nr,nc)){fr=nr;fc=nc;nr+=v[0];nc+=v[1];}
+    var next=getTile(nr,nc);
+    if(next&&next.value===tile.value&&!next.merged){
+      // 合并：next 滑到目标位置，tile 消失（从tiles数组移除，避免死tile残留）
+      clearTile(tile);
+      var tIdx=tiles.indexOf(tile);
+      if(tIdx>=0)tiles.splice(tIdx,1);
+      next.value*=2; next.merged=true;
+      score+=next.value;
+      if(next.value>=2048)wonFlag=true;
+      moved=true;
+    } else if(fr!==r||fc!==c){
+      clearTile(tile); tile.r=fr; tile.c=fc; setTile(tile);
+      moved=true;
+    }
+  }
+  if(moved){
+    addRandomTile();
+    syncDom();
+    if(wonFlag)endGame(true);
+    else if(isGameOver())endGame(false);
+  }
+  return moved;
+}
+function isGameOver(){
+  if(emptyCells().length)return false;
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    if(c+1<N&&grid[r][c].value===grid[r][c+1].value)return false;
+    if(r+1<N&&grid[r][c].value===grid[r+1][c].value)return false;
+  }
+  return true;
+}
+function cls(v){
+  if(!v)return '';
+  if(v===2)return 't2';if(v===4)return 't4';
+  if(v<=2048)return 't'+v;
+  return 'tsuper';
+}
+function tileFont(v){
+  if(v>=1024)return '18px'; if(v>=128)return '22px'; if(v>=64)return '24px';
+  return '26px';
+}
+function createTileEl(t){
+  var bd=document.getElementById('board');
+  var el=document.createElement('div');
+  el.className='tile';
+  var inner=document.createElement('div');
+  inner.className='tile-inner '+cls(t.value);
+  inner.textContent=t.value;
+  inner.style.fontSize=tileFont(t.value);
+  el.appendChild(inner);
+  var p=cellPos(t.r,t.c);
+  el.style.width=cellSize+'px';el.style.height=cellSize+'px';
+  el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+  bd.appendChild(el);
+  t.el=el; t.inner=inner;
+  return el;
+}
+function syncDom(){
+  // 增量同步：tile元素持续复用，只更新位置（transform过渡=平滑滑动）
+  var bd=document.getElementById('board');
+  var active={};
+  tiles.forEach(function(t){active[t.el?t.el:0]=true;});
+  // 移除已消失（被合并吞掉）的方块元素
+  bd.querySelectorAll('.tile').forEach(function(el){
+    var keep=false;
+    tiles.forEach(function(t){if(t.el===el)keep=true;});
+    if(!keep)el.remove();
+  });
+  tiles.forEach(function(t){
+    var p=cellPos(t.r,t.c);
+    if(!t.el){
+      // 新生成的方块：直接出现在正确位置+弹入动画
+      createTileEl(t);
+      t.inner.classList.add('pop');
+    }else{
+      // 已有方块：更新值（合并翻倍）与位置（外层transform过渡=滑动）
+      if(!t.inner||t.inner.textContent!=t.value){
+        t.inner.textContent=t.value;
+        t.inner.className='tile-inner '+cls(t.value);
+        t.inner.style.fontSize=tileFont(t.value);
+        t.inner.classList.add('pop');
+      }
+      t.el.style.transform='translate('+p.x+'px,'+p.y+'px)';
+    }
+  });
+  document.getElementById('score').textContent=score;
+  if(score>myBest){myBest=score;document.getElementById('best').textContent=myBest;}
+}
+function endGame(win){
+  if(submitted)return;
+  submitted=true;
+  document.getElementById('overTitle').textContent=win?'🎉 通关成功！':'游戏结束';
+  document.getElementById('overScore').textContent=score;
+  if(score<=0){document.getElementById('overlay').classList.add('show');return;}
+  fetch('/api/games/score',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({game:'2048',score:score})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){
+        var tip='';
+        if(d.best===score)tip='🏆 这是你的历史最高分，上榜了！';
+        else tip='成绩已记录，再接再厉！';
+        document.getElementById('overTip').textContent=tip;
+        document.getElementById('record').textContent=d.best;
+      }
+      document.getElementById('overlay').classList.add('show');
+    }).catch(function(){document.getElementById('overlay').classList.add('show');});
+}
+function restart(){
+  grid=Array.from({length:N},function(){return Array(N).fill(null);});
+  tiles=[];score=0;over=false;submitted=false;wonFlag=false;
+  addRandomTile();addRandomTile();
+  syncDom();
+  document.getElementById('overlay').classList.remove('show');
+}
+// 触屏滑动
+var ts=null;
+document.addEventListener('touchstart',function(e){ts=e.touches[0];},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(!ts||submitted)return;
+  var dx=e.changedTouches[0].clientX-ts.clientX, dy=e.changedTouches[0].clientY-ts.clientY;
+  ts=null;
+  var ax=Math.abs(dx),ay=Math.abs(dy);
+  if(Math.max(ax,ay)<24)return;
+  if(ax>ay)move(dx>0?1:3);else move(dy>0?2:0);
+},{passive:true});
+// 键盘
+document.addEventListener('keydown',function(e){
+  if(submitted)return;
+  var k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){e.preventDefault();move(0);}
+  else if(k==='arrowright'||k==='d'){e.preventDefault();move(1);}
+  else if(k==='arrowdown'||k==='s'){e.preventDefault();move(2);}
+  else if(k==='arrowleft'||k==='a'){e.preventDefault();move(3);}
+});
+// 初始化：等布局完成计算格子尺寸+创建背景格
+window.addEventListener('load',function(){
+  var bd=document.getElementById('board');
+  cellSize=(bd.clientWidth-PAD*2-GAP*3)/N;
+  if(!bd.querySelectorAll('.bg-cell').length){
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var bg=document.createElement('div');
+      bg.className='bg-cell';
+      var bp=cellPos(r,c);
+      bg.style.width=cellSize+'px';bg.style.height=cellSize+'px';
+      bg.style.transform='translate('+bp.x+'px,'+bp.y+'px)';
+      bd.appendChild(bg);
+    }
+  }
+  restart();
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

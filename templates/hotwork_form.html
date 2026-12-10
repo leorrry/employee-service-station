@@ -1,0 +1,335 @@
+ 
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>新建动火作业票 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC",sans-serif;background:#f2f5f9;padding-bottom:90px;transition:background .35s}
+body.dark{background:#0f172a}
+html.dark body{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#dc2626 0%,#ef4444 45%,#f97316 100%);padding: calc(52px + var(--sat, 0px)) 24px 44px;color:#fff}
+body.dark .hero{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#9a3412 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:26px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both;text-align:center}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.9);font-weight:500;margin-top:8px;letter-spacing:1px;text-align:center;animation:fadeUp .4s .16s ease-out both}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.back-btn{position:fixed;top:48px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.18);border:0.5px solid rgba(255,255,255,0.25);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:transform .15s}
+.back-btn:active{transform:scale(0.9)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.wrap{padding:12px 12px 76px}
+.actions{display:flex;gap:10px;margin-bottom:12px}
+.sec{font-size:13px;font-weight:800;color:#dc2626;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+/* ===== Word样式表格 ===== */
+.ptbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #1e293b}
+body.dark .ptbl{background:rgba(30,41,59,0.9)}
+.ptbl td,.ptbl th{border:1px solid #52607a;padding:8px 6px;font-size:12px;line-height:1.5;vertical-align:top;color:#1e293b}
+body.dark .ptbl td,body.dark .ptbl th{color:#e2e8f0}
+.ptbl .lb{background:#f8fafc;font-weight:700;text-align:center;white-space:nowrap;color:#334155}
+body.dark .ptbl .lb{background:rgba(15,23,42,0.5);color:#cbd5e1}
+.ptbl .vl{text-align:center}
+.ptbl-title{text-align:center;font-size:15px;font-weight:800;padding:10px;background:#fff5f5;letter-spacing:2px;color:#dc2626}
+body.dark .ptbl-title{background:rgba(220,38,38,0.1)}
+.req{color:#dc2626;font-weight:800;margin-left:1px}
+.in{width:100%;border:none;outline:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;padding:2px;-webkit-appearance:none;appearance:none}
+body.dark .in{color:#f1f5f9}
+.in::placeholder{color:#94a3b8;font-size:11px}
+select.in{text-align:center;text-align-last:center}
+select.in option{color:#0f172a}
+.gray-tip{color:#94a3b8;font-size:11px;display:block;text-align:center}
+.ck{margin:0 4px}
+.ck span{display:inline-block;padding:1px 6px;border-radius:6px;margin:0 3px}
+.ck .on{background:#dc2626;color:#fff;font-weight:700}
+.ck .off{background:#f1f5f9;color:#64748b}
+body.dark .ck .off{background:rgba(255,255,255,0.08);color:#94a3b8}
+.submit-btn{position:fixed;left:14px;right:14px;bottom:calc(60px + env(safe-area-inset-bottom));width:auto;padding:14px;background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:2px;box-shadow:0 6px 18px rgba(220,38,38,0.35);z-index:30;margin-top:0}
+.submit-btn:active{transform:scale(0.98)}
+.submit-btn:disabled{opacity:.6}
+.meas-row td:nth-child(2){text-align:left;font-size:11px;line-height:1.45}
+.ckbox{display:flex;justify-content:center;gap:10px;align-items:center}
+.ckbox label{display:flex;align-items:center;gap:3px;font-size:11px;color:#475569;cursor:pointer}
+body.dark .ckbox label{color:#cbd5e1}
+.ckbox input[type=checkbox]{width:16px;height:16px;accent-color:#dc2626}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.94);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:20}
+body.dark .tab-bar{background:rgba(15,23,42,0.94);border-color:rgba(255,255,255,0.06)}
+.tab-bar a{text-decoration:none;color:#94a3b8;text-align:center;font-size:10px;-webkit-tap-highlight-color:transparent}
+.tab-bar a.on{color:#dc2626}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+@media (min-width:768px){
+  .ptbl.xtbl{min-width:680px}
+}
+@media (max-width:767px){
+  .ptbl.xtbl{width:100%!important;min-width:0!important;table-layout:fixed}
+  .ptbl.xtbl td,.ptbl.xtbl th{padding:3px 1px!important;font-size:9px!important;word-break:break-all;overflow-wrap:break-word}
+  .ptbl.xtbl .fl{font-size:9px!important;white-space:normal!important;margin-bottom:0}
+  .ptbl.xtbl .in{font-size:9px!important;min-width:0!important;width:100%!important;box-sizing:border-box;padding:1px 0!important}
+  .ptbl.xtbl .lb{white-space:normal!important;font-size:9px!important}
+  .ptbl.xtbl .mk{min-width:24px!important;height:22px!important;font-size:12px!important}
+  .ptbl.xtbl .x-head{font-size:9px!important;padding:3px 1px!important}
+  .ptbl.xtbl .ptbl-title{font-size:12px!important;letter-spacing:1px!important;padding:8px!important}
+  .ptbl.xtbl .ymd{font-size:9px!important}
+  .ptbl.xtbl .x-op{font-size:10px!important;white-space:normal!important}
+  .ptbl.xtbl .op-hint{white-space:normal!important}
+}
+
+}
+.note{text-align:center;color:#94a3b8;font-size:11px;margin-top:10px}
+
+/* ===== xtbl: Excel 1:1 布局 ===== */
+.xtbl{border:1.5px solid #1e293b}
+.xtbl td,.xtbl th{border:1px solid #52607a;padding:4px 3px;font-size:11px;line-height:1.45;vertical-align:middle}
+.xtbl .lb{font-weight:700;text-align:center;background:#fff;white-space:normal}
+body.dark .xtbl .lb{background:rgba(15,23,42,0.5)}
+.xtbl .fl{font-size:11px;line-height:1.3;margin-bottom:2px}
+.xtbl .rd{color:#dc2626;font-weight:600}
+.xtbl .xv{font-size:11px;text-align:center;color:#0f172a;min-height:14px}
+body.dark .xtbl .xv{color:#f1f5f9}
+.xtbl .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:2px 1px;text-align:center;border:1px solid transparent;background:transparent;color:#0f172a}
+body.dark .xtbl .in{color:#f1f5f9}
+.xtbl .in:focus{border-color:#dc2626;background:#fff}
+.xtbl .ymd{color:#334155;font-weight:700;font-size:11px}
+body.dark .xtbl .ymd{color:#cbd5e1}
+.xtbl .lvlopt,.xtbl .mthopt{display:inline-block;font-weight:700;font-size:11px;color:#1e293b;padding:2px 6px;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+body.dark .xtbl .lvlopt,body.dark .xtbl .mthopt{color:#e2e8f0}
+.xtbl .lvlopt.on,.xtbl .mthopt.on{background:#dc2626;color:#fff}
+.xtbl .lgap{display:inline-block;width:18px}
+.xtbl .mslash{color:#64748b;font-weight:700;margin:0 2px}
+.xtbl .x-head{background:#f1f5f9;font-weight:800;text-align:center}
+body.dark .xtbl .x-head{background:rgba(51,65,85,0.5)}
+.xtbl .x-idx{font-weight:700;text-align:center;font-size:10px}
+.xtbl .x-meas{text-align:left;font-size:10px;line-height:1.5}
+.xtbl .x-conf{text-align:center;font-size:11px}
+.xtbl .x-op{text-align:left;font-size:11px;line-height:1.8;padding:8px 8px!important}
+.xtbl .x-op b{font-weight:800}
+.op-hint{color:#94a3b8}
+.xtbl .in.ph-red::placeholder{color:#dc2626;font-weight:600}
+.x-title{letter-spacing:6px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="hero">
+  <a class="back-btn" href="/hotwork"><i class="ri-arrow-left-line"></i></a>
+  <div class="hero-eyebrow"><i class="ri-shield-flash-fill"></i> 动火作业票</div>
+  <div class="hero-title"><i class="ri-fire-fill"></i> 新建动火作业票</div>
+  <div class="hero-sub">申请人 {{ disp }} · {{ dept }} 已自动填入 · 红色*为必填</div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="wrap">
+<form id="f">
+<div class="scroll">
+<table class="ptbl xtbl" style="table-layout:fixed">
+<colgroup><col style="width:12.08%"><col style="width:4.53%"><col style="width:2.90%"><col style="width:12.08%"><col style="width:4.99%"><col style="width:5.92%"><col style="width:12.08%"><col style="width:12.08%"><col style="width:5.69%"><col style="width:3.14%"><col style="width:2.90%"><col style="width:12.08%"><col style="width:3.25%"><col style="width:6.27%"></colgroup>
+<tr><td colspan="14" class="ptbl-title x-title" style="">动 火 安 全 作 业 票</td></tr>
+<tr><td colspan="3" class="lb x-cell" style=""><div class="fl" style="">申请部门</div><input class="in" name="apply_dept" value="{{ dept }}" placeholder="" style=";"></td><td colspan="2" class="lb x-cell" style=""><div class="fl" style="">综合部</div><input class="in" name="eng_dept" value="{{ dept }}" placeholder="" style=";"></td><td colspan="3" class="lb x-cell" style=""><div class="fl" style="">申请人</div><div class="xv">{{ disp }}</div></td><td class="lb x-cell" style=""><div class="fl" style="">施工员</div><input class="in" name="worker" value="{{ disp }}" placeholder="" style=";"></td><td colspan="3" class="lb x-cell" style=""><div class="fl" style="">作业票编号</div><input class="in" name="ticket_no" placeholder="可留空自动生成" style=";"></td><td colspan="2" class="lb x-cell" style=""><div class="fl" style="">工程编号</div><input class="in" name="project_no" placeholder="" style=";"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">动火作业级别</div></td><td colspan="11" class="vl" style=""><span class="lvlopt" data-v="一级">一级口</span><span class="lgap"> </span><span class="lvlopt" data-v="二级">二级口</span><span class="lgap"> </span><span class="lvlopt" data-v="三级">三级口</span><input type="hidden" name="level" value=""></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">动火方式</div></td><td colspan="11" class="vl" style=""><span class="mthwrap"><span class="mthopt" data-v="焊接">焊接</span><span class="mslash">/</span><span class="mthopt" data-v="切割">切割</span><span class="mslash">/</span><span class="mthopt" data-v="热熔">热熔</span><span class="mslash">/</span><span class="mthopt" data-v="烘烤">烘烤</span></span><input type="hidden" name="method" value=""></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">动火时间</div></td><td colspan="11" class="vl" style=""><span class="rd">自</span><input class="in ph-red" name="start_time" value="" placeholder="26年1月4日10时00分" style="color:#dc2626;width:34%;min-width:110px"><span class="rd">始至</span><input class="in ph-red" name="end_time" value="" placeholder="26年1月7日10时00分" style="color:#dc2626;width:34%;min-width:110px"><span class="rd">止</span></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">作业单位</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="work_unit" placeholder="作业单位全称" style="color:#dc2626;"></td><td colspan="3" class="lb" style=""><div class="fl" style="">动火作业人及证书编号</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="cert_no" placeholder="电焊工/证件编号" style="color:#dc2626;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">动火作业现场负责人</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="site_leader" placeholder="领工" style="color:#dc2626;"></td><td colspan="3" class="lb" style=""><div class="fl" style="">监火人</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="fire_watcher" placeholder="施工员" style="color:#dc2626;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">动火分析时间</div></td><td colspan="4" class="vl" style=""><input class="in ph-red" name="analysis_time" placeholder="26年1月4日9时30分" style="color:#dc2626;"></td><td colspan="3" class="vl" style=""><span class="ymd">年 月 日 时</span></td><td colspan="4" class="vl" style=""><span class="ymd">年 月 日 时</span></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">分析地点名称</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="analysis_place" placeholder="作业地点" style="color:#dc2626;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">分析数据</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="analysis_data" placeholder="现场作业地点是否存在火灾隐患" style="color:#dc2626;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">分析人</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="analyst" placeholder="施工员" style="color:#dc2626;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">关联特殊作业<br>及安全作业票编号</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="related_ticket" placeholder="是否同时存在动火/临电/受限空间/高处作业等" style="color:#dc2626;"></td></tr>
+<tr><td colspan="3" class="lb" style=""><div class="fl" style="">危害辨识</div></td><td colspan="11" class="vl" style=""><input class="in ph-red" name="hazard" placeholder="火灾/爆炸等" style="color:#dc2626;"></td></tr>
+<tr><td class="lb x-head" style="">序号</td><td colspan="10" class="lb x-head" style="">安全措施</td><td colspan="2" class="lb x-head" style="">是否涉及</td><td class="lb x-head" style="">确认人</td></tr>
+{% for m in measures %}
+<tr><td class="vl x-idx" style="">{{ loop.index }}</td><td colspan="10" class="vl x-meas" style="">{{ m }}</td><td colspan="2" class="vl mk-cell" style="">{% if loop.index==11 %}<input class="in" name="other_measures" placeholder="无" style="width:92%">{% else %}<span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span><input type="hidden" name="m_{{ loop.index }}" value="">{% endif %}</td>{% if loop.index==1 %}<td class="vl x-conf" style="vertical-align:middle;"><span class="rd">施工员</span></td>{% elif loop.index==11 %}<td class="vl" style=""></td>{% endif %}</tr>
+{% endfor %}
+<tr><td colspan="2" class="lb" style=""><div class="fl" style="">安全交底人</div></td><td colspan="2" class="vl" style=""><input class="in ph-red" name="discloser" placeholder="施工员" style="color:#dc2626;"></td><td colspan="2" class="lb" style=""><div class="fl" style="">接受交底人</div></td><td colspan="8" class="vl" style=""><input class="in ph-red" name="discloser_to" placeholder="领工+作业人" style="color:#dc2626;"></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>申请科室意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>安全部意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>审批部门意见：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+<tr><td colspan="14" class="vl x-op" style=""><b>完工验收：</b><span class="op-hint">同意　签字：　　　　　　　　年　月　日</span></td></tr>
+</table>
+<script>
+/* ===== xtbl 交互：级别/方式点选、√或×三态 ===== */
+(function(){
+function bindX(){
+  var f=document.getElementById('f'); if(!f) return;
+  function fire(){ f.dispatchEvent(new Event('change',{bubbles:true})); }
+  document.querySelectorAll('.xtbl .lvlopt').forEach(function(el){
+    el.onclick=function(){
+      var wrap=el.parentNode;
+      var hid=wrap.querySelector('input[type=hidden]');
+      var already=el.classList.contains('on');
+      wrap.querySelectorAll('.lvlopt').forEach(function(x){x.classList.remove('on')});
+      if(!already){ el.classList.add('on'); }
+      if(hid) hid.value=already?'':el.getAttribute('data-v');
+      fire();
+    };
+  });
+  document.querySelectorAll('.xtbl .mthopt').forEach(function(el){
+    el.onclick=function(){
+      var wrap=el.closest('.mthwrap');
+      var hid=wrap.parentNode.querySelector('input[type=hidden]');
+      var already=el.classList.contains('on');
+      wrap.querySelectorAll('.mthopt').forEach(function(x){x.classList.remove('on')});
+      if(!already){ el.classList.add('on'); }
+      if(hid) hid.value=already?'':el.getAttribute('data-v');
+      fire();
+    };
+  });
+  document.querySelectorAll('.xtbl .mk').forEach(function(el){
+    el.onclick=function(){
+      var st=el.getAttribute('data-st')||'';
+      var hid=el.closest('td').querySelector('input[type=hidden]');
+      if(st===''){st='1';el.textContent='√';el.classList.add('ok');el.classList.remove('no');}
+      else if(st==='1'){st='0';el.textContent='×';el.classList.add('no');el.classList.remove('ok');}
+      else {st='';el.textContent='√或×';el.classList.remove('ok','no');}
+      el.setAttribute('data-st',st);
+      if(hid) hid.value=st;
+      fire();
+    };
+  });
+}
+document.addEventListener('DOMContentLoaded', bindX);
+})();
+</script>
+
+
+<script>
+/* ===== xtbl 交互：级别/方式点选、√或×三态 ===== */
+(function(){
+function bindX(){
+  var f=document.getElementById('f'); if(!f) return;
+  function fire(){ f.dispatchEvent(new Event('change',{bubbles:true})); }
+  document.querySelectorAll('.xtbl .lvlopt').forEach(function(el){
+    el.onclick=function(){
+      var wrap=el.parentNode;
+      var hid=wrap.querySelector('input[type=hidden]');
+      var already=el.classList.contains('on');
+      wrap.querySelectorAll('.lvlopt').forEach(function(x){x.classList.remove('on')});
+      if(!already){ el.classList.add('on'); }
+      if(hid) hid.value=already?'':el.getAttribute('data-v');
+      fire();
+    };
+  });
+  document.querySelectorAll('.xtbl .mthopt').forEach(function(el){
+    el.onclick=function(){
+      var wrap=el.closest('.mthwrap');
+      var hid=wrap.parentNode.querySelector('input[type=hidden]');
+      var already=el.classList.contains('on');
+      wrap.querySelectorAll('.mthopt').forEach(function(x){x.classList.remove('on')});
+      if(!already){ el.classList.add('on'); }
+      if(hid) hid.value=already?'':el.getAttribute('data-v');
+      fire();
+    };
+  });
+  document.querySelectorAll('.xtbl .mk').forEach(function(el){
+    el.onclick=function(){
+      var st=el.getAttribute('data-st')||'';
+      var hid=el.closest('td').querySelector('input[type=hidden]');
+      if(st===''){st='1';el.textContent='√';el.classList.add('ok');el.classList.remove('no');}
+      else if(st==='1'){st='0';el.textContent='×';el.classList.add('no');el.classList.remove('ok');}
+      else {st='';el.textContent='√或×';el.classList.remove('ok','no');}
+      el.setAttribute('data-st',st);
+      if(hid) hid.value=st;
+      fire();
+    };
+  });
+}
+document.addEventListener('DOMContentLoaded', bindX);
+})();
+</script>
+
+
+</div>
+
+<input type="hidden" name="site_worker" value="{{ disp }}">
+<button class="submit-btn" type="submit" id="btn"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#dc2626">*</span> 为必填项 · 提交后 → 安监审批 → 领导终审 → 实时看回执</div>
+</form>
+</div>
+
+<div class="tab-bar">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/hotwork" class="on"><i class="ri-fire-fill" style="font-size:20px;display:block"></i>动火票</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+</div>
+<script>
+(function(){if(window.self!==window.top){document.querySelectorAll('.tab-bar a').forEach(function(a){var h=a.getAttribute('href');if(h==='/'||h==='/my'){a.addEventListener('click',function(e){e.preventDefault();try{window.top.postMessage({cmd:h==='/'?'hideAll':'showMy'},'*');}catch(err){}});}});}})();
+
+function isHotworkValidForm(){
+  var f=document.getElementById('f');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('eng_dept')) return false;
+  if(!v('worker')) return false;
+  if(!v('level')) return false;
+  if(!v('method')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('cert_no')) return false;
+  if(!v('site_leader')) return false;
+  if(!v('fire_watcher')) return false;
+  if(!v('analysis_time')) return false;
+  if(!v('analysis_place')) return false;
+  if(!v('analysis_data')) return false;
+  if(!v('analyst')) return false;
+  if(!v('related_ticket')) return false;
+  if(!v('hazard')) return false;
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  // measures checkboxes m_1..m_10 — 必须全部勾选「涉及」
+  for(var i=1;i<=10;i++){ var cb=document.querySelector('input[name="m_'+i+'"]'); if(!cb || !cb.checked) return false; }
+  return true;
+}
+function updateHotworkFormBtn(){
+  var b=document.getElementById('btn');
+  if(b) b.disabled=!isHotworkValidForm();
+}
+function bindHotworkFormLive(){
+  var f=document.getElementById('f');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateHotworkFormBtn);
+    el.addEventListener('change', updateHotworkFormBtn);
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindHotworkFormLive(); updateHotworkFormBtn(); });
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  if(!isHotworkValidForm()){ alert('请填完所有必填项（红色*）再提交！'); updateHotworkFormBtn(); return; }
+  const btn=document.getElementById('btn');
+  btn.disabled=true; btn.textContent='提交中...';
+  const fd=new FormData(e.target);
+  const r=await fetch('/hotwork/create',{method:'POST', body: fd});
+  const j=await r.json();
+  if(j.ok){ location.href='/hotwork/'+j.id; }
+  else { alert(j.error||'提交失败'); btn.disabled=false; btn.innerHTML='<i class="ri-send-plane-fill"></i> 提交审批'; }
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

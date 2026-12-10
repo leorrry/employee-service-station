@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>生日提醒 · 本月寿星</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="生日提醒">
+<meta name="theme-color" content="#f43f5e">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:linear-gradient(180deg,#fff5f0 0%,#ffe8ef 40%,#ffe0ec 100%);
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:linear-gradient(180deg,#2b1216 0%,#3a141f 55%,#451525 100%)}
+
+/* 飘落装饰 */
+.fall-wrap{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.fall{position:absolute;top:-40px;opacity:0.55;animation:fall linear infinite}
+.fall i{font-size:18px}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg);opacity:0}
+  8%{opacity:0.6}
+  100%{transform:translateY(105vh) rotate(360deg);opacity:0.1}
+}
+
+/* 顶部喜庆Hero */
+.hero{
+  position:relative;
+  background:linear-gradient(135deg,#ff6b6b 0%,#ff8e53 45%,#ffb347 100%);
+  padding: calc(56px + var(--sat, 0px)) 20px 26px;
+  overflow:hidden;
+  box-shadow:0 4px 24px rgba(255,107,107,0.28);
+}
+.hero::before,.hero::after{
+  content:'';position:absolute;border-radius:50%;
+  background:rgba(255,255,255,0.12);pointer-events:none;
+}
+.hero::before{width:190px;height:190px;top:-70px;right:-50px}
+.hero::after{width:140px;height:140px;bottom:-55px;left:-35px;background:rgba(255,255,255,0.08)}
+.hero-glow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.25),transparent 70%);top:-80px;left:50%;transform:translateX(-50%);pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:14px;position:relative;z-index:2}
+.hero-cake{
+  width:56px;height:56px;border-radius:18px;
+  background:rgba(255,255,255,0.22);
+  
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;color:#fff;flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,0.35);
+  box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  animation:wiggle 2.2s ease-in-out infinite;
+}
+.hero-text{flex:1}
+.hero-title{font-size:32px;font-weight:800;color:#fff;letter-spacing:-0.5px;text-shadow:0 2px 10px rgba(180,60,30,0.25)}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.92);margin-top:2px;font-weight:500}
+.hero-badge{
+  position:relative;z-index:2;
+  background:rgba(255,255,255,0.2);
+  border:1.5px solid rgba(255,255,255,0.4);
+  color:#fff;font-size:12px;font-weight:700;
+  padding:7px 14px;border-radius:20px;flex-shrink:0;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+  display:flex;align-items:center;gap:4px;
+}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+
+/* 今日寿星横幅 */
+.today-banner{
+  position:relative;z-index:2;
+  background:linear-gradient(135deg,#f43f5e,#ff8e53);
+  border-radius:18px;
+  margin:14px 16px;
+  padding:18px;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  box-shadow:0 8px 24px rgba(244,63,94,0.32);
+  border:1.5px solid rgba(255,255,255,0.35);
+  animation:bannerIn .5s cubic-bezier(.34,1.56,.64,1) both;
+  overflow:hidden;
+}
+.today-banner::after{content:'';position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.22),transparent 70%);top:-60px;right:-40px}
+.today-banner .cake{font-size:38px;flex-shrink:0;animation:wiggle 1.8s ease-in-out infinite}
+.tb-text{flex:1;position:relative;z-index:1}
+.tb-title{font-size:16px;font-weight:800}
+.tb-names{font-size:14px;margin-top:3px;font-weight:600}
+.tb-sub{font-size:11px;margin-top:3px;opacity:0.85}
+@keyframes bannerIn{from{opacity:0;transform:scale(0.9) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* 月份标题 */
+.month-title{
+  position:relative;z-index:2;
+  display:flex;align-items:center;gap:8px;
+  font-size:15px;font-weight:800;color:#9f1239;
+  padding:18px 20px 10px;
+  letter-spacing:0.2px;
+}
+body.dark .month-title{color:#fda4af}
+.month-title i{font-size:18px;color:#f43f5e}
+.month-count{
+  margin-left:auto;font-size:12px;font-weight:600;color:#fb7185;
+  background:rgba(244,63,94,0.1);
+  padding:4px 12px;border-radius:20px;
+}
+body.dark .month-count{color:#fda4af;background:rgba(244,63,94,0.2)}
+
+/* 生日卡片 */
+.bday-card{
+  position:relative;z-index:2;
+  background:rgba(255,255,255,0.92);
+  
+  
+  border-radius:18px;
+  margin:0 16px 10px;
+  padding:15px 16px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  box-shadow:0 3px 14px rgba(244,63,94,0.09);
+  border:1px solid rgba(255,255,255,0.85);
+  transition:transform .2s,box-shadow .2s;
+  animation:cardIn .45s cubic-bezier(.34,1.56,.64,1) both;
+}
+body.dark .bday-card{background:rgba(56,25,35,0.9);border-color:rgba(255,255,255,0.07);box-shadow:0 3px 14px rgba(0,0,0,0.25)}
+.bday-card:active{transform:scale(0.98)}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.bday-day{
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,#ff6b6b,#ff8e53);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex-shrink:0;font-weight:800;
+  box-shadow:0 4px 12px rgba(255,107,107,0.35);
+  border:1.5px solid rgba(255,255,255,0.4);
+}
+.bday-day .d{font-size:19px;line-height:1}
+.bday-day .m{font-size:9px;opacity:0.9;margin-top:1px;font-weight:600}
+.bday-info{flex:1;min-width:0}
+.bday-name{font-size:16px;font-weight:700;color:#881337;transition:color .35s}
+body.dark .bday-name{color:#ffe4e6}
+.bday-dept{font-size:12px;color:#fb7185;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .35s}
+body.dark .bday-dept{color:#fda4af}
+.bday-tag{
+  flex-shrink:0;font-size:11px;font-weight:700;
+  background:linear-gradient(135deg,#f43f5e,#ff8e53);
+  color:#fff;padding:5px 12px;border-radius:20px;
+  box-shadow:0 3px 10px rgba(244,63,94,0.35);
+  display:flex;align-items:center;gap:3px;
+  animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.bday-card.today{
+  border:1.5px solid rgba(244,63,94,0.45);
+  background:linear-gradient(135deg,rgba(255,244,244,0.95),rgba(255,238,242,0.95));
+  box-shadow:0 6px 20px rgba(244,63,94,0.16);
+}
+body.dark .bday-card.today{background:linear-gradient(135deg,rgba(80,28,40,0.95),rgba(60,22,34,0.95))}
+
+/* 送花按钮 */
+.bday-flower{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:5px;
+  background:linear-gradient(135deg,#ff8fb1,#ff6b9d);
+  color:#fff;
+  font-size:12px;font-weight:700;
+  padding:7px 13px;
+  border-radius:20px;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 3px 10px rgba(255,107,157,0.35);
+  transition:all .25s;
+  position:relative;
+}
+.bday-flower i{font-size:15px}
+.bday-flower:active{transform:scale(0.9)}
+.bday-flower.bounce{animation:bounce .4s ease}
+@keyframes bounce{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(0.95)}}
+.bday-flower.sent{
+  background:rgba(255,107,157,0.12);
+  color:#fb7185;
+  box-shadow:none;
+  cursor:default;
+}
+body.dark .bday-flower.sent{background:rgba(255,107,157,0.15);color:#fda4af}
+.flower-num{min-width:14px;text-align:center}
+
+/* 送花飘升动画 */
+.flower-fly{
+  position:fixed;
+  font-size:22px;
+  color:#ff6b9d;
+  pointer-events:none;
+  z-index:999;
+  animation:flyUp .9s cubic-bezier(.22,.9,.35,1) forwards;
+}
+@keyframes flyUp{
+  0%{transform:translate(0,0) scale(0.6);opacity:0}
+  20%{opacity:1;transform:translate(-8px,-18px) scale(1.15)}
+  100%{transform:translate(-26px,-90px) scale(0.9);opacity:0}
+}
+
+/* Toast */
+.toast-wrap{position:fixed;left:0;right:0;bottom:120px;display:flex;justify-content:center;pointer-events:none;z-index:999}
+.toast{
+  background:rgba(0,0,0,0.78);
+  color:#fff;font-size:14px;font-weight:500;padding:10px 24px;border-radius:12px;
+  opacity:0;transform:translateY(20px) scale(0.95);
+  transition:opacity .25s,transform .25s;
+}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+.toast.success{background:rgba(255,107,157,0.9)}
+.toast.error{background:rgba(239,68,68,0.85)}
+
+/* 空状态 */
+.empty-state{position:relative;z-index:2;text-align:center;padding:50px 20px;color:#fb7185}
+body.dark .empty-state{color:#fda4af}
+.empty-state .big{font-size:52px;margin-bottom:12px;animation:wiggle 2s ease-in-out infinite}
+
+/* 底部祝福语 */
+.footer-bless{position:relative;z-index:2;text-align:center;padding:18px 16px 6px;font-size:12px;color:#fb7185;transition:color .35s}
+body.dark .footer-bless{color:#fda4af}
+
+/* 底部Tab栏（暖色主题） */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(255,250,248,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(35,18,24,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#fb7185;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+body.dark .tab-item{color:#9f1239}
+.tab-item.active{color:#f43f5e}
+body.dark .tab-item.active{color:#fda4af}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#f43f5e;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script><link id="stationMobileLayout" rel="stylesheet" href="/static/station-mobile-20261127-v3.css">
+</head>
+<body data-birthday-date="{{ birthday_date }}"><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- 飘落喜庆装饰 -->
+<div class="fall-wrap" id="fallWrap"></div>
+
+<!-- 顶部喜庆Hero -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-top">
+    <div class="hero-cake"><i class="ri-cake-3-fill"></i></div>
+    <div class="hero-text">
+      <div class="hero-title">生日快乐</div>
+      <div class="hero-sub" style="display:flex;align-items:center;gap:5px"><i class="ri-gift-fill"></i> 每一个生日都值得被祝福</div>
+    </div>
+    <div class="hero-badge"><i class="ri-gift-fill"></i> {{ month_cn }}</div>
+  </div>
+</div>
+
+{% set today_names = [] %}
+{% for b in bdays %}{% if b.is_today %}{% set _ = today_names.append(b.name) %}{% endif %}{% endfor %}
+{% if today_names %}
+<div class="today-banner">
+  <div class="cake"><i class="ri-cake-3-fill"></i></div>
+  <div class="tb-text">
+    <div class="tb-title">今日寿星</div>
+    <div class="tb-names">{{ today_names|join('、') }}</div>
+    <div class="tb-sub">祝生日快乐，工作顺利，万事胜意</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="month-title"><i class="ri-cake-2-fill"></i> {{ month_cn }}寿星<span class="month-count">{{ bdays|length }} 位</span></div>
+
+{% if bdays %}
+{% for b in bdays %}
+<div class="bday-card{% if b.is_today %} today{% endif %}" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+  <div class="bday-day"><span class="d">{{ b.day }}</span><span class="m">日</span></div>
+  <div class="bday-info">
+    <div class="bday-name">{{ b.name }}</div>
+    <div class="bday-dept">{{ b.dept or '职工' }}</div>
+  </div>
+  {% if b.is_today %}<span class="bday-tag"><i class="ri-cake-3-fill"></i> 今天生日</span>{% endif %}
+  <button class="bday-flower" data-username="{{ b.username }}" onclick="sendFlower(this)">
+    <i class="ri-flower-fill"></i><span class="flower-num">{{ b.flowers }}</span><span class="flower-text">送花</span>
+  </button>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="big"><i class="ri-cake-3-fill"></i></div>
+  本月还没有登记生日的职工
+</div>
+{% endif %}
+
+<div class="footer-bless">愿每位职工都被温柔以待 · 综合部宣</div>
+
+<!-- Toast -->
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/birthdays" class="tab-item active"><i class="ri-cake-3-fill"></i><span>生日</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+// 飘落装饰：爱心/星星/蛋糕小图标
+(function(){
+  var icons = ['ri-heart-3-fill','ri-star-fill','ri-cake-3-fill','ri-sparkling-2-fill','ri-gift-fill'];
+  var colors = ['#ff6b6b','#ffb347','#f43f5e','#ff8e53','#fb7185'];
+  var wrap = document.getElementById('fallWrap');
+  if(!wrap) return;
+  for(var i=0;i<10;i++){
+    var el = document.createElement('div');
+    el.className = 'fall';
+    el.innerHTML = '<i class="ri ' + icons[i % icons.length] + '"></i>';
+    el.style.left = (Math.random()*100) + '%';
+    el.style.animationDuration = (7 + Math.random()*6) + 's';
+    el.style.animationDelay = (Math.random()*6) + 's';
+    el.style.color = colors[i % colors.length];
+    var fs = 12 + Math.random()*12;
+    el.querySelector('i').style.fontSize = fs + 'px';
+    el.style.opacity = '0';
+    wrap.appendChild(el);
+  }
+})();
+
+// Toast
+function showToast(msg, type) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+
+// 送花（可多次送）
+function sendFlower(btn) {
+  var username = btn.dataset.username;
+  var rect = btn.getBoundingClientRect();
+  fetch('/api/birthday_flower', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({username: username})
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (data.ok) {
+      // 飘升的小花
+      var fly = document.createElement('div');
+      fly.className = 'flower-fly';
+      fly.innerHTML = '<i class="ri-flower-fill"></i>';
+      fly.style.left = (rect.left + rect.width/2 - 11) + 'px';
+      fly.style.top = (rect.top - 8) + 'px';
+      document.body.appendChild(fly);
+      setTimeout(function(){ fly.remove(); }, 950);
+      // 数字+1
+      btn.querySelector('.flower-num').textContent = data.flowers;
+      // 小震动反馈
+      btn.classList.remove('bounce');
+      void btn.offsetWidth;
+      btn.classList.add('bounce');
+      showToast('祝福已送达，愿寿星开心', 'success');
+    } else {
+      showToast(data.error || '送花失败', 'error');
+    }
+  }).catch(function(){
+    showToast('网络错误，请重试', 'error');
+  });
+}
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+<script>
+if (window.self === window.top && document.querySelector('.bday-card.today')) {
+  var birthdayDay = document.body.getAttribute('data-birthday-date') || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  var birthdayStorageKey = 'station-birthday-seen:' + {{ (session.get('user_id') or session.get('username') or '')|tojson }};
+  try { localStorage.setItem(birthdayStorageKey, birthdayDay); } catch(e){}
+  fetch('/api/birthdays/seen', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({date: birthdayDay})
+  }).catch(function(){});
+}
+</script>
+</body>
+</html>

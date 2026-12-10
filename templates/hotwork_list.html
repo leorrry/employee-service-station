@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>安全作业票 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 90px;min-height:100vh;-webkit-text-size-adjust:100%}
+body.dark{background:#0f172a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#dc2626 0%,#ef4444 45%,#f97316 100%);padding: calc(50px + var(--sat, 0px)) 24px 46px}
+body.dark .hero{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#9a3412 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+.hero-spark{position:absolute;color:rgba(255,255,255,0.4);animation:sparkUp linear infinite;opacity:0;font-size:16px}
+.s1{left:12%;top:-15px;animation-duration:5.5s}
+.s2{left:35%;top:-25px;animation-duration:7.5s;animation-delay:1.2s;font-size:13px}
+.s3{left:58%;top:-20px;animation-duration:6.5s;animation-delay:.6s;font-size:19px}
+.s4{left:80%;top:-12px;animation-duration:8s;animation-delay:2s;font-size:14px}
+@keyframes sparkUp{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-330px) translateX(10px);opacity:0}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+
+/* 分段 tab 控件 */
+.seg{display:flex;gap:6px;margin:16px 16px 0;padding:4px;background:rgba(255,255,255,0.9);border:1px solid rgba(0,0,0,0.05);border-radius:14px}
+body.dark .seg{background:rgba(30,41,59,0.9);border-color:rgba(255,255,255,0.06)}
+.seg a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 4px;border-radius:11px;font-size:13px;font-weight:700;color:#64748b;text-decoration:none;transition:all .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.seg a i{font-size:15px}
+.seg a.active{background:#dc2626;color:#fff;box-shadow:0 2px 8px rgba(220,38,38,0.3)}
+body.dark .seg a{color:#94a3b8}
+body.dark .seg a.active{color:#fff}
+.seg .cnt{font-size:10px;background:rgba(220,38,38,0.15);color:#dc2626;border-radius:10px;padding:1px 6px;font-weight:700}
+.seg a.active .cnt{background:rgba(255,255,255,0.25);color:#fff}
+
+/* 填票：六分类 */
+.fill-head{padding:18px 18px 4px;font-size:14px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px;letter-spacing:.5px}
+body.dark .fill-head{color:#e2e8f0}
+.ticket-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px 16px}
+.tk{background:#fff;border-radius:18px;padding:20px 12px 16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.04);position:relative;text-decoration:none;-webkit-tap-highlight-color:transparent;display:block}
+body.dark .tk{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,0.06)}
+.tk:active{transform:scale(0.96)}
+.tk-icon{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;color:rgba(255,255,255,0.95);box-shadow:inset 0 1px 0 rgba(255,255,255,0.25),0 2px 8px rgba(30,58,138,0.12)}
+.tk-title{font-size:14px;font-weight:700;color:#334155;line-height:1.3}
+body.dark .tk-title{color:#e2e8f0}
+.tk-sub{font-size:11px;color:#94a3b8;margin-top:4px}
+.tk.soon{opacity:0.72}
+.tk.soon .tk-icon{filter:grayscale(0.25);box-shadow:none}
+.tk-tag{position:absolute;top:8px;right:8px;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;color:#fff;background:#dc2626}
+.tk.soon .tk-tag{background:#94a3b8}
+
+/* 列表（我的/待审批） */
+/* 详情 iframe：预渲染+秒切显示（transform 移出屏幕，无 transition） */
+#detailFrame{position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:9990;transform:translateX(100%);pointer-events:none;-webkit-overflow-scrolling:touch}
+#detailFrame.show{transform:translateX(0);pointer-events:auto}
+.sec{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.sec-t{font-size:14px;font-weight:700;color:#1e293b;letter-spacing:.5px}
+body.dark .sec-t{color:#e2e8f0}
+.list{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.04);text-decoration:none;color:inherit;display:block;-webkit-tap-highlight-color:transparent;animation:fadeUp .3s ease-out both}
+body.dark .card{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,0.06)}
+.row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.ticket{font-size:13px;font-weight:700;color:#dc2626}
+.time{font-size:11px;color:#94a3b8}
+.row2{font-size:13px;color:#1e293b;line-height:1.4;margin-bottom:6px}
+body.dark .row2{color:#e2e8f0}
+.meta{font-size:11px;color:#94a3b8}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+.badge i{font-size:12px}
+.b-pending{background:rgba(245,158,11,0.14);color:#d97706}
+.b-safety_passed{background:rgba(59,130,246,0.14);color:#2563eb}
+.b-approved{background:rgba(16,185,129,0.14);color:#059669}
+.b-rejected{background:rgba(239,68,68,0.14);color:#dc2626}
+.b-completed{background:rgba(100,116,139,0.14);color:#475569}
+/* 审批进度步骤条 */
+.steps{display:flex;align-items:center;gap:0;margin:10px 0 2px}
+.step{flex:1;text-align:center;position:relative;font-size:10px;color:#94a3b8}
+.step .dot{width:18px;height:18px;border-radius:50%;background:#e2e8f0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin:0 auto 3px;position:relative;z-index:2}
+body.dark .step .dot{background:#334155}
+.step.done{color:#059669}
+.step.done .dot{background:#10b981}
+.step.cur{color:#dc2626;font-weight:700}
+.step.cur .dot{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,0.18)}
+.step-bar{position:absolute;top:9px;left:-50%;width:100%;height:2px;background:#e2e8f0;z-index:1}
+body.dark .step-bar{background:#334155}
+.step.done .step-bar{background:#10b981}
+.step:first-child .step-bar{display:none}
+.step-lbl{font-size:10px}
+.applicant{font-size:12px;color:#1e293b;font-weight:600}
+body.dark .applicant{color:#e2e8f0}
+.home{font-size:11px;color:#94a3b8;background:rgba(100,116,139,0.12);padding:1px 8px;border-radius:8px;font-weight:600}
+/* 待审批操作按钮条 */
+.actionbar{display:flex;margin-top:10px}
+.go{flex:1;text-align:center;padding:9px;border-radius:12px;background:#dc2626;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.go:active{opacity:.85}
+.empty{text-align:center;padding:44px 20px;color:#94a3b8;font-size:13px}
+.empty i{font-size:40px;display:block;margin-bottom:10px;color:#cbd5e1}
+/* ===== Word样式表格（内嵌表单用） ===== */
+.ptbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #1e293b}
+body.dark .ptbl{background:rgba(30,41,59,0.9)}
+.ptbl td,.ptbl th{border:1px solid #52607a;padding:8px 6px;font-size:12px;line-height:1.5;vertical-align:top;color:#1e293b}
+body.dark .ptbl td,body.dark .ptbl th{color:#e2e8f0}
+.ptbl .lb{background:#f8fafc;font-weight:700;text-align:center;white-space:nowrap;color:#334155}
+body.dark .ptbl .lb{background:rgba(15,23,42,0.5);color:#cbd5e1}
+.ptbl .vl{text-align:center}
+.ptbl-title{text-align:center;font-size:15px;font-weight:800;padding:10px;background:#fff5f5;letter-spacing:2px;color:#dc2626}
+body.dark .ptbl-title{background:rgba(220,38,38,0.1)}
+.req{color:#dc2626;font-weight:800;margin-left:1px}
+.in{width:100%;border:none;outline:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;padding:2px;-webkit-appearance:none;appearance:none}
+body.dark .in{color:#f1f5f9}
+.in::placeholder{color:#94a3b8;font-size:11px}
+.in.auto{color:#16a34a;font-weight:700}
+body.dark .in.auto{color:#4ade80}
+.vl.auto{color:#16a34a;font-weight:700}
+body.dark .vl.auto{color:#4ade80}
+.dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px}
+body.dark .dt-wrap{border-color:#334155;background:#1e293b}
+.dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:auto;appearance:auto;opacity:0}
+.dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+.dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+.dt-wrap.has-val .dt-icon,.dt-wrap.has-val .dt-hint{display:none}
+.dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+.dt-wrap input[type=datetime-local]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+select.in{text-align:center;text-align-last:center}
+select.in option{color:#0f172a}
+.gray-tip{color:#94a3b8;font-size:11px;display:block;text-align:center}
+.meas-row td:nth-child(2){text-align:left;font-size:11px;line-height:1.45}
+.ckbox{display:flex;justify-content:center;gap:10px;align-items:center}
+.ckbox label{display:flex;align-items:center;gap:3px;font-size:11px;color:#475569;cursor:pointer}
+body.dark .ckbox label{color:#cbd5e1}
+.ckbox input[type=checkbox]{width:16px;height:16px;accent-color:#dc2626}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.submit-btn{display:block;width:100%;box-sizing:border-box;padding:14px;background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:2px;box-shadow:0 6px 18px rgba(220,38,38,0.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.submit-btn:active{transform:scale(0.98)}
+.submit-btn:disabled{opacity:.6}
+.view-back{display:block;width:100%;box-sizing:border-box;padding:13px;text-align:center;background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent;margin:18px 0 6px}
+body.dark .view-back{background:#1e293b;color:#e2e8f0;border-color:#334155}
+.view-back:active{transform:scale(0.98)}
+
+.note{text-align:center;color:#94a3b8;font-size:11px;margin-top:10px}
+
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.94);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+body.dark .tab-bar{background:rgba(15,23,42,0.94);border-color:rgba(255,255,255,0.06)}
+.tab-bar a{text-decoration:none;color:#94a3b8;text-align:center;font-size:10px;-webkit-tap-highlight-color:transparent;flex:1}
+.tab-bar a.on{color:#dc2626}
+.tab-bar a#tabBack{flex-direction:column;align-items:center;justify-content:center}
+
+.aprv-block{display:block;width:100%;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:1px;text-align:center;box-sizing:border-box}
+.aprv-block .ic{font-size:14px;vertical-align:-2px}
+.aprv-block.pending{background:#f1f5f9;border:1px solid #cbd5e1;color:#334155}
+.aprv-block.pending .ic{color:#64748b}
+.aprv-block.done{background:#ecfdf5;border:1px solid #34d399;color:#047857}
+.aprv-block.done .ic{color:#10b981}
+body.dark .aprv-block.pending{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.4);color:#cbd5e1}
+body.dark .aprv-block.pending .ic{color:#94a3b8}
+body.dark .aprv-block.done{background:rgba(16,185,129,.18);border-color:rgba(52,211,153,.45);color:#6ee7b7}
+</style>
+</head>
+<body>
+<div class="hero">
+  <span class="hero-spark s1">✦</span><span class="hero-spark s2">✦</span><span class="hero-spark s3">✦</span><span class="hero-spark s4">✦</span>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-shield-flash-fill"></i> 安全监管 · 作业票</div>
+    <div class="hero-title"><i class="ri-fire-fill"></i> 安全作业票</div>
+    <div class="hero-sub">动火 / 用电 / 受限空间 · 在线填报审批</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="seg" id="seg">
+  <a class="{{ 'active' if tab=='all' else '' }}" href="/hotwork?tab=all" onclick="switchTab(event,'all')"><i class="ri-quill-pen-fill"></i> 填票</a>
+  <a class="{{ 'active' if tab=='my' else '' }}" href="/hotwork?tab=my" onclick="switchTab(event,'my')"><i class="ri-file-list-3-fill"></i> 我的{% if my_cnt %}<span class="cnt">{{ my_cnt }}</span>{% endif %}</a>
+  {% if is_safety or is_final or is_dept_safety or is_user7 or is_dept_head %}
+  <a class="{{ 'active' if tab=='pending' else '' }}" href="/hotwork?tab=pending" onclick="switchTab(event,'pending')"><i class="ri-timer-flash-fill"></i> 待我审批{% if pending_cnt %}<span class="cnt">{{ pending_cnt }}</span>{% endif %}</a>
+  {% endif %}
+</div>
+
+<div id="content">
+{% if tab=='all' %}
+  <div class="fill-head"><i class="ri-add-circle-fill" style="color:#dc2626"></i> 发起作业票</div>
+  <div class="ticket-grid">
+    <a class="tk" href="javascript:void(0)" onclick="var nv=document.getElementById('newView');if(nv)nv.style.display='block';var c=document.getElementById('content');if(c)c.style.display='none';var s=document.getElementById('seg');if(s)s.style.display='none';var h=document.querySelector('.hero');if(h)h.style.display='none';window.scrollTo(0,0);tabBackShow();">
+      <span class="tk-tag"><i class="ri-flashlight-fill"></i> 可用</span>
+      <div class="tk-icon" style="background:linear-gradient(135deg,#dc2626,#f97316)"><i class="ri-fire-fill"></i></div>
+      <div class="tk-title">动火作业票</div>
+      <div class="tk-sub">点击填票</div>
+    </a>
+    <a class="tk" href="javascript:void(0)" onclick="showElecView(event)">
+      <span class="tk-tag"><i class="ri-flashlight-fill"></i> 可用</span>
+      <div class="tk-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><i class="ri-plug-fill"></i></div>
+      <div class="tk-title">临时用电安全</div>
+      <div class="tk-sub">点击填票</div>
+    </a>
+    <a class="tk" href="javascript:void(0)" onclick="showConfinedView(event)">
+      <span class="tk-tag"><i class="ri-flashlight-fill"></i> 可用</span>
+      <div class="tk-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)"><i class="ri-box-2-fill"></i></div>
+      <div class="tk-title">有限空间作业</div>
+      <div class="tk-sub">点击填票</div>
+    </a>
+    <a class="tk" href="javascript:void(0)" onclick="var nv=document.getElementById('highView');if(nv)nv.style.display='block';var c=document.getElementById('content');if(c)c.style.display='none';var s=document.getElementById('seg');if(s)s.style.display='none';var h=document.querySelector('.hero');if(h)h.style.display='none';window.scrollTo(0,0);tabBackShow();">
+      <span class="tk-tag"><i class="ri-flashlight-fill"></i> 可用</span>
+      <div class="tk-icon" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)"><i class="ri-arrow-up-circle-fill"></i></div>
+      <div class="tk-title">高处安全作业</div>
+      <div class="tk-sub">点击填票</div>
+    </a>
+    <a class="tk" href="javascript:void(0)" onclick="var nv=document.getElementById('liftView');if(nv)nv.style.display='block';var c=document.getElementById('content');if(c)c.style.display='none';var s=document.getElementById('seg');if(s)s.style.display='none';var h=document.querySelector('.hero');if(h)h.style.display='none';window.scrollTo(0,0);tabBackShow();">
+      <span class="tk-tag"><i class="ri-flashlight-fill"></i> 可用</span>
+      <div class="tk-icon" style="background:linear-gradient(135deg,#b45309,#d97706)"><i class="ri-truck-fill"></i></div>
+      <div class="tk-title">吊装安全作业</div>
+      <div class="tk-sub">点击填票</div>
+    </a>
+    <a class="tk" href="javascript:void(0)" onclick="var nv=document.getElementById('digView');if(nv)nv.style.display='block';var c=document.getElementById('content');if(c)c.style.display='none';var s=document.getElementById('seg');if(s)s.style.display='none';var h=document.querySelector('.hero');if(h)h.style.display='none';window.scrollTo(0,0);tabBackShow();">
+      <span class="tk-tag"><i class="ri-flashlight-fill"></i> 可用</span>
+      <div class="tk-icon" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee)"><i class="ri-tools-fill"></i></div>
+      <div class="tk-title">动土安全作业</div>
+      <div class="tk-sub">点击填票</div>
+    </a>
+  </div>
+
+{% elif tab=='my' %}
+  <div class="sec"><span class="sec-t"><i class="ri-file-list-3-fill" style="color:#dc2626"></i> 我的作业票</span><span class="home">{{ my_cnt }} 张</span></div>
+  <div class="list">
+  {% if rows %}
+    {% for r in rows %}
+    {% set st = r['status'] %}
+    <a class="card" href="/hotwork/{{ r['id'] }}" onclick="openDetail(event,{{ r['id'] }})">
+      <div class="row1"><span class="ticket">{{ r['ticket_no'] }}</span><span class="badge b-{{ st }}"><i class="ri-{{ {'pending':'time-line','safety_passed':'user-star-line','approved':'check-double-line','rejected':'close-circle-line','completed':'check-line'}.get(st,'time-line') }}"></i>{{ status_map.get(st, st) }}</span></div>
+      <div class="row2">{{ r['apply_dept'] or '—' }} · {{ r['level'] or '未分级' }} · {{ r['method'] or '' }} {{ r['analysis_place'] or '' }}</div>
+      <div class="row1"><span class="meta"><i class="ri-time-line"></i> {{ r['created_at'][:16] if r['created_at'] else '' }}</span>
+        {% if st=='pending' %}<span class="meta">待安监三步审批</span>
+        {% elif st=='safety_passed' %}<span class="meta">待领导终审</span>
+        {% elif st=='approved' %}<span class="meta">已批准</span>
+        {% elif st=='rejected' %}<span class="meta">被驳回</span>
+        {% else %}<span class="meta">查看详情</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><i class="ri-inbox-line"></i>你还没有作业票<br><br><a class="go" href="/hotwork?tab=all" style="display:inline-block;padding:8px 26px;border-radius:20px;background:#dc2626;color:#fff;font-size:13px;font-weight:700;text-decoration:none">去填一张票</a></div>
+  {% endif %}
+  </div>
+
+{% else %}
+  {% if is_safety or is_final or is_dept_safety or is_user7 or is_dept_head %}
+  <div class="sec">
+    <span class="sec-t"><i class="ri-timer-flash-fill" style="color:#dc2626"></i> 待我审批</span>
+    <span class="home">{{ pending_cnt }} 张待办</span>
+  </div>
+  <div class="list">
+  {% if rows %}
+    {% for r in rows %}
+    {% set st = r['status'] %}
+    <a class="card" href="/hotwork/{{ r['id'] }}" onclick="openDetail(event,{{ r['id'] }})">
+      <div class="row1">
+        <span class="ticket">{{ r['ticket_no'] }}</span>
+        <span class="badge b-{{ st }}">{{ status_map.get(st, st) }}</span>
+      </div>
+      <div class="row2"><span class="applicant">{{ r['applicant'] or '' }}</span> · <span class="home">{{ r['apply_dept'] or '' }}</span></div>
+      <!-- 审批进度：填票→安监→终审 -->
+      <div class="steps">
+        {% if st=='pending' %}
+          <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">填票</div><div class="step-bar"></div></div>
+          <div class="step cur"><div class="dot"><i class="ri-user-star-line"></i></div><div class="step-lbl">安监审批</div><div class="step-bar"></div></div>
+          <div class="step"><div class="dot">3</div><div class="step-lbl">领导终审</div></div>
+        {% elif st=='safety_passed' %}
+          <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">填票</div><div class="step-bar"></div></div>
+          <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">安监审批</div><div class="step-bar"></div></div>
+          <div class="step cur"><div class="dot"><i class="ri-check-double-line"></i></div><div class="step-lbl">领导终审</div></div>
+        {% else %}
+          <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">填票</div><div class="step-bar"></div></div>
+          <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">安监审批</div><div class="step-bar"></div></div>
+          <div class="step done"><div class="dot"><i class="ri-check-line"></i></div><div class="step-lbl">终审</div></div>
+        {% endif %}
+      </div>
+      <div class="row1" style="margin-top:8px;margin-bottom:0">
+        <span class="meta"><i class="ri-time-line"></i> {{ r['created_at'][:16] if r['created_at'] else '' }}</span>
+        <span class="meta">{{ r['level'] or '' }}{{ r['method'] or '' }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><i class="ri-inbox-fill"></i>暂无待办审批</div>
+  {% endif %}
+  </div>
+  {% endif %}
+{% endif %}
+</div>
+
+<!-- 内嵌新建表单视图（SPA切换，不导航=不闪白） -->
+<style>
+/* 新建作业票视图统一进场过渡：淡入 + 轻微上滑，轻快不生硬 */
+#newView,#elecView,#digView,#highView,#liftView{animation:viewIn .30s cubic-bezier(.22,.9,.35,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* 视图内卡片/分区轻微交错，增强顺滑感（不拖慢、不遮挡） */
+#newView .fhero,#elecView .fhero,#digView .fhero,#highView .fhero,#liftView .fhero{animation:fadeUp .30s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<div id="newView" style="display:none">
+<style>
+#newView .fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#dc2626 0%,#ef4444 45%,#f97316 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark #newView .fhero{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#9a3412 100%)}
+#newView .fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath2 5s ease-in-out infinite}
+@keyframes glowBreath2{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+#newView .fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+#newView .fhero{text-align:center}
+#newView .ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+#newView .fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+#newView .wrap{padding:0 12px calc(76px + env(safe-area-inset-bottom))}
+#newView .scroll{overflow-x:visible!important;padding-bottom:0}
+#newView .ptbl{table-layout:fixed;width:100%;border:1px solid #1e293b}
+#newView .ptbl td,#newView .ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+#newView .ptbl .lb{white-space:normal;font-size:11px;line-height:1.3}
+#newView .ptbl .vl{white-space:normal}
+#newView .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent}
+#newView .in:focus{border-color:#dc2626;background:#fff}
+body.dark #newView .in:focus{background:rgba(30,41,59,0.9)}
+#newView .sect{background:#fef2f2;font-weight:800;letter-spacing:4px;text-align:center;color:#dc2626;padding:8px 4px!important}
+body.dark #newView .sect{background:rgba(220,38,38,0.1)}
+#newView .ckbox label{display:flex;align-items:center;gap:3px;font-size:10px;justify-content:center;white-space:nowrap}
+#newView .ckbox input{width:14px;height:14px}
+#newView .ptbl tr.top6 td{vertical-align:top;padding:4px 2px}
+#newView .ptbl tr.top6 .fl{display:block;font-size:10px;line-height:1.3;margin-bottom:3px;white-space:normal;text-align:center}
+#newView .ptbl tr.top6 .in{width:100%;padding:2px 1px;font-size:10px;text-align:center;box-sizing:border-box}
+#newView .ptbl .lb{background:#fff}
+body.dark #newView .ptbl .lb{background:rgba(15,23,42,0.5)}
+#newView .ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+#newView .ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+#newView .ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+#newView .ptbl .gray-txt{color:#94a3b8;font-size:10px;text-align:center;vertical-align:middle}
+#newView .ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+#newView .ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+#newView .ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+#newView .ptbl .meas-row td{padding:3px 2px;font-size:11px}
+#newView .ptbl .mk-cell{text-align:center;vertical-align:middle}
+body.dark #newView .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark #newView .ptbl .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark #newView .ptbl .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+body.dark #newView .ptbl .gray-txt{color:#64748b}
+</style>
+<div class="fhero">
+  <a class="fback" href="javascript:void(0)" onclick="hideNewView(event)"><i class="ri-arrow-left-line"></i> 返回列表</a>
+  <div class="ftitle"><i class="ri-fire-fill"></i> 新建动火作业票</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="f">
+<div class="scroll">
+<table class="ptbl" style="table-layout:fixed">
+  <colgroup>
+    <col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%">
+  </colgroup>
+  <tr><td colspan="6" class="ptbl-title">动 火 安 全 作 业 票</td></tr>
+  <tr class="tb-row1">
+    <td class="lb">申请部门<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="eng_dept" value="{{ dept }}" placeholder="自动填写" readonly></td>
+    <td class="lb">申请人<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="worker" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">作业票编号<span class="req">*</span></td>
+    <td class="vl"><input class="in" name="ticket_no" placeholder="填工程编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">动火作业级别<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 8px"><input type="radio" name="level" value="一级">一级</label>
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 8px"><input type="radio" name="level" value="二级">二级</label>
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 8px"><input type="radio" name="level" value="三级">三级</label>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">动火方式<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 6px"><input type="radio" name="method" value="焊接">焊接</label>
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 6px"><input type="radio" name="method" value="切割">切割</label>
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 6px"><input type="radio" name="method" value="热熔">热熔</label>
+      <label class="ckbox" style="display:inline-flex;align-items:center;gap:2px;margin:0 6px"><input type="radio" name="method" value="烘烤">烘烤</label>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">动火时间<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <span style="font-size:10px">自</span>
+      <span class="dt-wrap" style="width:40%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="start_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">至</span>
+      <span class="dt-wrap" style="width:40%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="end_time"><span class="dt-hint">点击选择时间</span></span>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">作业单位<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_unit" placeholder="作业单位全称"></td>
+    <td class="lb">动火作业人<br>及证书编号<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="cert_no" placeholder="电焊工/证件编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">动火作业现场负责人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="site_leader" placeholder="领工"></td>
+    <td class="lb">监火人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in auto" name="fire_watcher" value="{{ disp }}" placeholder="自动填写"></td>
+  </tr>
+  <tr>
+    <td class="lb">动火分析时间<span class="req">*</span></td>
+    <td colspan="5" class="vl"><span class="dt-wrap" style="width:96%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="analysis_time"><span class="dt-hint">点击选择时间</span></span></td>
+  </tr>
+  <tr>
+    <td class="lb">分析地点名称<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="analysis_place" placeholder="作业地点"></td>
+  </tr>
+  <tr>
+    <td class="lb">分析数据<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="analysis_data" placeholder="现场作业地点是否存在火灾隐患"></td>
+  </tr>
+  <tr>
+    <td class="lb">分析人<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in auto" name="analyst" value="{{ disp }}" placeholder="自动填写"></td>
+  </tr>
+  <tr>
+    <td class="lb">关联特殊作业<br>及安全作业票编号<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="related_ticket" placeholder="是否同时存在动火/临电/受限空间/高处作业等"></td>
+  </tr>
+  <tr>
+    <td class="lb">危害辨识<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="hazard" placeholder="火灾/爆炸等"></td>
+  </tr>
+  <tr>
+    <td colspan="6" class="sect">安 全 措 施</td>
+  </tr>
+  <tr>
+    <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+  </tr>
+  {% for m in measures %}
+  <tr class="meas-row">
+    <td class="vl">{{ loop.index }}</td>
+    <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+    <td class="vl mk-cell">
+      {% if loop.index==11 %}
+        <input class="in" name="other_measures" placeholder="无" style="width:100%">
+      {% else %}
+        <span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span>
+        <input type="hidden" name="m_{{ loop.index }}" value="">
+      {% endif %}
+    </td>
+    {% if loop.index==1 %}<td class="vl auto" rowspan="11" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  <tr>
+    <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in auto" name="discloser" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="discloser_to" placeholder="领工+作业人"></td>
+  </tr>
+  <tr>
+    <td colspan="6" class="sect">审 批 意 见</td>
+  </tr>
+  <tr>
+    <td class="lb">申请科室意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室安全员审批</span></td>
+  </tr>
+  <tr>
+    <td class="lb">安全部意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td>
+  </tr>
+  <tr>
+    <td class="lb">审批部门意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待工程科长审批</span></td>
+  </tr>
+  <tr>
+    <td class="lb">完工验收<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block done"><i class="ic ri-check-line"></i> 完工后填写</span></td>
+  </tr>
+</table>
+<input type="hidden" name="apply_dept" id="hd_apply_dept" value="{{ dept }}">
+<input type="hidden" name="applicant" id="hd_applicant" value="{{ disp }}">
+</div>
+<button type="submit" class="submit-btn" id="btn" style="position:static;width:100%;display:block;margin:16px 0 4px"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#dc2626">*</span> 为必填项 · 提交后 → 安监审批 → 领导终审 → 实时看回执</div>
+</form>
+<div class="hotwork-rules" style="margin:16px 0 8px;padding:14px 14px;background:#fff;border:1px solid #52607a;border-radius:10px;font-size:12px;line-height:1.9;color:#334155">
+<div style="font-weight:800;font-size:13px;color:#dc2626;margin-bottom:8px">动火安全作业票 · 管理制度与有效期</div>
+<div style="font-weight:700;margin:8px 0 2px">一、作业分级</div>
+<p style="margin:4px 0">固定动火区外的动火作业分为一级动火、二级动火和三级动火。</p>
+<p style="margin:4px 0">（1）一级动火作业：在运行状态下的火灾爆炸危险场所生产装置设备、管道、储罐、容器等部位上进行的动火作业（包括带压不置换动火作业）；运行中的重大危险源罐区防火堤内动火作业。</p>
+<p style="margin:4px 0">（2）二级动火作业：在易燃易爆场所进行的除特级动火作业以外的动火作业；管廊上的动火作业按一级动火作业管理；存在交叉作业时的动火作业。</p>
+<p style="margin:4px 0">（3）三级动火作业：除特级动火作业和一级动火作业以外的禁火区的动火作业。</p>
+<p style="margin:4px 0">生产装置或系统全部停车，装置经清洗、置换、分析合格并采取安全隔离措施后，根据其火灾、爆炸危险性大小，经单位安全管理负责人批准，动火作业可按二级动火作业管理。</p>
+<p style="margin:4px 0">动火作业过程中，如果作业条件发生异常变化，必须立即停止作业，动火安全作业票同时废止。符合作业条件恢复动火时，必须重新办理动火安全作业票。</p>
+<div style="font-weight:700;margin:10px 0 2px">二、作业票审批</div>
+<p style="margin:4px 0">（1）一级动火作业的审批：一级动火作业由施工管理人员填写《动火安全作业票》，由科室负责人审核、安全部同意，公司分管负责人、安全总监和单位主要负责人批准。</p>
+<p style="margin:4px 0">（2）二级动火作业的审批：二级动火作业由施工管理人员填写《动火安全作业票》，由科室负责人审核、安全部同意，公司分管负责人和安全总监批准。</p>
+<p style="margin:4px 0">（3）三级动火作业的审批：三级动火作业由施工管理人员填写《动火安全作业票》，由科室安全员（或班长）审核、安全部同意，科室负责人批准。</p>
+<p style="margin:4px 0">（4）劳务单位（管道工程）动火作业审批流程同上，《动火安全作业票》申请人由项目施工管理人员担任。</p>
+<div style="font-weight:700;margin:10px 0 2px">三、作业票有效期限</div>
+<p style="margin:4px 0">一级、二级动火安全作业票有效期不超过8小时，三级动火作业安全作业票有效期不超过72小时。</p>
+</div>
+</div>
+</div>
+
+<!-- ===== 电票内嵌新建表单视图（跟动火 #newView 一样：SPA切换不导航） ===== -->
+<div id="elecView" style="display:none">
+<style>
+#elecView .fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 45%,#f97316 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark #elecView .fhero{background:linear-gradient(135deg,#78350f 0%,#92400e 55%,#9a3412 100%)}
+#elecView .fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath2 5s ease-in-out infinite}
+#elecView .fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+#elecView .fhero{text-align:center}
+#elecView .ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+#elecView .fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+#elecView .wrap{padding:0 12px calc(76px + env(safe-area-inset-bottom))}
+#elecView .scroll{overflow-x:visible!important;padding-bottom:0}
+#elecView .ptbl{table-layout:fixed;width:100%;border:1px solid #1e293b}
+#elecView .ptbl td,#elecView .ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+#elecView .ptbl .lb{white-space:normal;font-size:11px;line-height:1.3}
+#elecView .ptbl .vl{white-space:normal}
+#elecView .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent}
+#elecView .in:focus{border-color:#f59e0b;background:#fff}
+body.dark #elecView .in:focus{background:rgba(30,41,59,0.9)}
+#elecView .sect{background:#fffbeb;font-weight:800;letter-spacing:4px;text-align:center;color:#b45309;padding:8px 4px!important}
+body.dark #elecView .sect{background:rgba(180,83,9,0.15)}
+#elecView .ckbox label{display:flex;align-items:center;gap:3px;font-size:10px;justify-content:center;white-space:nowrap}
+#elecView .ckbox input{width:14px;height:14px}
+#elecView .ptbl tr.top6 td{vertical-align:middle;padding:3px 4px}
+#elecView .ptbl tr.top6 .fl{display:inline-block;font-size:10px;line-height:1.4;white-space:nowrap;text-align:left;margin-right:2px;vertical-align:middle}
+#elecView .ptbl tr.top6 .in{width:56%;display:inline-block;min-width:0;padding:2px 1px;font-size:10px;text-align:center;box-sizing:border-box;vertical-align:middle}
+#elecView .ptbl .lb{background:#fff}
+body.dark #elecView .ptbl .lb{background:rgba(15,23,42,0.5)}
+#elecView .ptbl tr.row1 td{padding:5px 2px;font-size:10px}
+#elecView .ptbl tr.row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+#elecView .ptbl tr.row1 .in{font-size:10px;padding:2px 1px}
+#elecView .ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+#elecView .ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+#elecView .ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+#elecView .ptbl .gray-txt{color:#94a3b8;font-size:10px;text-align:center;vertical-align:middle}
+#elecView .ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+#elecView .ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+#elecView .ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+#elecView .ptbl .meas-row td{padding:3px 2px;font-size:11px}
+#elecView .ptbl .mk-cell{text-align:center;vertical-align:middle}
+body.dark #elecView .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark #elecView .ptbl .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark #elecView .ptbl .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+body.dark #elecView .ptbl .gray-txt{color:#64748b}
+#elecView .dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px}
+body.dark #elecView .dt-wrap{border-color:#334155;background:#1e293b}
+#elecView .dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:auto;appearance:auto;opacity:0}
+#elecView .dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+#elecView .dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+#elecView .dt-wrap.has-val .dt-icon,#elecView .dt-wrap.has-val .dt-hint{display:none}
+#elecView .dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark #elecView .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+#elecView .req{color:#b45309;font-weight:800}
+#elecView .auto{color:#16a34a;font-weight:700}
+</style>
+<div class="fhero">
+  <a class="fback" href="javascript:void(0)" onclick="hideElecView(event)"><i class="ri-arrow-left-line"></i> 返回列表</a>
+  <div class="ftitle"><i class="ri-plug-fill"></i> 新建临时用电作业票</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="fe">
+<div class="scroll">
+<table class="ptbl" style="table-layout:fixed">
+  <colgroup>
+    <col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%">
+  </colgroup>
+  <tr><td colspan="6" class="ptbl-title">临 时 用 电 安 全 作 业 票</td></tr>
+  <tr class="tb-row1">
+    <td class="lb">申请科室<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+    <td class="lb">申请人<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="applicant" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">作业票编号<span class="req">*</span></td>
+    <td class="vl"><input class="in" name="ticket_no" placeholder="填工程编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业时间<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <span style="font-size:10px">自</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="start_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">至</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="end_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">止</span>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">作业地点<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_place"></td>
+    <td class="lb">作业单位<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_unit" placeholder="劳务公司全称"></td>
+  </tr>
+  <tr>
+    <td class="lb">电源接入点<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="power_point"></td>
+    <td class="lb">工作电压<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_type" placeholder="220V/380V"></td>
+  </tr>
+  <tr>
+    <td class="lb">用电设备及功率<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="equip_power" placeholder="设备功率"></td>
+    <td class="lb">监护人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="power_guard" placeholder="施工员"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="operator" placeholder="电工"></td>
+    <td class="lb">电工证号<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="cert_no" placeholder="证件编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">危险辨识<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="hazard" placeholder="触电/火灾/爆炸等"></td>
+  </tr>
+  <tr>
+    <td class="lb">关联特殊作业<br>及安全作业票编号<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="related_ticket" placeholder="动火/有限空间/高处等"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">安 全 措 施</td></tr>
+  <tr>
+    <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+  </tr>
+  {% for m in elec_measures %}
+  <tr class="meas-row">
+    <td class="vl">{{ loop.index }}</td>
+    <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+    <td class="vl mk-cell">
+      {% if loop.index==12 %}
+        <input class="in" name="other_measures" placeholder="无" style="width:100%">
+      {% else %}
+        <span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span>
+        <input type="hidden" name="m_{{ loop.index }}" value="">
+      {% endif %}
+    </td>
+    {% if loop.index==1 %}<td class="vl auto" rowspan="11" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  <tr>
+    <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in auto" name="discloser" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="discloser_to" placeholder="电工"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+  <tr><td class="lb">申请科室意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室安全员审批</span></td></tr>
+  <tr><td class="lb">安全部意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td></tr>
+  <tr><td class="lb">审批部门意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待工程科长审批</span></td></tr>
+  <tr><td class="lb">安全总监意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安全总监审批</span></td></tr>
+  <tr><td class="lb">完工验收<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block done"><i class="ic ri-check-line"></i> 完工后填写</span></td></tr>
+</table>
+<input type="hidden" name="site_worker" value="{{ disp }}">
+</div>
+<button type="submit" class="submit-btn" id="btn_elec" style="position:static;width:100%;display:block;margin:16px 0 4px;background:linear-gradient(135deg,#b45309,#f97316)"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#b45309">*</span> 为必填项 · 提交后 → 科室安全员 → 安全部负责人 → 科长 → 李四(安全总监) → 完工验收</div>
+</form>
+
+<div class="elec-rules" style="margin:16px 0 8px;padding:14px 14px;background:#fff;border:1px solid #52607a;border-radius:10px;font-size:12px;line-height:1.9;color:#334155">
+  <div style="font-weight:800;font-size:13px;color:#b45309;margin-bottom:8px">临时用电作业票 · 管理制度与有效期</div>
+  <div style="font-weight:700;margin:8px 0 2px">一、作业票管理</div>
+  <p style="margin:4px 0">（1）公司内部的临时用电，由需用电科室提出申请，落实安全措施，确定现场安全监护人，填写《临时用电安全作业票》，安全部审核，经设备部负责人和安全总监审批同意后，安排设备部专职电工负责接、拆电源线。</p>
+  <p style="margin:4px 0">（2）施工现场临时用电确需公司设备部电工作业的，审批流程同上。</p>
+  <p style="margin:4px 0">（3）施工现场（管道安装）临时用电，需劳务单位电工作业的，由施工管理人员提出申请，落实安全措施，确定现场安全监护人，填写《临时用电安全作业票》，由科室安全员（或班长）审核、安全部同意，经工程责任科室负责人和安全总监审批后，方可接、拆电源线。</p>
+  <div style="font-weight:700;margin:10px 0 2px">二、作业票有效期</div>
+  <p style="margin:4px 0">临时用电时间一般不超过15天，特殊情况不应超过30天；用于动火、受限空间作业的临时用电时间应和相应作业时间一致。</p>
+</div>
+</div>
+</div>
+
+<!-- ===== 动土票内嵌新建表单视图（照动火 #newView / 用电 #elecView：SPA切换不导航） ===== -->
+<div id="digView" style="display:none">
+<style>
+#digView .fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0ea5e9 0%,#38bdf8 45%,#22d3ee 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark #digView .fhero{background:linear-gradient(135deg,#0c4a6e 0%,#0e7490 55%,#155e75 100%)}
+#digView .fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath2 5s ease-in-out infinite}
+#digView .fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+#digView .fhero{text-align:center}
+#digView .ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+#digView .fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+#digView .wrap{padding:0 12px calc(76px + env(safe-area-inset-bottom))}
+#digView .scroll{overflow-x:visible!important;padding-bottom:0}
+#digView .ptbl{table-layout:fixed;width:100%;border:1px solid #1e293b}
+#digView .ptbl td,#digView .ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+#digView .ptbl .lb{white-space:normal;font-size:11px;line-height:1.3}
+#digView .ptbl .vl{white-space:normal}
+#digView .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent}
+#digView .in:focus{border-color:#0ea5e9;background:#fff}
+body.dark #digView .in:focus{background:rgba(30,41,59,0.9)}
+#digView .sect{background:#f0f9ff;font-weight:800;letter-spacing:4px;text-align:center;color:#0ea5e9;padding:8px 4px!important}
+body.dark #digView .sect{background:rgba(14,165,233,0.15)}
+#digView .ptbl .lb{background:#fff}
+body.dark #digView .ptbl .lb{background:rgba(15,23,42,0.5)}
+#digView .ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+#digView .ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+#digView .ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+#digView .ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+#digView .ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+#digView .ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+body.dark #digView .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark #digView .ptbl .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark #digView .ptbl .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+#digView .ptbl .meas-row td{padding:3px 2px;font-size:11px}
+#digView .ptbl .mk-cell{text-align:center;vertical-align:middle}
+body.dark #digView .ptbl .gray-txt{color:#64748b}
+#digView .dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px}
+body.dark #digView .dt-wrap{border-color:#334155;background:#1e293b}
+#digView .dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:auto;appearance:auto;opacity:0}
+#digView .dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+#digView .dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+#digView .dt-wrap.has-val .dt-icon,#digView .dt-wrap.has-val .dt-hint{display:none}
+#digView .dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark #digView .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+#digView .req{color:#dc2626;font-weight:800}
+#digView .auto{color:#16a34a;font-weight:700}
+</style>
+<div class="fhero">
+  <a class="fback" href="javascript:void(0)" onclick="hideDigView(event)"><i class="ri-arrow-left-line"></i> 返回列表</a>
+  <div class="ftitle"><i class="ri-tools-fill"></i> 新建动土作业票</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="fdg">
+<div class="scroll">
+<table class="ptbl" style="table-layout:fixed">
+  <colgroup>
+    <col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%">
+  </colgroup>
+  <tr><td colspan="6" class="ptbl-title">附 件 8 动 土 安 全 作 业 票</td></tr>
+  <tr class="tb-row1">
+    <td class="lb">申请科室<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+    <td class="lb">工程科室<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="eng_dept" value="{{ dept }}" placeholder="自动填写" readonly></td>
+    <td class="lb">作业票编号<span class="req">*</span></td>
+    <td class="vl"><input class="in" name="ticket_no" placeholder="填工程编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">工程编号<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="project_no" placeholder="填工程编号"></td>
+    <td class="lb">作业单位<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_unit" placeholder="劳务公司全称"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业地点<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="work_place" placeholder="施工作业地点"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业内容<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="work_content" placeholder="管道安装/开挖沟槽等"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业范围、内容、方式<br>（包括深度、面积，并附简图）<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="dig_range" placeholder="施工开挖深度简图"></td>
+  </tr>
+  <tr>
+    <td class="lb">风险辨识结果<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="risk" placeholder="涌水等"></td>
+  </tr>
+  <tr>
+    <td class="lb">关联特殊作业<br>及安全作业票编号<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="related_ticket" placeholder="有限空间等"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业负责人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="leader" placeholder="作业负责人"></td>
+    <td class="lb">监护人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in auto" name="guard" value="{{ disp }}" placeholder="自动填写"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业实施时间<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <span style="font-size:10px">自</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="start_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">至</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="end_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">止</span>
+    </td>
+  </tr>
+  <tr><td colspan="6" class="sect">安 全 措 施</td></tr>
+  <tr>
+    <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+  </tr>
+  {% for m in dig_measures %}
+  <tr class="meas-row">
+    <td class="vl">{{ loop.index }}</td>
+    <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+    <td class="vl mk-cell">
+      {% if loop.index==10 %}
+        <input class="in" name="other_measures" placeholder="无" style="width:100%">
+      {% else %}
+        <span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span>
+        <input type="hidden" name="m_{{ loop.index }}" value="">
+      {% endif %}
+    </td>
+    {% if loop.index==1 %}<td class="vl auto" rowspan="10" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  <tr>
+    <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in auto" name="discloser" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="discloser_to" placeholder="作业人员"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业人员<span class="req">*</span></td><td class="vl" colspan="5"><input class="in auto" name="worker" value="{{ disp }}" placeholder="自动填写"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+  <tr><td class="lb">申请科室意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室安全员审批</span></td></tr>
+  <tr><td class="lb">安全部意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td></tr>
+  <tr><td class="lb">审批部门意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待工程科长审批</span></td></tr>
+  <tr><td class="lb">完工验收<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block done"><i class="ic ri-check-line"></i> 完工后填写</span></td></tr>
+</table>
+<input type="hidden" name="site_worker" value="{{ disp }}">
+</div>
+<button type="submit" class="submit-btn" id="btn_dig" style="position:static;width:100%;display:block;margin:16px 0 4px;background:linear-gradient(135deg,#0ea5e9,#22d3ee)"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#dc2626">*</span> 为必填项 · 提交后 → 科室安全员 → 安全部负责人 → 科长 → 完工验收</div>
+</form>
+
+<div class="dig-rules" style="margin:16px 0 8px;padding:14px 14px;background:#fff;border:1px solid #52607a;border-radius:10px;font-size:12px;line-height:1.9;color:#334155">
+  <div style="font-weight:800;font-size:13px;color:#0ea5e9;margin-bottom:8px">动土安全作业票 · 作业票管理</div>
+  <p style="margin:4px 0">（1）动土作业审批人员应到现场核对图纸。查验标志，检查确认安全措施后方可签发作业票。</p>
+  <p style="margin:4px 0">（2）动土作业由施工管理人员提出申请，由科室安全员（或班长）审核、安全部同意，科室负责人批准。</p>
+  <p style="margin:4px 0">（3）严禁涂改、转借作业票，不得擅自变更动土作业内容、扩大作业范围或转移作业地点。</p>
+  <p style="margin:4px 0">（4）一个施工点、一个施工周期内办理一张作业票。</p>
+</div>
+</div>
+</div>
+
+<!-- ===== 高处票内嵌新建表单视图（照动火/用电/动土：SPA切换不导航） ===== -->
+<div id="highView" style="display:none">
+<style>
+#highView .fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#8b5cf6 0%,#a78bfa 45%,#c4b5fd 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark #highView .fhero{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 55%,#5b21b6 100%)}
+#highView .fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath2 5s ease-in-out infinite}
+#highView .fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+#highView .fhero{text-align:center}
+#highView .ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+#highView .fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+#highView .wrap{padding:0 12px calc(76px + env(safe-area-inset-bottom))}
+#highView .scroll{overflow-x:visible!important;padding-bottom:0}
+#highView .ptbl{table-layout:fixed;width:100%;border:1px solid #1e293b}
+#highView .ptbl td,#highView .ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+#highView .ptbl .lb{white-space:normal;font-size:11px;line-height:1.3}
+#highView .ptbl .vl{white-space:normal}
+#highView .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent}
+#highView .in:focus{border-color:#8b5cf6;background:#fff}
+body.dark #highView .in:focus{background:rgba(30,41,59,0.9)}
+#highView .sect{background:#f5f3ff;font-weight:800;letter-spacing:4px;text-align:center;color:#8b5cf6;padding:8px 4px!important}
+body.dark #highView .sect{background:rgba(139,92,246,0.15)}
+#highView .ptbl .lb{background:#fff}
+body.dark #highView .ptbl .lb{background:rgba(15,23,42,0.5)}
+#highView .ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+#highView .ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+#highView .ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+#highView .ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+#highView .ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+#highView .ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+body.dark #highView .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark #highView .ptbl .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark #highView .ptbl .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+#highView .ptbl .meas-row td{padding:3px 2px;font-size:11px}
+#highView .ptbl .mk-cell{text-align:center;vertical-align:middle}
+body.dark #highView .ptbl .gray-txt{color:#64748b}
+#highView .dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px}
+body.dark #highView .dt-wrap{border-color:#334155;background:#1e293b}
+#highView .dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:auto;appearance:auto;opacity:0}
+#highView .dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+#highView .dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+#highView .dt-wrap.has-val .dt-icon,#highView .dt-wrap.has-val .dt-hint{display:none}
+#highView .dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark #highView .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+#highView .req{color:#dc2626;font-weight:800}
+#highView .auto{color:#16a34a;font-weight:700}
+</style>
+<div class="fhero">
+  <a class="fback" href="javascript:void(0)" onclick="var v=document.getElementById('highView');if(v)v.style.display='none';var c=document.getElementById('content');if(c)c.style.display='block';var s=document.getElementById('seg');if(s)s.style.display='flex';var h=document.querySelector('.hero');if(h)h.style.display='block';window.scrollTo(0,0);tabBackHide();"><i class="ri-arrow-left-line"></i> 返回列表</a>
+  <div class="ftitle"><i class="ri-arrow-up-line"></i> 新建高处作业票</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="fhg">
+<div class="scroll">
+<table class="ptbl" style="table-layout:fixed">
+  <colgroup>
+    <col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%">
+  </colgroup>
+  <tr><td colspan="6" class="ptbl-title">附 件 6 高 处 安 全 作 业 票</td></tr>
+  <tr class="tb-row1">
+    <td class="lb">申请科室<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+    <td class="lb">申请人<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="applicant" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">作业票编号<span class="req">*</span></td>
+    <td class="vl"><input class="in" name="ticket_no" placeholder="填工程编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">工程科室<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="eng_dept" value="{{ dept }}" placeholder="自动填写" readonly></td>
+    <td class="lb">施工员<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in auto" name="worker" value="{{ disp }}" placeholder="自动填写"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业时间<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <span style="font-size:10px">自</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="start_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">至</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="end_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">止</span>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">作业地点<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_place" placeholder="施工地点"></td>
+    <td class="lb">作业内容<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_content" placeholder="维修等"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业高度<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_height" placeholder="实际高度M"></td>
+    <td class="lb">作业级别<span class="req">*</span></td>
+    <td colspan="2" class="vl" style="text-align:center">
+      <label style="margin:0 3px"><input type="radio" name="level" value="一级" style="width:auto">一级</label>
+      <label style="margin:0 3px"><input type="radio" name="level" value="二级" style="width:auto">二级</label>
+      <label style="margin:0 3px"><input type="radio" name="level" value="三级" style="width:auto">三级</label>
+      <label style="margin:0 3px"><input type="radio" name="level" value="特级" style="width:auto">特级</label>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">作业单位<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_unit" placeholder="劳务公司全称"></td>
+    <td class="lb">监护人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="guard" placeholder="监护人"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="operator" placeholder="高处作业人员"></td>
+    <td class="lb">作业人证号<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="cert_no" placeholder="证件编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">涉及其他危险作业<br>及作业票编号<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="related_ticket" placeholder="临电等"></td>
+  </tr>
+  <tr>
+    <td class="lb">危害辨识<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="hazard" placeholder="跌落、坠落等"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">安 全 措 施</td></tr>
+  <tr>
+    <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+  </tr>
+  {% for m in high_measures %}
+  <tr class="meas-row">
+    <td class="vl">{{ loop.index }}</td>
+    <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+    <td class="vl mk-cell">
+      {% if loop.index==14 %}
+        <input class="in" name="other_measures" placeholder="无" style="width:100%">
+      {% else %}
+        <span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span>
+        <input type="hidden" name="m_{{ loop.index }}" value="">
+      {% endif %}
+    </td>
+    {% if loop.index==1 %}<td class="vl auto" rowspan="14" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  <tr>
+    <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in auto" name="discloser" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="discloser_to" placeholder="高处作业人员"></td>
+  </tr>
+  <tr>
+    <td class="lb">高处作业人<span class="req">*</span></td><td class="vl" colspan="5"><input class="in auto" name="operator" value="{{ disp }}" placeholder="自动填写"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+  <tr><td class="lb">申请科室意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室安全员审批</span></td></tr>
+  <tr><td class="lb">安全部意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td></tr>
+  <tr><td class="lb">审批部门意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待工程科长审批</span></td></tr>
+  <tr><td class="lb">完工验收<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block done"><i class="ic ri-check-line"></i> 完工后填写</span></td></tr>
+</table>
+<input type="hidden" name="site_worker" value="{{ disp }}">
+</div>
+<button type="submit" class="submit-btn" id="btn_high" style="position:static;width:100%;display:block;margin:16px 0 4px;background:linear-gradient(135deg,#8b5cf6,#a78bfa)"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#dc2626">*</span> 为必填项 · 提交后 → 科室安全员 → 安全部负责人 → 科长 → 完工验收</div>
+</form>
+
+<div class="high-rules" style="margin:16px 0 8px;padding:14px 14px;background:#fff;border:1px solid #52607a;border-radius:10px;font-size:12px;line-height:1.9;color:#334155">
+  <div style="font-weight:800;font-size:13px;color:#8b5cf6;margin-bottom:8px">高处安全作业票 · 作业分级与管理</div>
+  <p style="margin:4px 0">不存在a～i列出的任一种客观危险因素的高处作业按上表规定的A类法分级，存在a～i列出的一种或一种以上客观危险因素的高处作业按B类法分级。</p>
+  <p style="margin:4px 0">（a）阵风风力五级（风速8.0m/s）以上；（b）平均气温等于或低于5℃；（c）接触冷水温度等于或低于12℃；（d）作业场地有冰、雪、霜、油、水等易滑物；（e）作业场所光线不足或能见度差；（f）作业活动范围与危险电压带电体的距离小于规定值；（g）立足处不是平面或只有很小的平面；（h）存在有毒气体或含氧量低于19.5%；（i）可能引起各种灾害事故的作业环境和抢救突发灾害事故。</p>
+  <p style="margin:4px 0">（1）一级高处作业及坡度大于45°斜坡的高处作业，由科室安全员（或班长）审核、安全部同意，科室负责人批准。</p>
+  <p style="margin:4px 0">（2）二级、三级高处作业及升降口、易燃易爆区域、无护栏设备及架空管道、临近放空管线等情形，由科室负责人同意、安全部审核、分管负责人和安全总监批准。</p>
+  <p style="margin:4px 0">（3）特级高处作业及强风、异温、雪天、雨天、夜间人工照明、带电、悬空等情形，由工程科室负责人和安全部审核后，经分管领导、安全总监和主要负责人审批，报公司分管领导审批。</p>
+  <p style="margin:4px 0">（4）安全作业票有效期最长为7天。作业中断后再次作业前，应重新确认环境条件和安全措施。</p>
+</div>
+</div>
+</div>
+
+<!-- ===== 高处票内嵌新建表单视图（照动火/用电/动土：SPA切换不导航） ===== -->
+<div id="liftView" style="display:none">
+<style>
+#liftView .fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#b45309 0%,#d97706 45%,#f59e0b 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark #liftView .fhero{background:linear-gradient(135deg,#78350f 0%,#92400e 55%,#9a3412 100%)}
+#liftView .fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath2 5s ease-in-out infinite}
+#liftView .fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+#liftView .fhero{text-align:center}
+#liftView .ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+#liftView .fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+#liftView .wrap{padding:0 12px calc(76px + env(safe-area-inset-bottom))}
+#liftView .scroll{overflow-x:visible!important;padding-bottom:0}
+#liftView .ptbl{table-layout:fixed;width:100%;border:1px solid #1e293b}
+#liftView .ptbl td,#liftView .ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+#liftView .ptbl .lb{white-space:normal;font-size:11px;line-height:1.3}
+#liftView .ptbl .vl{white-space:normal}
+#liftView .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent}
+#liftView .in:focus{border-color:#b45309;background:#fff}
+body.dark #liftView .in:focus{background:rgba(30,41,59,0.9)}
+#liftView .sect{background:#f5f3ff;font-weight:800;letter-spacing:4px;text-align:center;color:#b45309;padding:8px 4px!important}
+body.dark #liftView .sect{background:rgba(180,83,9,0.15)}
+#liftView .ptbl .lb{background:#fff}
+body.dark #liftView .ptbl .lb{background:rgba(15,23,42,0.5)}
+#liftView .ptbl tr.tb-row1 td{padding:5px 2px;font-size:10px}
+#liftView .ptbl tr.tb-row1 .lb{white-space:nowrap;font-size:10px;line-height:1.3}
+#liftView .ptbl tr.tb-row1 .in{font-size:10px;padding:2px 1px}
+#liftView .ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+#liftView .ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,0.06)}
+#liftView .ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,0.06)}
+body.dark #liftView .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark #liftView .ptbl .mk.ok{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,0.1)}
+body.dark #liftView .ptbl .mk.no{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+#liftView .ptbl .meas-row td{padding:3px 2px;font-size:11px}
+#liftView .ptbl .mk-cell{text-align:center;vertical-align:middle}
+body.dark #liftView .ptbl .gray-txt{color:#64748b}
+#liftView .dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px}
+body.dark #liftView .dt-wrap{border-color:#334155;background:#1e293b}
+#liftView .dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:auto;appearance:auto;opacity:0}
+#liftView .dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+#liftView .dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+#liftView .dt-wrap.has-val .dt-icon,#liftView .dt-wrap.has-val .dt-hint{display:none}
+#liftView .dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark #liftView .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+#liftView .req{color:#dc2626;font-weight:800}
+#liftView .auto{color:#16a34a;font-weight:700}
+</style>
+<div class="fhero">
+  <a class="fback" href="javascript:void(0)" onclick="var v=document.getElementById('liftView');if(v)v.style.display='none';var c=document.getElementById('content');if(c)c.style.display='block';var s=document.getElementById('seg');if(s)s.style.display='flex';var h=document.querySelector('.hero');if(h)h.style.display='block';window.scrollTo(0,0);tabBackHide();"><i class="ri-arrow-left-line"></i> 返回列表</a>
+  <div class="ftitle"><i class="ri-truck-line"></i> 新建吊装作业票</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="flift">
+<div class="scroll">
+<table class="ptbl" style="table-layout:fixed">
+  <colgroup>
+    <col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%">
+  </colgroup>
+  <tr><td colspan="6" class="ptbl-title">附 件 7 吊 装 安 全 作 业 票</td></tr>
+  <tr class="tb-row1">
+    <td class="lb">申请科室<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+    <td class="lb">申请人<span class="req">*</span></td>
+    <td class="vl"><input class="in auto" name="applicant" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">作业票编号<span class="req">*</span></td>
+    <td class="vl"><input class="in" name="ticket_no" placeholder="填工程编号"></td>
+  </tr>
+  <tr>
+    <td class="lb">工程科室<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="eng_dept" value="{{ dept }}" placeholder="自动填写" readonly></td>
+    <td class="lb">作业单位<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_unit" placeholder="吊装单位"></td>
+  </tr>
+  <tr>
+    <td class="lb">吊装地点<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="work_place" placeholder="作业地点"></td>
+    <td class="lb">吊具名称<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="lifting_tool" placeholder="汽车吊或塔吊"></td>
+  </tr>
+  <tr>
+    <td class="lb">吊物内容<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="lifting_content" placeholder="吊物名称"></td>
+    <td class="lb">吊装作业人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="operator" placeholder="作业人"></td>
+  </tr>
+  <tr>
+    <td class="lb">司索人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="rigger" placeholder="司索人"></td>
+    <td class="lb">监护人<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="guard" placeholder="施工员"></td>
+  </tr>
+  <tr>
+    <td class="lb">指挥人员<span class="req">*</span></td>
+    <td colspan="2" class="vl"><input class="in" name="commander" placeholder="指挥人"></td>
+    <td class="lb">吊物质量(t)及作业级别<span class="req">*</span></td>
+    <td colspan="2" class="vl" style="text-align:center">
+      <label style="margin:0 3px"><input type="radio" name="level" value="一级" style="width:auto">一级</label>
+      <label style="margin:0 3px"><input type="radio" name="level" value="二级" style="width:auto">二级</label>
+      <label style="margin:0 3px"><input type="radio" name="level" value="三级" style="width:auto">三级</label>
+    </td>
+  </tr>
+  <tr>
+    <td class="lb">风险辨识结果<span class="req">*</span></td>
+    <td colspan="5" class="vl"><input class="in" name="hazard" placeholder="起重物致害/物体打击等"></td>
+  </tr>
+  <tr>
+    <td class="lb">作业实施时间<span class="req">*</span></td>
+    <td colspan="5" class="vl">
+      <span style="font-size:10px">自</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="start_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">至</span>
+      <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="end_time"><span class="dt-hint">点击选择时间</span></span>
+      <span style="font-size:10px">止</span>
+    </td>
+  </tr>
+  <tr><td colspan="6" class="sect">安 全 措 施</td></tr>
+  <tr>
+    <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+  </tr>
+  {% for m in lift_measures %}
+  <tr class="meas-row">
+    <td class="vl">{{ loop.index }}</td>
+    <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+    <td class="vl mk-cell">
+      {% if loop.index==16 %}
+        <input class="in" name="other_measures" placeholder="无" style="width:100%">
+      {% else %}
+        <span class="mk" data-name="m_{{ loop.index }}" data-st="">√或×</span>
+        <input type="hidden" name="m_{{ loop.index }}" value="">
+      {% endif %}
+    </td>
+    {% if loop.index==1 %}<td class="vl auto" rowspan="16" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  <tr>
+    <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in auto" name="discloser" value="{{ disp }}" placeholder="自动填写"></td>
+    <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="discloser_to" placeholder="作业人、司索人、指挥人、领工、工人"></td>
+  </tr>
+  <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+  <tr><td class="lb">申请科室意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室安全员审批</span></td></tr>
+  <tr><td class="lb">安全部意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td></tr>
+  <tr><td class="lb">审批部门意见<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待工程科长审批</span></td></tr>
+  <tr><td class="lb">完工验收<span class="req">*</span></td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block done"><i class="ic ri-check-line"></i> 完工后填写</span></td></tr>
+</table>
+<input type="hidden" name="site_worker" value="{{ disp }}">
+</div>
+<button type="submit" class="submit-btn" id="btn_lift" style="position:static;width:100%;display:block;margin:16px 0 4px;background:linear-gradient(135deg,#b45309,#d97706)"><i class="ri-send-plane-fill"></i> 提交审批</button>
+<div class="note">标记 <span style="color:#dc2626">*</span> 为必填项 · 提交后 → 科室安全员 → 安全部负责人 → 科长 → 完工验收</div>
+</form>
+<div class="lift-rules" style="margin:16px 0 8px;padding:14px 14px;background:#fff;border:1px solid #52607a;border-radius:10px;font-size:12px;line-height:1.9;color:#334155">
+  <div style="font-weight:800;font-size:13px;color:#b45309;margin-bottom:8px">吊装安全作业票 · 作业分级与管理</div>
+  <p style="margin:4px 0">不存在a～i列出的任一种客观危险因素的高处作业按上表规定的A类法分级，存在a～i列出的一种或一种以上客观危险因素的高处作业按B类法分级。</p>
+  <p style="margin:4px 0">（a）阵风风力五级（风速8.0m/s）以上；（b）平均气温等于或低于5℃；（c）接触冷水温度等于或低于12℃；（d）作业场地有冰、雪、霜、油、水等易滑物；（e）作业场所光线不足或能见度差；（f）作业活动范围与危险电压带电体的距离小于规定值；（g）立足处不是平面或只有很小的平面；（h）存在有毒气体或含氧量低于19.5%；（i）可能引起各种灾害事故的作业环境和抢救突发灾害事故。</p>
+  <p style="margin:4px 0">（1）一级高处作业及坡度大于45°斜坡的高处作业，由科室安全员（或班长）审核、安全部同意，科室负责人批准。</p>
+  <p style="margin:4px 0">（2）二级、三级高处作业及升降口、易燃易爆区域、无护栏设备及架空管道、临近放空管线等情形，由科室负责人同意、安全部审核、分管负责人和安全总监批准。</p>
+  <p style="margin:4px 0">（3）特级高处作业及强风、异温、雪天、雨天、夜间人工照明、带电、悬空等情形，由工程科室负责人和安全部审核后，经分管领导、安全总监和主要负责人审批，报公司分管领导审批。</p>
+  <p style="margin:4px 0">（4）安全作业票有效期最长为7天。作业中断后再次作业前，应重新确认环境条件和安全措施。</p>
+</div>
+</div>
+</div>
+
+<iframe id="detailFrame" name="detailFrame"></iframe>
+<div id="confinedView" style="display:none">
+<style>
+
+#confinedView *{margin:0;padding:0;box-sizing:border-box}
+#confinedView .fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f766e 0%,#14b8a6 45%,#2dd4bf 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark #confinedView .fhero{background:linear-gradient(135deg,#134e4a 0%,#0f766e 55%,#0e7490 100%)}
+#confinedView .fhero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%)}
+body.dark #confinedView .fhero{text-align:center}
+#confinedView .ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2}
+#confinedView .fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2}
+#confinedView .fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+#confinedView .wrap{padding:0 12px}
+#confinedView .progress{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);border-bottom:1px solid #e2e8f0;padding:8px 16px;display:flex;align-items:center;gap:6px}
+body.dark #confinedView .progress{background:rgba(15,23,42,.97);border-color:#1e293b}
+#confinedView .prog-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#94a3b8;font-weight:700;min-width:52px}
+#confinedView .prog-dot{width:22px;height:22px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8}
+body.dark #confinedView .prog-dot{background:#1e293b}
+#confinedView .prog-item.done .prog-dot{background:#16a34a;color:#fff}
+#confinedView .prog-item.cur .prog-dot{background:#0d9488;color:#fff}
+#confinedView .prog-bar{height:3px;flex:1;background:#e2e8f0;border-radius:3px;min-width:20px}
+body.dark #confinedView .prog-bar{background:#1e293b}
+#confinedView .prog-bar.fill{background:#0d9488}
+#confinedView .seccard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+body.dark #confinedView .seccard{background:rgba(30,41,59,.92);border-color:#334155}
+#confinedView .sec-head{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#1e293b;margin-bottom:10px}
+body.dark #confinedView .sec-head{color:#e2e8f0}
+#confinedView .sec-head i{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+#confinedView .sec-head .cnt{font-size:11px;color:#94a3b8;font-weight:600;margin-left:auto}
+#confinedView .ptbl{table-layout:fixed;width:100%;border:1px solid #52607a}
+#confinedView .ptbl td,
+  #confinedView .ptbl th{padding:5px 4px;font-size:11px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.4;border:1px solid #52607a}
+#confinedView .ptbl .lb{white-space:normal;font-size:11px;line-height:1.3;background:#f8fafc}
+body.dark #confinedView .ptbl .lb{background:rgba(30,41,59,.6)}
+#confinedView .ptbl .vl{white-space:normal}
+#confinedView .in{min-width:0;width:100%;box-sizing:border-box;font-size:11px;padding:3px 2px;text-align:center;border:1px solid transparent;background:transparent;color:#0f172a}
+body.dark #confinedView .in{color:#f1f5f9}
+#confinedView .in:focus{border-color:#0d9488;background:#fff}
+body.dark #confinedView .in:focus{background:rgba(30,41,59,.9)}
+#confinedView .ptbl .sect{font-weight:800;letter-spacing:3px;text-align:center;padding:8px 4px!important}
+#confinedView .sec-appr .sect{background:#e0f2fe;color:#0369a1}
+#confinedView .sec-tick .sect{background:#ccfbf1;color:#0f766e}
+#confinedView .sec-gas .sect{background:#f3e8ff;color:#7c3aed}
+body.dark #confinedView .sec-appr .sect{background:rgba(3,105,161,.2)}
+body.dark #confinedView .sec-tick .sect{background:rgba(15,118,110,.2)}
+body.dark #confinedView .sec-gas .sect{background:rgba(124,58,237,.2)}
+#confinedView .ptbl .mk{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;border:1px solid #cbd5e1;border-radius:6px;font-size:18px;font-weight:700;color:#94a3b8;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;line-height:1}
+#confinedView .ptbl .meas-row td{padding:3px 2px;font-size:11px}
+#confinedView .ptbl .mk-cell{text-align:center;vertical-align:middle}
+#confinedView .ptbl .mk.ok{color:#16a34a;border-color:#16a34a;background:rgba(22,163,74,.06)}
+#confinedView .ptbl .mk.no{color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,.06)}
+body.dark #confinedView .ptbl .mk{color:#94a3b8;border-color:#475569}
+body.dark #confinedView .ptbl .mk.ok{color:#4ade80;border-color:#4ade80}
+body.dark #confinedView .ptbl .mk.no{color:#f87171;border-color:#f87171}
+#confinedView .dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:32px}
+body.dark #confinedView .dt-wrap{border-color:#334155;background:#1e293b}
+#confinedView .dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:11px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:auto;appearance:auto;opacity:0}
+body.dark #confinedView .dt-wrap input[type=datetime-local]{color:#f1f5f9}
+#confinedView .dt-wrap .dt-icon{color:#94a3b8;font-size:13px;pointer-events:none}
+#confinedView .dt-wrap .dt-hint{font-size:10px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+#confinedView .dt-wrap.has-val .dt-icon,
+  #confinedView .dt-wrap.has-val .dt-hint{display:none}
+#confinedView .dt-wrap.has-val input[type=datetime-local]{opacity:1}
+#confinedView .req{color:#dc2626;font-weight:800}
+#confinedView .auto{color:#16a34a;font-weight:700}
+#confinedView .cb-label{display:inline-flex;align-items:center;gap:3px;margin:0 5px;font-size:11px;white-space:nowrap}
+#confinedView .cb-label input{width:auto}
+#confinedView .cardform{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px}
+body.dark #confinedView .cardform{background:rgba(30,41,59,.6);border-color:#334155}
+#confinedView .lbl{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:5px}
+body.dark #confinedView .lbl{color:#e2e8f0}
+#confinedView .gas-tbl{table-layout:fixed;width:100%;border-collapse:collapse;margin-top:6px}
+#confinedView .gas-tbl th,
+  #confinedView .gas-tbl td{border:1px solid #cbd5e1;padding:4px 2px;font-size:9px;text-align:center;vertical-align:middle}
+#confinedView .gas-tbl th,
+  body.dark #confinedView .gas-tbl td{border-color:#334155}
+#confinedView .gas-tbl th{background:#f3e8ff;font-weight:700;color:#6d28d9}
+body.dark #confinedView .gas-tbl th{background:#3b0764;color:#d8b4fe}
+#confinedView .gas-tbl input{width:100%;border:none;text-align:center;font-size:9px;background:transparent;color:inherit}
+#confinedView .gas-tbl input:focus{outline:none}
+#confinedView .btn-add{display:block;width:100%;text-align:center;padding:9px;border:1px dashed #7c3aed;border-radius:10px;background:transparent;color:#7c3aed;font-size:12px;font-weight:700;margin-top:8px}
+#confinedView .btn-del{color:#dc2626;font-size:10px;background:none;border:none;cursor:pointer}
+#confinedView .submit-btn{position:static;width:100%;display:block;margin:14px 0 4px;background:linear-gradient(135deg,#0d9488,#2dd4bf);color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800}
+#confinedView .submit-btn:disabled{opacity:.5}
+#confinedView .note{font-size:11px;color:#64748b;line-height:1.8;margin:8px 2px 0}
+body.dark #confinedView .note{color:#94a3b8}
+#confinedView .form-err{display:none;background:#fee2e2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.7}
+body.dark #confinedView .form-err{background:rgba(127,29,29,.3);border-color:#7f1d1d;color:#fca5a5}
+
+</style>
+
+<div class="fhero">
+  <a class="fback" href="javascript:void(0)" onclick="hideConfinedView(event)"><i class="ri-arrow-left-line"></i> 返回</a>
+  <div class="ftitle"><i class="ri-windy-fill"></i> 有限空间作业</div>
+  <div class="fsub">申请人 {{ disp }} · {{ dept }} · 三张表全部填完才可提交</div>
+</div>
+<div class="progress">
+  <div class="prog-item cur" id="c_pi0"><div class="prog-dot">1</div><span>审批表</span></div>
+  <div class="prog-bar" id="c_pb0"></div>
+  <div class="prog-item" id="c_pi1"><div class="prog-dot">2</div><span>作业票</span></div>
+  <div class="prog-bar" id="c_pb1"></div>
+  <div class="prog-item" id="c_pi2"><div class="prog-dot">3</div><span>气体检测</span></div>
+</div>
+<div class="wrap">
+<form id="c_fc">
+<div class="form-err" id="c_err"></div>
+
+<!-- ============ 表1 作业审批表 ============ -->
+<div class="seccard sec-appr" id="c_sec_appr">
+  <div class="sec-head"><i style="background:#0369a1" class="ri-clipboard-line"></i> ① 有限空间作业审批表 <span class="cnt">报批</span></div>
+  <div class="scroll">
+  <table class="ptbl" style="table-layout:fixed">
+    <colgroup><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%"></colgroup>
+    <tr><td colspan="6" class="sect">有 限 空 间 作 业 审 批 表</td></tr>
+    <tr class="tb-row1">
+      <td class="lb">申请科室<span class="req">*</span></td>
+      <td class="vl"><input class="in auto" name="a_apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+      <td class="lb">作业编号<span class="req">*</span></td>
+      <td class="vl"><input class="in" name="a_work_no" placeholder="可留空自动生成"></td>
+      <td class="lb">工程编号</td>
+      <td class="vl"><input class="in" name="a_project_no" placeholder="工程编号"></td>
+    </tr>
+    <tr>
+      <td class="lb">作业地点<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_work_place" placeholder="如：塔山水池"></td>
+      <td class="lb">作业名称<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_work_name" placeholder="如：塔山水池清洗"></td>
+    </tr>
+    <tr>
+      <td class="lb">作业内容<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_work_content" placeholder="如：清洗消毒"></td>
+      <td class="lb">作业单位<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_work_unit" placeholder="劳务公司全称"></td>
+    </tr>
+    <tr>
+      <td class="lb">涉及发包<span class="req">*</span></td>
+      <td class="vl" style="text-align:center">
+        <label class="cb-label"><input type="radio" name="a_involved" value="是">是</label>
+        <label class="cb-label"><input type="radio" name="a_involved" value="否">否</label>
+      </td>
+      <td class="lb">发包单位</td>
+      <td colspan="3" class="vl"><input class="in" name="a_contract_unit" placeholder="发包单位全称"></td>
+    </tr>
+    <tr>
+      <td class="lb">申请时间<span class="req">*</span></td>
+      <td colspan="2" class="vl"><span class="dt-wrap" style="width:100%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="a_apply_time"><span class="dt-hint">点击选择时间</span></span></td>
+      <td class="lb">现场负责人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_site_leader" placeholder="劳务领工"></td>
+    </tr>
+    <tr>
+      <td class="lb">监护人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_guard" placeholder="劳务领工+施工管理人员"></td>
+      <td class="lb">作业人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_operator" value="{{ disp }}" placeholder="劳务人员（55周岁以下）"></td>
+    </tr>
+    <tr>
+      <td class="lb">安全交底人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_discloser" value="{{ disp }}" placeholder="施工管理人员"></td>
+      <td class="lb">接受交底人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_discloser_to" placeholder="劳务人员（55周岁以下）"></td>
+    </tr>
+    <tr>
+      <td class="lb">作业时间<span class="req">*</span></td>
+      <td colspan="5" class="vl">
+        <span style="font-size:10px">自</span>
+        <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="a_start_time"><span class="dt-hint">点击选择时间</span></span>
+        <span style="font-size:10px">至</span>
+        <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="a_end_time"><span class="dt-hint">点击选择时间</span></span>
+        <span style="font-size:10px">止</span>
+      </td>
+    </tr>
+    <tr><td colspan="6" class="sect">作 业 现 场 情 况 说 明</td></tr>
+    <tr>
+      <td class="lb">有限空间结构<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_structure" placeholder="如 3m*2m*2m"></td>
+      <td class="lb">性质<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_nature" placeholder="如:现场存在窒息/中毒/其他"></td>
+    </tr>
+    <tr>
+      <td class="lb">检查井(座)<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_well" placeholder="如 1"></td>
+      <td class="lb">现场环境<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="a_site_env" placeholder="如:潜水/动火/高处/临时用电等"></td>
+    </tr>
+    <tr><td colspan="6" class="sect">安 全 防 护 措 施</td></tr>
+    <tr>
+      <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全防护措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+    </tr>
+    {% for m in appr_measures %}
+    <tr class="meas-row">
+      <td class="vl">{{ loop.index }}</td>
+      <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+      <td class="vl mk-cell">
+        {% if loop.index==11 %}
+          <input class="in" name="a_other_measures" placeholder="无" style="width:100%">
+        {% else %}
+          <span class="mk" data-st="">√或×</span>
+          <input type="hidden" name="a_m_{{ loop.index }}" value="">
+        {% endif %}
+      </td>
+      {% if loop.index==1 %}<td class="vl auto" rowspan="11" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+    </tr>
+    {% endfor %}
+    <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+    <tr><td class="lb">科室负责人意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室负责人审批</span></td></tr>
+    <tr><td class="lb">安全部意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td></tr>
+    <tr><td class="lb">安全总监意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安全总监审批</span></td></tr>
+    <tr><td class="lb">分管领导意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待分管领导审批</span></td></tr>
+  </table>
+  </div>
+</div>
+
+<!-- ============ 表2 安全作业票 ============ -->
+<div class="seccard sec-tick" id="c_div_tick">
+  <div class="sec-head"><i style="background:#0d9488" class="ri-file-shield-2-line"></i> ② 有限空间安全作业票 <span class="cnt">作业执行</span></div>
+  <div class="scroll">
+  <table class="ptbl" style="table-layout:fixed">
+    <colgroup><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:19%"><col style="width:14%"><col style="width:20%"></colgroup>
+    <tr><td colspan="6" class="sect">有 限 空 间 安 全 作 业 票</td></tr>
+    <tr>
+      <td class="lb">申请科室<span class="req">*</span></td>
+      <td class="vl"><input class="in auto" name="t_apply_dept" value="{{ dept }}" placeholder="自动填写"></td>
+      <td class="lb">申请人<span class="req">*</span></td>
+      <td class="vl"><input class="in auto" name="t_applicant" value="{{ disp }}" placeholder="自动填写"></td>
+      <td class="lb">作业编号<span class="req">*</span></td>
+      <td class="vl"><input class="in" name="t_work_no" placeholder="自动沿用"></td>
+    </tr>
+    <tr>
+      <td class="lb">有限空间地点<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_place" placeholder="如：塔山水池"></td>
+      <td class="lb">有限空间名称<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_name" placeholder="如：塔山水池清洗"></td>
+    </tr>
+    <tr>
+      <td class="lb">作业内容<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_work_content" placeholder="如：清洗消毒"></td>
+      <td class="lb">作业单位<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_work_unit" placeholder="劳务公司全称"></td>
+    </tr>
+    <tr>
+      <td class="lb">作业时间<span class="req">*</span></td>
+      <td colspan="5" class="vl">
+        <span style="font-size:10px">自</span>
+        <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="t_start_time"><span class="dt-hint">点击选择时间</span></span>
+        <span style="font-size:10px">至</span>
+        <span class="dt-wrap" style="width:38%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="t_end_time"><span class="dt-hint">点击选择时间</span></span>
+        <span style="font-size:10px">止</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="lb">作业分析时间<span class="req">*</span></td>
+      <td colspan="2" class="vl"><span class="dt-wrap" style="width:100%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="t_analysis_time"><span class="dt-hint">点击选择时间</span></span></td>
+      <td class="lb">作业负责人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_leader" placeholder="劳务领工"></td>
+    </tr>
+    <tr>
+      <td class="lb">监护人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_guard" placeholder="领工+施工员"></td>
+      <td class="lb">作业人<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_operator" value="{{ disp }}" placeholder="劳务人员（55周岁以下）"></td>
+    </tr>
+    <tr>
+      <td class="lb">关联特殊作业<span class="req">*</span></td>
+      <td colspan="2" class="vl"><input class="in" name="t_related_ticket" placeholder="动火/高处等"></td>
+      <td class="lb">工程编号</td>
+      <td colspan="2" class="vl"><input class="in" name="t_project_no" placeholder="工程编号"></td>
+    </tr>
+    <tr><td colspan="6" class="sect">主 要 危 险 因 素 分 析</td></tr>
+    <tr>
+      <td class="lb">危险因素<span class="req">*</span></td>
+      <td colspan="5" class="vl" style="text-align:left">
+        {% for h in hazards %}
+        <label class="cb-label"><input type="checkbox" name="t_hazard" value="{{ h }}">{{ h }}</label>
+        {% endfor %}
+      </td>
+    </tr>
+    <tr><td colspan="6" class="sect">安 全 措 施</td></tr>
+    <tr>
+      <th class="lb" style="width:8%">序号</th><th class="lb" colspan="3">安全措施</th><th class="lb" style="width:16%">是否涉及<span class="req">*</span></th><th class="lb" style="width:14%">确认人<span class="req">*</span></th>
+    </tr>
+    {% for m in tick_measures %}
+    <tr class="meas-row">
+      <td class="vl">{{ loop.index }}</td>
+      <td class="vl" colspan="3" style="text-align:left">{{ m }}</td>
+      <td class="vl mk-cell">
+        {% if loop.index == 11 %}
+          <input class="in" name="t_other_measures" placeholder="无" style="width:100%">
+        {% else %}
+          <span class="mk" data-st="">√或×</span>
+          <input type="hidden" name="t_m_{{ loop.index }}" value="">
+        {% endif %}
+      </td>
+      {% if loop.index==1 %}<td class="vl auto" rowspan="11" style="vertical-align:middle;text-align:center">{{ disp }}</td>{% endif %}
+    </tr>
+    {% endfor %}
+    <tr>
+      <td class="lb">安全交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="t_discloser" value="{{ disp }}" placeholder="施工管理人员"></td>
+      <td class="lb">接受交底人<span class="req">*</span></td><td class="vl" colspan="2"><input class="in" name="t_discloser_to" placeholder="作业人员（55周岁以下）"></td>
+    </tr>
+    <tr><td colspan="6" class="sect">审 批 意 见</td></tr>
+    <tr><td class="lb">科室负责人意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待科室负责人审批</span></td></tr>
+    <tr><td class="lb">安全部意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安监科审批</span></td></tr>
+    <tr><td class="lb">安全总监意见</td><td colspan="5" class="vl" style="padding:0"><span class="aprv-block pending"><i class="ic ri-time-line"></i> 待安全总监审批</span></td></tr>
+  </table>
+  </div>
+</div>
+
+<!-- ============ 表3 气体检测记录表 ============ -->
+<div class="seccard sec-gas" id="c_div_gas">
+  <div class="sec-head"><i style="background:#7c3aed" class="ri-flask-line"></i> ③ 有限空间作业气体检测记录表 <span class="cnt">实时检测</span></div>
+  <div class="cardform">
+    <div class="lbl">作业编号 <span class="req">*</span></div>
+    <input class="in" name="g_work_no" placeholder="留空自动沿用">
+  </div>
+  <div class="cardform">
+    <div class="lbl">作业地点 <span class="req">*</span></div>
+    <input class="in" name="g_work_place" placeholder="如：塔山水池">
+  </div>
+  <div class="cardform">
+    <div class="lbl">检测人签字 <span class="req">*</span></div>
+    <input class="in" name="g_detector" value="{{ disp }}" placeholder="监护人员">
+  </div>
+  <div class="cardform">
+    <div class="lbl">检测时间 <span class="req">*</span></div>
+    <span class="dt-wrap" style="width:100%"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="g_work_time"><span class="dt-hint">点击选择时间</span></span>
+  </div>
+  <div class="cardform">
+    <div class="lbl">气体检测记录（检测数值）</div>
+    <div style="overflow-x:auto">
+      <table class="gas-tbl" id="c_gtbl">
+        <thead>
+          <tr>
+            <th style="width:14%">检测时间</th>
+            <th style="width:11%">部位<br>上/中/下</th>
+            <th>硫化氢H2S<br>≤10mg/m3</th>
+            <th>一氧化碳CO<br>≤30mg/m³</th>
+            <th>可燃气体<br>≤爆炸下限10%</th>
+            <th>氧气O2<br>19.5%-23.5%</th>
+            <th style="width:10%">判定<br>合格/否</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="c_gtbody">
+          <tr>
+            <td><input name="g_t_time" placeholder="9:00"></td>
+            <td><input name="g_t_pos" placeholder="上"></td>
+            <td><input name="g_t_h2s" placeholder="0"></td>
+            <td><input name="g_t_co" placeholder="0"></td>
+            <td><input name="g_t_comb" placeholder="0"></td>
+            <td><input name="g_t_o2" placeholder="20.9%"></td>
+            <td><input name="g_t_judge" placeholder="√/×"></td>
+            <td><button type="button" class="btn-del" onclick="c_delRow(this)"><i class="ri-delete-bin-line"></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="btn-add" onclick="c_addRow()"><i class="ri-add-line"></i> 添加一行检测</button>
+  </div>
+  <div class="note"><b>注意事项：</b>作业前30分钟内分析；作业中15min记录1次；中断超60min重新检测。</div>
+</div>
+
+<button type="submit" class="submit-btn" id="c_btn" disabled><i class="ri-send-plane-fill"></i> 三表全部填完，提交审批</button>
+<div class="note">三张表<b>全部必填项填完</b>才能提交 · 审批表走 科室负责人→安全部负责人→李四→分管领导；作业票走 科室负责人→安全部负责人→李四；气体检测同步保存</div>
+</form>
+</div>
+
+</div>
+<script>
+
+var f=document.getElementById('c_fc')||document.querySelector('form');
+var btn=document.getElementById('c_btn');
+function c_v(n){ var e=f.querySelector('[name="'+n+'"]'); return e?e.value.trim():''; }
+function c_dtVal(n){ var e=f.querySelector('[name="'+n+'"]'); return e?!!e.value:false; }
+function c_mkDone(prefix){
+  // 校验 1-10 条措施 hidden 值非空
+  for(var i=1;i<=10;i++){ var h=f.querySelector('[name="'+prefix+'m_'+i+'"]'); if(!h||h.value==='') return false; }
+  return true;
+}
+function c_apprValid(){
+  if(!c_v('a_apply_dept'))return false;
+  if(!c_v('a_work_place'))return false;
+  if(!c_v('a_work_name'))return false;
+  if(!c_v('a_work_content'))return false;
+  if(!c_v('a_work_unit'))return false;
+  if(!f.querySelector('input[name="a_involved"]:checked'))return false;
+  if(!c_dtVal('a_apply_time'))return false;
+  if(!c_dtVal('a_start_time'))return false;
+  if(!c_dtVal('a_end_time'))return false;
+  if(!c_v('a_site_leader'))return false;
+  if(!c_v('a_guard'))return false;
+  if(!c_v('a_structure'))return false;
+  if(!c_v('a_nature'))return false;
+  if(!c_v('a_well'))return false;
+  if(!c_v('a_site_env'))return false;
+  if(!c_mkDone('a_'))return false;
+  return true;
+}
+function c_tickValid(){
+  if(!c_v('t_apply_dept'))return false;
+  if(!c_v('t_place'))return false;
+  if(!c_v('t_name'))return false;
+  if(!c_v('t_work_content'))return false;
+  if(!c_v('t_work_unit'))return false;
+  if(!c_dtVal('t_start_time'))return false;
+  if(!c_dtVal('t_end_time'))return false;
+  if(!c_dtVal('t_analysis_time'))return false;
+  if(!c_v('t_leader'))return false;
+  if(!c_v('t_guard'))return false;
+  if(!f.querySelector('input[name="t_hazard"]:checked'))return false;
+  if(!c_mkDone('t_'))return false;
+  if(!c_v('t_discloser'))return false;
+  if(!c_v('t_discloser_to'))return false;
+  return true;
+}
+function c_gasValid(){
+  // 作业编号可留空自动生成，不强制；必填=作业地点+检测时间
+  if(!c_v('g_work_place')&&!c_v('a_work_place'))return false;
+  if(!c_dtVal('g_work_time'))return false;
+  return true;
+}
+function c_updateBtn(){
+  var a=c_apprValid(), t=c_tickValid(), g=c_gasValid();
+  btn.disabled=!(a&&t&&g);
+  // 进度条
+  c_setProg(0,a); c_setProg(1,t); c_setProg(2,g);
+}
+function c_setProg(i,done){
+  var it=document.getElementById('pi'+i); if(!it)return;
+  it.classList.toggle('done',done);
+  it.classList.remove('cur');
+  var b=document.getElementById('pb'+(i-1)); if(b)b.classList.toggle('fill',done);
+}
+function c_showErr(msg){
+  var e=document.getElementById('c_err');
+  e.style.display='block'; e.textContent=msg;
+  e.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function c_hideErr(){ document.getElementById('c_err').style.display='none'; }
+/* 共享字段联动 */
+(function(){
+  var pairs=[
+    ['a_work_place','t_place'],['a_work_place','g_work_place'],
+    ['a_work_name','t_name'],['a_work_content','t_work_content'],
+    ['a_work_unit','t_work_unit'],['a_guard','t_guard'],
+    ['a_operator','t_operator'],['a_discloser','t_discloser'],
+    ['a_discloser_to','t_discloser_to'],['a_apply_dept','t_apply_dept'],
+    ['a_project_no','t_project_no'],['a_work_no','t_work_no'],
+    ['a_work_no','g_work_no'],['a_start_time','t_start_time'],
+    ['a_end_time','t_end_time'],
+  ];
+  pairs.forEach(function(p){
+    var s=f.querySelector('[name="'+p[0]+'"]'); var d=f.querySelector('[name="'+p[1]+'"]');
+    if(!s||!d)return;
+    s.addEventListener('input',function(){ d.value=s.value; if(d.type==='datetime-local'){var w=d.closest('.dt-wrap'); if(w)w.classList.toggle('has-val',!!d.value);} c_updateBtn(); });
+    s.addEventListener('change',function(){ d.value=s.value; if(d.type==='datetime-local'){var w=d.closest('.dt-wrap'); if(w)w.classList.toggle('has-val',!!d.value);} c_updateBtn(); });
+  });
+})();
+/* 措施三态 */
+f.querySelectorAll('.mk').forEach(function(el){
+  el.addEventListener('click',function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){st='1';el.textContent='√';el.classList.add('ok');el.classList.remove('no');}
+    else if(st==='1'){st='0';el.textContent='×';el.classList.add('no');el.classList.remove('ok');}
+    else{st='';el.textContent='';el.classList.remove('ok','no');}
+    el.setAttribute('data-st',st);
+    if(hid)hid.value=st;
+    c_updateBtn();
+  });
+});
+/* datetime 点击显示 */
+f.querySelectorAll('.dt-wrap').forEach(function(w){
+  var inp=w.querySelector('input[type=datetime-local]');
+  if(!inp)return;
+  w.addEventListener('click',function(){inp.showPicker?inp.showPicker():inp.focus();});
+  inp.addEventListener('change',function(){w.classList.toggle('has-val',!!inp.value);c_updateBtn();});
+  inp.addEventListener('input',function(){w.classList.toggle('has-val',!!inp.value);c_updateBtn();});
+});
+/* 气体加行/删行 */
+function c_addRow(){
+  var tb=document.getElementById('c_gtbody');
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td><input name="g_t_time" placeholder="9:00"></td><td><input name="g_t_pos" placeholder="上"></td><td><input name="g_t_h2s" placeholder="0"></td><td><input name="g_t_co" placeholder="0"></td><td><input name="g_t_comb" placeholder="0"></td><td><input name="g_t_o2" placeholder="20.9%"></td><td><input name="g_t_judge" placeholder="√/×"></td><td><button type="button" class="btn-del" onclick="c_delRow(this)"><i class="ri-delete-bin-line"></i></button></td>';
+  tb.appendChild(tr);
+}
+function c_delRow(b){var tb=document.getElementById('c_gtbody');if(tb.rows.length<=1){alert('至少保留一行');return;}b.closest('tr').remove();}
+/* 提交 */
+f.addEventListener('submit',function(e){
+  e.preventDefault();
+  c_hideErr();
+  var a=c_apprValid(),t=c_tickValid(),g=c_gasValid();
+  var missing=[];
+  if(!a)missing.push('① 审批表必填项未填完（含10条安全防护措施）');
+  if(!t)missing.push('② 作业票必填项未填（含危险因素、10条安全措施）');
+  if(!g)missing.push('③ 气体检测记录表必填项未填（作业地点、检测时间）');
+  if(missing.length){ c_showErr('还有必填项未填：'+missing.join('；')); return; }
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(f);
+  var hz=[]; f.querySelectorAll('input[name="t_hazard"]:checked').forEach(function(c){hz.push(c.value);}); fd.set('t_hazard',hz.join('、'));
+  fd.set('work_no', c_v('a_work_no')||c_v('t_work_no')||c_v('g_work_no'));
+  fetch('/confined/create',{method:'POST',body:fd,credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/confined/appr/'+j.appr_id; }
+      else{ alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='三表全部填写完，提交审批'; }
+    });
+});
+/* 实时校验 */
+f.addEventListener('input',c_updateBtn);
+f.addEventListener('change',c_updateBtn);
+c_updateBtn();
+
+</script>
+<div class="tab-bar">
+  <a href="/"><i class="ri-home-5-line" style="font-size:20px;display:block"></i>首页</a>
+  <a href="/hotwork" class="on"><i class="ri-file-shield-2-line" style="font-size:20px;display:block"></i>作业票</a>
+  <a href="/my"><i class="ri-user-3-line" style="font-size:20px;display:block"></i>我的</a>
+  <a id="tabBack" href="javascript:void(0)" onclick="backFromView(event)" style="display:none"><i class="ri-arrow-go-back-line" style="font-size:20px;display:block"></i>返回列表</a>
+</div>
+<script>
+/* SPA式tab切换：不整页刷新，只fetch新内容替换#content */
+var _curTab='{{ tab }}';
+/* ===== tab栏 返回列表 图标 ===== */
+function tabBackShow(){
+  var b=document.getElementById('tabBack');
+  if(b){ b.style.display='flex'; b.style.flex='1'; }
+}
+function tabBackHide(){
+  var b=document.getElementById('tabBack');
+  if(b) b.style.display='none';
+}
+function backFromView(e){
+  if(e) e.preventDefault();
+  // 找到当前可见的表单视图，全部隐藏并恢复列表
+  var views=['newView','elecView','digView','highView','liftView','confinedView'];
+  var any=false;
+  views.forEach(function(id){
+    var v=document.getElementById(id);
+    if(v && v.style.display==='block'){ v.style.display='none'; any=true; }
+  });
+  document.getElementById('content').style.display='block';
+  document.getElementById('seg').style.display='flex';
+  document.querySelector('.hero').style.display='block';
+  window.scrollTo(0,0);
+  tabBackHide();
+}
+/* ===== 有限空间 内嵌 div（照动火/用电 #elecView，根治 X5 整页跳白屏） ===== */
+function showConfinedView(e){
+  if(e) e.preventDefault(); hxTopPush();
+  var v=document.getElementById('confinedView');
+  if(v) v.style.display='block';
+  document.getElementById('content').style.display='none';
+  document.getElementById('seg').style.display='none';
+  document.querySelector('.hero').style.display='none';
+  window.scrollTo(0,0);
+  tabBackShow();
+}
+function hideConfinedView(){
+  var v=document.getElementById('confinedView');
+  if(v) v.style.display='none';
+  document.getElementById('content').style.display='block';
+  document.getElementById('seg').style.display='flex';
+  document.querySelector('.hero').style.display='block';
+  window.scrollTo(0,0);
+  tabBackHide();
+}
+/* ===== 新建表单 SPA 视图切换（不导航，根治 iframe 内跳转闪白） ===== */
+function showNewView(e){
+  if(e) e.preventDefault(); hxTopPush();
+  document.getElementById('newView').style.display='block';
+  document.getElementById('content').style.display='none';
+  document.getElementById('seg').style.display='none';
+  document.querySelector('.hero').style.display='none';
+  window.scrollTo(0,0);
+  tabBackShow();
+}
+function hideNewView(e){
+  if(e) e.preventDefault();
+  document.getElementById('newView').style.display='none';
+  document.getElementById('content').style.display='block';
+  document.getElementById('seg').style.display='flex';
+  document.querySelector('.hero').style.display='block';
+  window.scrollTo(0,0);
+  tabBackHide();
+}
+/* ===== 电票新建表单 SPA 视图切换（照动火 #newView） ===== */
+function showElecView(e){
+  if(e) e.preventDefault();
+  document.getElementById('elecView').style.display='block';
+  document.getElementById('content').style.display='none';
+  document.getElementById('seg').style.display='none';
+  document.querySelector('.hero').style.display='none';
+  window.scrollTo(0,0);
+  tabBackShow();
+}
+function hideElecView(e){
+  if(e) e.preventDefault();
+  document.getElementById('elecView').style.display='none';
+  document.getElementById('content').style.display='block';
+  document.getElementById('seg').style.display='flex';
+  document.querySelector('.hero').style.display='block';
+  window.scrollTo(0,0);
+  tabBackHide();
+}
+/* ===== 电票：是否涉及：单击√ 再击× 三态切换 ===== */
+document.querySelectorAll('#elecView .mk').forEach(function(el){
+  el.addEventListener('click', function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){ st='1'; el.textContent='√'; el.classList.add('ok'); el.classList.remove('no'); }
+    else if(st==='1'){ st='0'; el.textContent='×'; el.classList.add('no'); el.classList.remove('ok'); }
+    else { st=''; el.textContent='√或×'; el.classList.remove('ok','no'); }
+    el.setAttribute('data-st',st);
+    if(hid) hid.value=st;
+  });
+});
+function isElecValid(){
+  var f=document.getElementById('fe');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('applicant')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  if(!v('work_place')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('power_point')) return false;
+  if(!v('work_type')) return false;
+  if(!v('equip_power')) return false;
+  if(!v('power_guard')) return false;
+  if(!v('operator')) return false;
+  if(!v('cert_no')) return false;
+  if(!v('hazard')) return false;
+  if(!v('related_ticket')) return false;
+  // measures 1-11 must be chosen
+  for(var i=1;i<=11;i++){ var h=f.querySelector('[name="m_'+i+'"]'); if(!h || h.value==='') return false; }
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  return true;
+}
+function updateElecBtn(){
+  var b=document.getElementById('btn_elec');
+  if(b) b.disabled=!isElecValid();
+}
+function bindElecLive(){
+  var f=document.getElementById('fe');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateElecBtn);
+    el.addEventListener('change', updateElecBtn);
+    if(el.type==='datetime-local'){ el.addEventListener('change', function(){ var w=el.closest('.dt-wrap'); if(w) w.classList.toggle('has-val', !!el.value); }); }
+  });
+  document.querySelectorAll('#elecView .mk').forEach(function(mk){
+    mk.addEventListener('click', function(){ setTimeout(updateElecBtn, 0); });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindElecLive(); updateElecBtn(); });
+var _fe=document.getElementById('fe');
+if(_fe){_fe.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!isElecValid()){ alert('请填完所有必填项（红色*）再提交！'); updateElecBtn(); return; }
+  var btn=document.getElementById('btn_elec');
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(_fe);
+  if(!fd.get('project_no')){fd.set('project_no', fd.get('ticket_no')||'');}
+  fetch('/elec/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/elec/'+j.id; }
+      else { alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='提交审批'; }
+    });
+});}
+/* ===== 动土票新建表单 SPA 视图切换 ===== */
+function showDigView(e){
+  if(e) e.preventDefault();
+  document.getElementById('digView').style.display='block';
+  document.getElementById('content').style.display='none';
+  document.getElementById('seg').style.display='none';
+  document.querySelector('.hero').style.display='none';
+  window.scrollTo(0,0);
+  tabBackShow();
+}
+function hideDigView(e){
+  if(e) e.preventDefault();
+  document.getElementById('digView').style.display='none';
+  document.getElementById('content').style.display='block';
+  document.getElementById('seg').style.display='flex';
+  document.querySelector('.hero').style.display='block';
+  window.scrollTo(0,0);
+  tabBackHide();
+}
+/* ===== 动土票：是否涉及：单击√ 再击× 三态切换 ===== */
+document.querySelectorAll('#digView .mk').forEach(function(el){
+  el.addEventListener('click', function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){ st='1'; el.textContent='√'; el.classList.add('ok'); el.classList.remove('no'); }
+    else if(st==='1'){ st='0'; el.textContent='×'; el.classList.add('no'); el.classList.remove('ok'); }
+    else { st=''; el.textContent='√或×'; el.classList.remove('ok','no'); }
+    el.setAttribute('data-st',st);
+    if(hid) hid.value=st;
+  });
+});
+function isDigValid(){
+  var f=document.getElementById('fdg');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('eng_dept')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('work_place')) return false;
+  if(!v('work_content')) return false;
+  if(!v('dig_range')) return false;
+  if(!v('risk')) return false;
+  if(!v('related_ticket')) return false;
+  if(!v('leader')) return false;
+  if(!v('guard')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  for(var i=1;i<=9;i++){ var h=f.querySelector('[name="m_'+i+'"]'); if(!h || h.value==='') return false; }
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  if(!v('worker')) return false;
+  return true;
+}
+function updateDigBtn(){
+  var b=document.getElementById('btn_dig');
+  if(b) b.disabled=!isDigValid();
+}
+function bindDigLive(){
+  var f=document.getElementById('fdg');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateDigBtn);
+    el.addEventListener('change', updateDigBtn);
+    if(el.type==='datetime-local'){ el.addEventListener('change', function(){ var w=el.closest('.dt-wrap'); if(w) w.classList.toggle('has-val', !!el.value); }); }
+  });
+  document.querySelectorAll('#digView .mk').forEach(function(mk){
+    mk.addEventListener('click', function(){ setTimeout(updateDigBtn, 0); });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindDigLive(); updateDigBtn(); });
+var _fdg=document.getElementById('fdg');
+if(_fdg){_fdg.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!isDigValid()){ alert('请填完所有必填项（红色*）再提交！'); updateDigBtn(); return; }
+  var btn=document.getElementById('btn_dig');
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(_fdg);
+  fetch('/d/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/d/'+j.id; }
+      else { alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='提交审批'; }
+    });
+});}
+/* ===== 高处票：是否涉及：单击√ 再击× 三态切换 ===== */
+document.querySelectorAll('#highView .mk').forEach(function(el){
+  el.addEventListener('click', function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){ st='1'; el.textContent='√'; el.classList.add('ok'); el.classList.remove('no'); }
+    else if(st==='1'){ st='0'; el.textContent='×'; el.classList.add('no'); el.classList.remove('ok'); }
+    else { st=''; el.textContent='√或×'; el.classList.remove('ok','no'); }
+    el.setAttribute('data-st',st);
+    if(hid) hid.value=st;
+  });
+});
+function isHighValid(){
+  var f=document.getElementById('fhg');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('applicant')) return false;
+  if(!v('eng_dept')) return false;
+  if(!v('work_place')) return false;
+  if(!v('work_content')) return false;
+  if(!v('work_height')) return false;
+  if(!f.querySelector('input[name="level"]:checked')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('guard')) return false;
+  if(!v('operator')) return false;
+  if(!v('cert_no')) return false;
+  if(!v('related_ticket')) return false;
+  if(!v('hazard')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  for(var i=1;i<=13;i++){ var h=f.querySelector('[name="m_'+i+'"]'); if(!h || h.value==='') return false; }
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  return true;
+}
+function updateHighBtn(){
+  var b=document.getElementById('btn_high');
+  if(b) b.disabled=!isHighValid();
+}
+function bindHighLive(){
+  var f=document.getElementById('fhg');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateHighBtn);
+    el.addEventListener('change', updateHighBtn);
+    if(el.type==='datetime-local'){ el.addEventListener('change', function(){ var w=el.closest('.dt-wrap'); if(w) w.classList.toggle('has-val', !!el.value); }); }
+  });
+  document.querySelectorAll('#highView .mk').forEach(function(mk){
+    mk.addEventListener('click', function(){ setTimeout(updateHighBtn, 0); });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindHighLive(); updateHighBtn(); });
+var _fhg=document.getElementById('fhg');
+if(_fhg){_fhg.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!isHighValid()){ alert('请填完所有必填项（红色*）再提交！'); updateHighBtn(); return; }
+  var btn=document.getElementById('btn_high');
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(_fhg);
+  fetch('/high/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/high/'+j.id; }
+      else { alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='提交审批'; }
+    });
+});}
+/* ===== 吊装票：是否涉及：单击√ 再击× 三态切换 ===== */
+document.querySelectorAll('#liftView .mk').forEach(function(el){
+  el.addEventListener('click', function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){ st='1'; el.textContent='√'; el.classList.add('ok'); el.classList.remove('no'); }
+    else if(st==='1'){ st='0'; el.textContent='×'; el.classList.add('no'); el.classList.remove('ok'); }
+    else { st=''; el.textContent='√或×'; el.classList.remove('ok','no'); }
+    el.setAttribute('data-st',st);
+    if(hid) hid.value=st;
+  });
+});
+function isLiftValid(){
+  var f=document.getElementById('flift');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('apply_dept')) return false;
+  if(!v('applicant')) return false;
+  if(!v('eng_dept')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('work_place')) return false;
+  if(!v('lifting_tool')) return false;
+  if(!v('lifting_content')) return false;
+  if(!v('operator')) return false;
+  if(!v('rigger')) return false;
+  if(!v('guard')) return false;
+  if(!v('commander')) return false;
+  if(!f.querySelector('input[name="level"]:checked')) return false;
+  if(!v('hazard')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  for(var i=1;i<=15;i++){ var h=f.querySelector('[name="m_'+i+'"]'); if(!h || h.value==='') return false; }
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  return true;
+}
+function updateLiftBtn(){
+  var b=document.getElementById('btn_lift');
+  if(b) b.disabled=!isLiftValid();
+}
+function bindLiftLive(){
+  var f=document.getElementById('flift');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateLiftBtn);
+    el.addEventListener('change', updateLiftBtn);
+    if(el.type==='datetime-local'){ el.addEventListener('change', function(){ var w=el.closest('.dt-wrap'); if(w) w.classList.toggle('has-val', !!el.value); }); }
+  });
+  document.querySelectorAll('#liftView .mk').forEach(function(mk){
+    mk.addEventListener('click', function(){ setTimeout(updateLiftBtn, 0); });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindLiftLive(); updateLiftBtn(); });
+var _flift=document.getElementById('flift');
+if(_flift){_flift.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!isLiftValid()){ alert('请填完所有必填项（红色*）再提交！'); updateLiftBtn(); return; }
+  var btn=document.getElementById('btn_lift');
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(_flift);
+  fetch('/lift/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/lift/'+j.id; }
+      else { alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='提交审批'; }
+    });
+});}
+/* ===== 是否涉及：单击√ 再击× 三态切换 ===== */
+document.querySelectorAll('#newView .mk').forEach(function(el){
+  el.addEventListener('click', function(){
+    var st=el.getAttribute('data-st')||'';
+    var hid=el.closest('td').querySelector('input[type=hidden]');
+    if(st===''){ st='1'; el.textContent='√'; el.classList.add('ok'); el.classList.remove('no'); }
+    else if(st==='1'){ st='0'; el.textContent='×'; el.classList.add('no'); el.classList.remove('ok'); }
+    else { st=''; el.textContent='√或×'; el.classList.remove('ok','no'); }
+    el.setAttribute('data-st',st);
+    if(hid) hid.value=st;
+  });
+});
+
+function isHotworkValid(){
+  var f=document.getElementById('f');
+  if(!f) return false;
+  function v(n){ var e=f.querySelector('[name="'+n+'"]'); return e? e.value.trim():''; }
+  if(!v('eng_dept')) return false;
+  if(!v('worker')) return false;
+  if(!v('ticket_no')) return false;
+  if(!f.querySelector('input[name="level"]:checked')) return false;
+  if(!f.querySelector('input[name="method"]:checked')) return false;
+  if(!v('start_time')) return false;
+  if(!v('end_time')) return false;
+  if(!v('work_unit')) return false;
+  if(!v('cert_no')) return false;
+  if(!v('site_leader')) return false;
+  if(!v('fire_watcher')) return false;
+  if(!v('analysis_time')) return false;
+  if(!v('analysis_place')) return false;
+  if(!v('analysis_data')) return false;
+  if(!v('analyst')) return false;
+  if(!v('related_ticket')) return false;
+  if(!v('hazard')) return false;
+  // measures 1-10 must be chosen (hidden m_i != '')
+  for(var i=1;i<=10;i++){ var h=f.querySelector('[name="m_'+i+'"]'); if(!h || h.value==='') return false; }
+  if(!v('discloser')) return false;
+  if(!v('discloser_to')) return false;
+  return true;
+}
+function updateHotworkBtn(){
+  var b=document.getElementById('btn');
+  if(b) b.disabled=!isHotworkValid();
+}
+function syncDtHint(el){
+  var wrap=el.closest('.dt-wrap'); if(!wrap) return;
+  wrap.classList.toggle('has-val', !!el.value);
+}
+function bindHotworkLive(){
+  var f=document.getElementById('f');
+  if(!f) return;
+  f.querySelectorAll('input,select,textarea').forEach(function(el){
+    el.addEventListener('input', updateHotworkBtn);
+    el.addEventListener('change', updateHotworkBtn);
+    if(el.type==='datetime-local'){ el.addEventListener('change', function(){ syncDtHint(el); }); syncDtHint(el); }
+  });
+  // mk tri-state clicks also trigger
+  document.querySelectorAll('#newView .mk').forEach(function(mk){
+    mk.addEventListener('click', function(){ setTimeout(updateHotworkBtn, 0); });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ bindHotworkLive(); updateHotworkBtn(); });
+var _f=document.getElementById('f');
+if(_f){_f.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!isHotworkValid()){ alert('请填完所有必填项（红色*）再提交！'); updateHotworkBtn(); return; }
+  var btn=document.getElementById('btn');
+  btn.disabled=true; btn.textContent='提交中...';
+  var fd=new FormData(_f);
+  if(!fd.get('project_no')){fd.set('project_no', fd.get('ticket_no')||'');}
+  fetch('/hotwork/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/hotwork/'+j.id; }
+      else { alert(j.error||'提交失败'); btn.disabled=false; btn.textContent='提交审批'; }
+    });
+});}
+/* ===== 详情 iframe 预渲染+秒切（根治 iframe 内导航闪白/慢） ===== */
+var _detailFrame=document.getElementById('detailFrame');
+var _detailReady={};   // id -> true 已加载
+var _detailCur=0;      // 当前显示中的详情 id
+function preloadDetail(id){
+  if(_detailReady[id]) return;
+  if(!_detailFrame) return;
+  _detailFrame.src='/hotwork/'+id;
+  _detailReady[id]=true;   // 置位即预加载，load 后 show 秒出
+}
+function openDetail(e,id){
+  if(e && e.preventDefault) e.preventDefault();
+  if(!_detailFrame) return;
+  hxTopPush(); _detailCur=id;
+  preloadDetail(id);
+  _detailFrame.classList.add('show');
+  document.body.style.overflow='hidden';
+  // 加载完成后回滚到顶部（保留滚动位置可改此处）
+  var chk=setInterval(function(){
+    try{
+      if(_detailFrame.contentWindow.location.pathname==='/hotwork/'+id){
+        clearInterval(chk);
+        var d=_detailFrame.contentDocument;
+        if(d && d.scrollingElement) d.scrollingElement.scrollTop=0;
+      }
+    }catch(err){}
+  },200);
+}
+function hideDetail(){
+  if(!_detailFrame) return;
+  _detailFrame.classList.remove('show');
+  document.body.style.overflow='';
+}
+/* 列表卡片 touchstart 预加载（手指一按就开始载入，翻转/点击后秒出） */
+document.addEventListener('touchstart',function(ev){
+  var a=ev.target.closest?ev.target.closest('a.card'):null;
+  if(!a) return;
+  var m=(a.getAttribute('onclick')||'').match(/openDetail\([^,]+,\s*(\d+)\)/);
+  if(m) preloadDetail(parseInt(m[1],10));
+},{passive:true});
+function switchTab(e,tab){
+  if(tab===_curTab){e.preventDefault();return;}
+  e.preventDefault();
+  history.pushState({tab:tab},'', '/hotwork?tab='+tab);
+  _curTab=tab;
+  document.querySelectorAll('#seg a').forEach(function(t){t.classList.remove('active');});
+  e.target.closest('.seg a').classList.add('active');
+  fetch('/hotwork?tab='+tab,{credentials:'same-origin'})
+    .then(function(r){return r.text();})
+    .then(function(html){
+      var parts=html.split('<iframe id="detailFrame"');
+      var m=parts[0].match(/<div id="content">([\s\S]*)$/);
+      if(m){document.getElementById('content').innerHTML=m[1];}
+    });
+}
+window.addEventListener('popstate',function(e){
+  if(e.state&&e.state.tab){location.href='/hotwork?tab='+e.state.tab;}
+});
+/* 详情 iframe 返回键 → 收起 iframe（消息由详情页 back-btn 发出） */
+window.addEventListener('message',function(ev){
+  if(!ev.data) return;
+  if(ev.data.cmd==='hideDetail') hideDetail();
+  else if(ev.data.cmd==='reloadDetail'){
+    // 操作后刷新 iframe 内容：清缓存标记→重设 src（iframe 内不闪，防父页面重载）
+    if(_detailCur){ delete _detailReady[_detailCur]; _detailFrame.src='/hotwork/'+_detailCur; }
+  }
+});
+</script>
+<script>
+// ===== HX_TOP_BEGIN =====
+// 二级页登记：告诉主页壳"又进了一层"（必须同步调用，iOS 对异步 pushState 可能不认账）
+function hxTopPush(){
+  try { if (window.self !== window.top && window.top.hxPush) window.top.hxPush(2); } catch(e){}
+}
+// 主页壳叫我们"退一级" → 收起本页的二级视图（幂等，重复调用无害）
+window.addEventListener('message', function(e){
+  if (!e.data || e.data.cmd !== 'popDetail') return;
+  try {
+    var cv = document.getElementById('confinedView');
+    if (cv && cv.style.display === 'block' && typeof hideConfinedView === 'function') { hideConfinedView(); return; }
+    var nv = document.getElementById('newView');
+    if (nv && nv.style.display === 'block' && typeof hideNewView === 'function') { hideNewView(); return; }
+    if (typeof _detailFrame !== 'undefined' && _detailFrame && _detailFrame.classList.contains('show') && typeof hideDetail === 'function') hideDetail();
+  } catch(err){}
+});
+// ===== HX_TOP_END =====
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:#080d16">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>企业AI宣传 - 职工服务小站</title>
+<script>
+(function(){
+  var q = location.search || '';
+  var i = q.indexOf('sat=');
+  if (i > -1) {
+    var n = parseInt(q.substring(i + 4), 10);
+    if (!isNaN(n) && n > 0) { document.documentElement.style.setProperty('--sat', n + 'px'); }
+  }
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#080d16}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#080d16;color:#e8eefc;padding:0 0 calc(30px + env(safe-area-inset-bottom,0px));min-height:100vh;-webkit-text-size-adjust:100%!important;-webkit-font-smoothing:antialiased}
+.hero{position:relative;overflow:hidden;padding:calc(50px + var(--sat,0px)) 24px 34px;background:linear-gradient(155deg,#0b1526 0%,#1a1a3a 48%,#0a1322 100%)}
+.hero::before{content:'';position:absolute;width:260px;height:260px;border-radius:50%;top:-110px;right:-70px;background:radial-gradient(circle,rgba(99,102,241,0.36) 0%,rgba(99,102,241,0.10) 45%,transparent 72%);animation:glow 6s ease-in-out infinite}
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(129,140,248,0.55),transparent)}
+@keyframes glow{0%,100%{transform:scale(0.92);opacity:.75}50%{transform:scale(1.16);opacity:1}}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;letter-spacing:3.5px;color:rgba(228,232,255,0.92);background:rgba(99,102,241,0.14);border:0.5px solid rgba(129,140,248,0.40);padding:4px 13px;border-radius:20px;margin-bottom:13px;animation:up .45s .06s ease-out both}
+.title{font-size:29px;font-weight:700;letter-spacing:3px;background:linear-gradient(180deg,#ffffff,#b9c2f8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:up .45s .12s ease-out both}
+.sub{font-size:12.5px;color:rgba(205,214,246,0.72);margin-top:9px;letter-spacing:1.2px;animation:up .45s .18s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.back-btn{position:fixed;top:calc(14px + var(--sat,0px));left:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.12);border:0.5px solid rgba(255,255,255,0.22);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:60;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s}
+.back-btn:active{transform:scale(.9)}
+.wrap{padding:16px 10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pcard{position:relative;background:#0f1826;border:1px solid rgba(120,170,220,0.10);border-radius:10px;overflow:hidden;animation:up .4s ease-out both;transition:transform .16s}
+.pcard:active{transform:scale(.975)}
+.pcard img{display:block;width:100%;height:auto;opacity:0;transition:opacity .28s}
+.pcard img.on{opacity:1}
+.pcard .num{position:absolute;left:0;top:0;font-size:9.5px;line-height:1;padding:4px 6px;color:rgba(255,255,255,0.72);background:rgba(0,0,0,0.42);border-bottom-right-radius:8px;letter-spacing:.5px}
+.empty{background:linear-gradient(150deg,#131d33,#0e1728);border:1px dashed rgba(129,140,248,0.30);border-radius:18px;padding:52px 24px;text-align:center}
+.empty-ico{width:66px;height:66px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(99,102,241,0.22),rgba(34,211,238,0.14));color:#a5b4fc;font-size:29px;border:1px solid rgba(129,140,248,0.24)}
+.empty-t{font-size:15px;font-weight:600;color:#dbe4ff;letter-spacing:.6px}
+.empty-s{font-size:12.5px;color:rgba(180,196,224,0.62);margin-top:8px;line-height:1.7}
+.tip{text-align:center;font-size:11.5px;color:rgba(150,172,200,0.52);margin:16px 0 4px;letter-spacing:.4px}
+/* 大图查看 */
+.viewer{position:fixed;inset:0;z-index:200;background:#04080e;display:none;align-items:center;justify-content:center;padding:calc(46px + var(--sat,0px)) 0 calc(20px + env(safe-area-inset-bottom,0px))}
+.viewer.on{display:flex}
+.viewer .stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;transition:opacity .18s}
+.spin{position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,0.22);border-top-color:#22d3ee;border-radius:50%;animation:sp .8s linear infinite;display:none}
+.spin.on{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.viewer .close{position:absolute;top:calc(10px + var(--sat,0px));right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;border:none;z-index:3}
+.viewer .cnt{position:absolute;top:calc(17px + var(--sat,0px));left:50%;transform:translateX(-50%);font-size:12.5px;color:rgba(255,255,255,0.80);letter-spacing:1px;font-variant-numeric:tabular-nums}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:64px;display:none;align-items:center;justify-content:center;color:rgba(255,255,255,0.62);font-size:24px;background:rgba(255,255,255,0.06);border:none;z-index:3}
+.nav.l{left:0;border-radius:0 10px 10px 0}
+.nav.r{right:0;border-radius:10px 0 0 10px}
+</style>
+</head>
+<body>
+<a href="/" class="back-btn" id="aiBack"><i class="ri-arrow-left-line"></i></a>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">AI ENABLES SERVICE</div>
+    <div class="title">企业 AI 宣传</div>
+    <div class="sub">{% if total %}{{ total }} 张 · 智汇企业 AI 赋能{% else %}智汇企业 · AI 赋能{% endif %}</div>
+  </div>
+</div>
+
+<div class="wrap">
+{% if promos %}
+  <div class="grid">
+  {% for p in promos %}
+    <div class="pcard">
+      <span class="num">{{ '%02d' % loop.index }}</span>
+      <img src="{{ p.thumb }}?v={{ v }}" alt="企业AI宣传" loading="lazy" decoding="async"
+           onload="this.classList.add('on')"
+           onclick="openViewer({{ loop.index0 }})">
+    </div>
+  {% endfor %}
+  </div>
+  <div class="tip">点击图片看大图 · 可左右滑动</div>
+{% else %}
+  <div class="empty">
+    <div class="empty-ico"><i class="ri-sparkling-2-fill"></i></div>
+    <div class="empty-t">宣传图正在制作中</div>
+    <div class="empty-s">海报做好后会第一时间出现在这里</div>
+  </div>
+{% endif %}
+</div>
+
+<div class="viewer" id="viewer">
+  <div class="cnt" id="cnt"></div>
+  <button class="close" onclick="closeViewer()"><i class="ri-close-line"></i></button>
+  <button class="nav l" id="navL" onclick="event.stopPropagation();step(-1)"><i class="ri-arrow-left-s-line"></i></button>
+  <button class="nav r" id="navR" onclick="event.stopPropagation();step(1)"><i class="ri-arrow-right-s-line"></i></button>
+  <div class="stage" id="stage" onclick="closeViewer()">
+    <div class="spin" id="spin"></div>
+    <img id="viewerImg" src="" alt="" onclick="event.stopPropagation()">
+  </div>
+</div>
+
+<script>
+var FULL = [{% for p in promos %}'{{ p.full }}?v={{ v }}'{% if not loop.last %},{% endif %}{% endfor %}];
+var N = FULL.length, cur = -1;
+var vw = document.getElementById('viewer'), vi = document.getElementById('viewerImg'),
+    sp = document.getElementById('spin'), cn = document.getElementById('cnt');
+
+function openViewer(i){
+  if (N === 0) return;
+  cur = i;
+  vw.classList.add('on');
+  document.body.style.overflow = 'hidden';
+  show(i);
+}
+function show(i){
+  if (i < 0 || i >= N) return;
+  cur = i;
+  cn.textContent = (i + 1) + ' / ' + N;
+  vi.style.opacity = 0;
+  sp.classList.add('on');
+  var im = new Image();
+  im.onload = function(){ vi.src = FULL[i]; vi.style.opacity = 1; sp.classList.remove('on'); };
+  im.onerror = function(){ sp.classList.remove('on'); };
+  im.src = FULL[i];
+  try { history.replaceState(null, '', location.pathname + location.search.split('#')[0] + '#p' + (i + 1)); } catch(e){}
+}
+function step(d){ show(cur + d); }
+function closeViewer(){
+  vw.classList.remove('on');
+  vi.src = '';
+  document.body.style.overflow = '';
+  try { history.replaceState(null, '', location.pathname + location.search.split('#')[0]); } catch(e){}
+}
+
+/* 左右滑动切换 */
+var sx = 0, sy = 0, tracking = false;
+document.getElementById('stage').addEventListener('touchstart', function(e){
+  if (e.touches.length !== 1) return;
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+}, {passive:true});
+document.getElementById('stage').addEventListener('touchend', function(e){
+  if (!tracking) return; tracking = false;
+  var t = e.changedTouches[0];
+  var dx = t.clientX - sx, dy = t.clientY - sy;
+  if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    e.preventDefault();
+    step(dx < 0 ? 1 : -1);
+    suppressClick = true;
+    setTimeout(function(){ suppressClick = false; }, 320);
+  }
+}, {passive:false});
+
+var suppressClick = false;
+document.getElementById('stage').addEventListener('click', function(e){
+  if (suppressClick) { e.stopPropagation(); }
+}, true);
+
+/* 桌面端显示左右按钮 */
+if (!('ontouchstart' in window)) {
+  document.getElementById('navL').style.display = 'flex';
+  document.getElementById('navR').style.display = 'flex';
+}
+document.addEventListener('keydown', function(e){
+  if (!vw.classList.contains('on')) return;
+  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+
+/* 支持从 #p12 直达 */
+(function(){
+  var m = (location.hash || '').match(/^#p(\d+)$/);
+  if (m) { var i = parseInt(m[1], 10) - 1; if (i >= 0 && i < N) openViewer(i); }
+})();
+</script>
+
+<script>
+(function () {
+  var b = document.getElementById(aiBack);
+  if (!b) return;
+  b.addEventListener(click, function (e) {
+    if (window.self !== window.top) {
+      e.preventDefault();
+      try { window.parent.postMessage({ cmd: hideAll }, *); } catch (err) {}
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

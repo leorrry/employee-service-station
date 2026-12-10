@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#1c1410' if night else '#f5ecd9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>每日一签 - 职工服务小站</title>
+<script>
+// 防闪白：iframe内导航重新加载时，html背景必须第一时间就是正确颜色（夜间深色/白天浅色），不等CSS和body脚本
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#1c1410':'#f5ecd9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:"KaiTi","STKaiti","Kaiti SC","Noto Serif SC","Songti SC",serif;
+  background:#f5ecd9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#1c1410}
+html.dark body{background:#1c1410}
+
+/* ===== 古风横幅（朱砂红渐变+金色粉尘，求签感） ===== */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#8e2f2f 0%,#a03028 40%,#c0392b 75%,#d35400 100%);
+  padding: calc(50px + var(--sat, 0px)) 24px 58px;
+}
+/* 祥云暗纹（半透明圆形渐变层） */
+.hero::before{
+  content:'';position:absolute;width:240px;height:240px;border-radius:50%;
+  top:-80px;right:-60px;
+  background:radial-gradient(circle,rgba(255,215,130,0.22) 0%,rgba(255,215,130,0.06) 45%,transparent 70%);
+  animation:glowBreath 5s ease-in-out infinite;
+}
+.hero::after{
+  content:'';position:absolute;width:150px;height:150px;border-radius:50%;
+  bottom:-70px;left:-40px;
+  background:radial-gradient(circle,rgba(255,215,130,0.12) 0%,transparent 70%);
+}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+/* 金色粉尘飘落 */
+.hero-particles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hp{position:absolute;top:-14px;border-radius:50%;background:radial-gradient(circle,#ffd782 0%,rgba(255,200,110,0.6) 45%,transparent 72%);animation:hpFall linear infinite;opacity:0}
+.hp.p1{left:10%;width:6px;height:6px;animation-duration:6s;animation-delay:0s}
+.hp.p2{left:24%;width:4px;height:4px;animation-duration:7.5s;animation-delay:1.2s}
+.hp.p3{left:38%;width:8px;height:8px;animation-duration:6.5s;animation-delay:.5s}
+.hp.p4{left:52%;width:5px;height:5px;animation-duration:8s;animation-delay:2s}
+.hp.p5{left:66%;width:7px;height:7px;animation-duration:5.5s;animation-delay:.9s}
+.hp.p6{left:80%;width:4px;height:4px;animation-duration:7s;animation-delay:.3s}
+.hp.p7{left:90%;width:6px;height:6px;animation-duration:6.8s;animation-delay:1.6s}
+@keyframes hpFall{
+  0%{transform:translateY(0) scale(0.6);opacity:0}
+  12%{opacity:.9}
+  85%{opacity:.5}
+  100%{transform:translateY(280px) scale(1.1);opacity:0}
+}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f5ecd9;border-radius:26px 26px 0 0;transition:background .35s;z-index:3}
+body.dark .hero-curve{background:#1c1410}
+.hero-inner{position:relative;z-index:2;text-align:center}
+/* 顶部小方章：竖排"灵签" */
+.hero-seal{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  width:44px;height:52px;border-radius:8px;
+  background:#c9a24b;
+  color:#8e2f2f;font-size:17px;font-weight:700;line-height:1.25;letter-spacing:1px;
+  box-shadow:inset 0 0 0 2px rgba(142,47,47,0.35),0 4px 12px rgba(0,0,0,0.25);
+  margin-bottom:14px;
+  animation:sealIn .6s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+@keyframes sealIn{from{opacity:0;transform:scale(0.4) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+/* 金色楷体大字 */
+.hero-title{
+  font-size:44px;font-weight:700;letter-spacing:10px;
+  background-image:linear-gradient(180deg,#ffe9b8 10%,#ffd782 45%,#e8b45a 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:0.6px rgba(255,220,150,0.35);
+  text-shadow:0 2px 14px rgba(0,0,0,0.25);
+  animation:titlePop .55s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+@keyframes titlePop{from{opacity:0;transform:translateY(10px) scale(0.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hero-sub{
+  font-size:15px;color:rgba(255,225,170,0.9);font-weight:600;letter-spacing:4px;margin-top:10px;
+}
+.hero-motto{
+  margin-top:10px;font-size:12px;color:rgba(255,225,170,0.65);letter-spacing:6px;
+}
+
+/* ===== 签纸（宣纸质感+朱红框线+四角云角） ===== */
+.sign-wrap{margin:-36px 18px 0;position:relative;z-index:5}
+.sign-card{
+  position:relative;
+  background:#fdf8ec;
+  border-radius:6px;
+  padding:30px 22px 26px;
+  border:2px solid #b03a2e;
+  box-shadow:0 2px 4px rgba(0,0,0,0.04),0 18px 40px rgba(142,47,47,0.16);
+  transition:background .25s,border-color .25s;
+  animation:cardIn .5s cubic-bezier(.34,1.56,.64,1) .08s backwards;
+}
+body.dark .sign-card{background:#241a12;border-color:#a44a2a}
+/* 四角云角装饰（L形朱红角线，传统签纸感） */
+.sign-card::before{
+  content:'';position:absolute;inset:9px;
+  background:
+    linear-gradient(#b03a2e,#b03a2e) left top / 16px 2.5px,
+    linear-gradient(#b03a2e,#b03a2e) left top / 2.5px 16px,
+    linear-gradient(#b03a2e,#b03a2e) right top / 16px 2.5px,
+    linear-gradient(#b03a2e,#b03a2e) right top / 2.5px 16px,
+    linear-gradient(#b03a2e,#b03a2e) left bottom / 16px 2.5px,
+    linear-gradient(#b03a2e,#b03a2e) left bottom / 2.5px 16px,
+    linear-gradient(#b03a2e,#b03a2e) right bottom / 16px 2.5px,
+    linear-gradient(#b03a2e,#b03a2e) right bottom / 2.5px 16px;
+  background-repeat:no-repeat;
+  pointer-events:none;
+}
+body.dark .sign-card::before{
+  background:
+    linear-gradient(#c96a3a,#c96a3a) left top / 16px 2.5px,
+    linear-gradient(#c96a3a,#c96a3a) left top / 2.5px 16px,
+    linear-gradient(#c96a3a,#c96a3a) right top / 16px 2.5px,
+    linear-gradient(#c96a3a,#c96a3a) right top / 2.5px 16px,
+    linear-gradient(#c96a3a,#c96a3a) left bottom / 16px 2.5px,
+    linear-gradient(#c96a3a,#c96a3a) left bottom / 2.5px 16px,
+    linear-gradient(#c96a3a,#c96a3a) right bottom / 16px 2.5px,
+    linear-gradient(#c96a3a,#c96a3a) right bottom / 2.5px 16px;
+  background-repeat:no-repeat;
+}
+.sc-top{display:flex;align-items:center;justify-content:space-between;padding:0 6px 14px}
+.sc-brand{font-size:12px;color:#b03a2e;letter-spacing:3px;font-weight:600}
+body.dark .sc-brand{color:#d4774a}
+.sc-date{font-size:13px;color:#8a7a5c;letter-spacing:1px}
+body.dark .sc-date{color:#a08a66}
+/* 分隔云纹线 */
+.sc-divider{display:flex;align-items:center;gap:8px;margin:2px 0 16px}
+.sc-divider::before,.sc-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#d8b26a,transparent)}
+.sc-divider i{color:#c9a24b;font-size:13px}
+/* 宜/忌：印章式 */
+.sc-tag{display:flex;align-items:center;gap:12px;padding:12px 8px}
+.sc-tag + .sc-tag{border-top:1px dashed rgba(176,58,46,0.25)}
+.sc-tag-label{
+  width:34px;height:34px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:700;color:#fdf8ec;
+  box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.15),0 2px 6px rgba(0,0,0,0.2);
+}
+.sc-tag.yi .sc-tag-label{background:#b03a2e}
+.sc-tag.ji .sc-tag-label{background:#4a4038}
+.sc-tag-text{font-size:19px;font-weight:600;color:#3b2f2a;letter-spacing:1px}
+body.dark .sc-tag-text{color:#e8dcc0}
+/* 签语 */
+.sc-quote{
+  margin-top:16px;padding:20px 10px 16px;position:relative;text-align:center;
+}
+.sc-quote .q-mark{font-size:13px;color:#c9a24b;letter-spacing:4px;display:block;margin-bottom:8px}
+.sc-quote .q-text{
+  font-size:23px;font-weight:700;line-height:1.8;color:#b03a2e;letter-spacing:2px;
+}
+body.dark .sc-quote .q-text{color:#e09a5a}
+.sc-special{
+  margin-top:10px;padding:9px;border-radius:4px;text-align:center;
+  background:#b03a2e;color:#fdf8ec;font-size:15px;font-weight:600;letter-spacing:2px;
+}
+/* 印章（平安喜乐圆章，上移留出底部安全距离） */
+.sc-seal{
+  display:flex;align-items:center;justify-content:center;
+  width:62px;height:62px;border-radius:50%;
+  background:transparent;border:2.5px solid #b03a2e;
+  color:#b03a2e;font-size:13px;font-weight:700;letter-spacing:2px;line-height:1.4;
+  margin:14px auto 4px;padding-top:4px;
+  box-shadow:inset 0 0 0 1px rgba(176,58,46,0.3);
+  transform:rotate(-8deg);
+}
+body.dark .sc-seal{border-color:#c96a3a;color:#c96a3a}
+.sc-foot{text-align:center;font-size:11px;color:#b5a482;margin-top:10px;letter-spacing:2px}
+body.dark .sc-foot{color:#7d6a50}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(245,236,217,0.94);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(28,20,16,0.94);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.tab-item.active{color:#b03a2e}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#a03028,#c0392b);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(d&&d.date===s){if(d.dark){document.body.classList.add("dark")}}else if(h>=18||h<6){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- 古风横幅 -->
+<div class="hero">
+  <div class="hero-particles"><span class="hp p1"></span><span class="hp p2"></span><span class="hp p3"></span><span class="hp p4"></span><span class="hp p5"></span><span class="hp p6"></span><span class="hp p7"></span></div>
+  <div class="hero-inner">
+    <div class="hero-seal">灵<br>签</div>
+    <div class="hero-title">今日一签</div>
+    <div class="hero-sub">{{ sign.date_str }}</div>
+    <div class="hero-motto">心诚则灵 · 平安喜乐</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<!-- 签纸 -->
+<div class="sign-wrap">
+  <div class="sign-card" id="signCard">
+    <div class="sc-top">
+      <span class="sc-brand">本单位 · 每日一签</span>
+      <span class="sc-date">{{ sign.weekday }}</span>
+    </div>
+    <div class="sc-divider"><i class="ri-sparkling-fill"></i></div>
+    <div class="sc-tag yi"><span class="sc-tag-label">宜</span><span class="sc-tag-text">{{ sign.yi }}</span></div>
+    <div class="sc-tag ji"><span class="sc-tag-label">忌</span><span class="sc-tag-text">{{ sign.ji }}</span></div>
+    <div class="sc-quote">
+      <span class="q-mark">签 曰</span>
+      <div class="q-text" id="signQuote">{{ sign.quote }}</div>
+    </div>
+    {% if sign.special %}
+    <div class="sc-special">{{ sign.special }}</div>
+    {% endif %}
+    <div class="sc-seal">平安<br>喜乐</div>
+    <div class="sc-foot">心诚则灵 · 愿您今日顺遂</div>
+  </div>
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/daily_sign" class="tab-item active"><i class="ri-vip-diamond-fill"></i><span>一签</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:#f2f5f9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dc2626">
+<script>
+(function(){try{
+  var m=/[?&]sat=(\d+)/.exec(location.search); if(m){document.documentElement.style.setProperty("--sat",m[1]+"px");}
+  var d=null;try{d=JSON.parse(localStorage.getItem("dark_mode")||"null");}catch(e){}
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"),h=t.getHours();
+  var dark=(d&&d.date===s)?!!d.dark:(h>=18||h<6);
+  if(dark){document.documentElement.classList.add("dark");document.documentElement.style.background="#0f172a";}
+}catch(e){}})();
+</script>
+<title>施工日志 · 职工服务小站</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='remixicon/remixicon.css') }}">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;padding:0 0 90px;min-height:100vh;-webkit-text-size-adjust:100%;transition:background .35s;text-align:left}
+body.dark{background:#0f172a}
+
+/* ===== Hero（呼应"安全监管"板块红橙） ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#dc2626 0%,#ef4444 45%,#f97316 100%);
+  padding:calc(50px + var(--sat,0px)) 24px 46px;color:#fff}
+body.dark .hero{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#9a3412 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;
+  background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+.hero-spark{position:absolute;color:rgba(255,255,255,0.4);animation:sparkUp linear infinite;opacity:0;font-size:16px}
+.s1{left:12%;bottom:26px;animation-duration:5.5s}
+.s2{left:35%;bottom:54px;animation-duration:7.5s;animation-delay:1.2s;font-size:13px}
+.s3{left:58%;bottom:40px;animation-duration:6.5s;animation-delay:.6s;font-size:19px}
+.s4{left:80%;bottom:18px;animation-duration:8s;animation-delay:2s;font-size:14px}
+@keyframes sparkUp{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.9}80%{opacity:.5}100%{transform:translateY(-190px) translateX(8px);opacity:0}}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;
+  color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);
+  padding:4px 14px;border-radius:20px;margin-bottom:14px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-title i{font-size:26px;vertical-align:-3px;margin-right:6px}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+
+/* ===== 统计条（骑在 hero 曲线下） ===== */
+.brg{position:relative;z-index:4;margin:-22px auto 0;width:calc(100% - 32px);max-width:608px;
+  animation:fadeUp .45s .18s ease-out both}
+.brg-in{background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:18px;box-shadow:0 4px 20px rgba(15,23,42,.08);
+  padding:14px 6px;display:flex}
+body.dark .brg-in{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,.06)}
+.st{flex:1;text-align:center;position:relative}
+.st+.st::before{content:'';position:absolute;left:0;top:14%;height:72%;width:.5px;background:rgba(0,0,0,.07)}
+body.dark .st+.st::before{background:rgba(255,255,255,.08)}
+.st b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.15;color:#0f172a;font-variant-numeric:tabular-nums}
+body.dark .st b{color:#e2e8f0}
+.st span{font-size:10.5px;color:#94a3b8;letter-spacing:.4px}
+.st.warn b{color:#d97706}
+.st.ok b{color:#059669}
+
+/* ===== 分段 ===== */
+.sec{max-width:608px;margin:18px auto 0;padding:0 16px}
+.sec-h{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:14px;font-weight:700;color:#1e293b;letter-spacing:.5px}
+body.dark .sec-h{color:#e2e8f0}
+.sec-h i{font-size:15px;color:#dc2626}
+.sec-h .cnt{font-weight:600;font-size:10px;color:#dc2626;background:rgba(220,38,38,.12);border-radius:10px;padding:1px 7px}
+.sec-h .rt{margin-left:auto;font-size:11px;font-weight:600;color:#64748b;background:#fff;border:1px solid rgba(0,0,0,.07);
+  padding:3px 10px;border-radius:20px;text-decoration:none}
+body.dark .sec-h .rt{background:rgba(30,41,59,.92);border-color:rgba(255,255,255,.08);color:#94a3b8}
+
+/* ===== 工程卡 ===== */
+.proj{display:block;background:#fff;border:1px solid rgba(0,0,0,0.04);border-radius:16px;padding:13px 15px;margin-bottom:10px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);text-decoration:none;color:inherit;
+  animation:fadeUp .3s ease-out both;transition:transform .15s}
+.proj:active{transform:scale(.985)}
+body.dark .proj{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,0.06)}
+.prow1{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.pno{font-size:12px;font-weight:700;color:#dc2626;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+body.dark .pno{color:#f87171}
+.pname{font-size:14px;font-weight:700;color:#1e293b;line-height:1.4;margin-bottom:7px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.dark .pname{color:#e2e8f0}
+.pmeta{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;background:#f1f5f9;color:#64748b;display:inline-flex;align-items:center;gap:3px}
+body.dark .chip{background:rgba(255,255,255,.07);color:#94a3b8}
+.chip.warn{background:rgba(245,158,11,.14);color:#d97706}
+.chip.ok{background:rgba(16,185,129,.14);color:#059669}
+.chip.mine{background:rgba(220,38,38,.12);color:#dc2626;font-weight:700}
+body.dark .chip.mine{background:rgba(220,38,38,.2);color:#fca5a5}
+.plast{margin-top:8px;font-size:11px;color:#94a3b8}
+
+/* ===== 科室筛选 ===== */
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
+.f{background:#fff;border:1px solid rgba(0,0,0,.07);color:#64748b;font-size:12.5px;font-weight:600;padding:6px 14px;
+  border-radius:20px;white-space:nowrap;text-decoration:none;flex-shrink:0;line-height:1.5}
+body.dark .f{background:rgba(30,41,59,.92);border-color:rgba(255,255,255,.08);color:#94a3b8}
+.f.on{background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 2px 8px rgba(220,38,38,.3)}
+
+/* ===== 导入卡 ===== */
+.imp{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:16px;padding:14px 15px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+body.dark .imp{background:rgba(30,41,59,0.92);border-color:rgba(255,255,255,.06)}
+.imp-t{font-size:12.5px;color:#64748b;line-height:1.7}
+.imp-t b{color:#1e293b}
+body.dark .imp-t{color:#94a3b8}
+body.dark .imp-t b{color:#e2e8f0}
+.btnrow{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.5;
+  -webkit-appearance:none;font-family:inherit}
+.btn.pri{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.28)}
+.btn.gh{background:#f1f5f9;color:#334155;font-weight:600}
+body.dark .btn.gh{background:rgba(255,255,255,.08);color:#cbd5e1}
+.btn:disabled{opacity:.55}
+.hint{font-size:11px;color:#94a3b8;margin-top:9px;line-height:1.65}
+
+.empty{background:#fff;border:1px dashed rgba(0,0,0,.13);border-radius:16px;padding:30px 18px;text-align:center;color:#94a3b8;font-size:12.5px}
+body.dark .empty{background:rgba(30,41,59,.6);border-color:rgba(255,255,255,.1);color:#64748b}
+.empty i{font-size:32px;display:block;margin-bottom:10px;color:#cbd5e1}
+</style>
+</head>
+<body>
+<script>/* 夜间同步 body（dark-mode.js 未就绪时的兜底） */
+(function(){try{if(document.documentElement.classList.contains('dark'))document.body.classList.add('dark');}catch(e){}})();
+</script>
+
+<div class="hero">
+  <span class="hero-spark s1">✦</span><span class="hero-spark s2">✦</span><span class="hero-spark s3">✦</span><span class="hero-spark s4">✦</span>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-shield-flash-fill"></i> 安全监管 · 施工日志</div>
+    <div class="hero-title"><i class="ri-file-list-3-fill"></i>施工日志</div>
+    <div class="hero-sub">{% if my_count %}我负责 {{ my_count }} 个工程{% elif watch %}安监视角 · 全部工程{% else %}{{ me.dept or '未设科室' }}{% endif %}</div>
+  </div>
+  <div class="hero-curve"></div>
+</div>
+
+<div class="brg">
+  <div class="brg-in">
+    <div class="st"><b>{{ projects|length }}</b><span>工程</span></div>
+    <div class="st ok"><b>{{ total_logs }}</b><span>日志</span></div>
+    <div class="st"><b>{{ week_logs }}</b><span>本周新增</span></div>
+    <div class="st {{ 'warn' if no_log_count else '' }}"><b>{{ no_log_count }}</b><span>还没传</span></div>
+  </div>
+</div>
+
+{% if watch %}
+<div class="sec">
+  <div class="imp">
+    <div class="imp-t"><b>工程台账</b>：Excel 里放「工程编号 / 工程名称 / 所属科室 / 施工员」四列，导进来就自动按工程拆到每个人。</div>
+    <div class="btnrow">
+      <button class="btn pri" id="impBtn"><i class="ri-upload-2-line"></i> 导入台账</button>
+      <a class="btn gh" href="/sitelog/template.xlsx" style="text-decoration:none;display:inline-block">下载模板</a>
+      <input type="file" id="impFile" accept=".xlsx,.xlsm" style="display:none">
+    </div>
+    <div class="hint" id="impMsg">重复的工程编号会更新，不会重复建。</div>
+  </div>
+</div>
+{% endif %}
+
+{% if mine %}
+<div class="sec">
+  <div class="sec-h"><i class="ri-user-star-line"></i>我负责的工程<span class="cnt">{{ mine|length }}</span></div>
+  {% for p in mine %}
+  <a class="proj" href="/sitelog/{{ p.project_no }}">
+    <div class="prow1"><div class="pno">{{ p.project_no }}</div></div>
+    <div class="pname">{{ p.project_name or '（未填工程名称）' }}</div>
+    <div class="pmeta">
+      <span class="chip mine"><i class="ri-user-star-line"></i>我的</span>
+      <span class="chip">{{ p.dept or '未分科室' }}</span>
+      <span class="chip {{ 'ok' if p.logs else 'warn' }}">{{ p.logs }} 份</span>
+    </div>
+    <div class="plast">{% if p.last_at %}最后上传 {{ p.last_at }}{% else %}还没传过日志{% endif %}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="sec">
+  <div class="sec-h"><i class="ri-file-list-3-fill"></i>{{ '全部工程' if watch else '本科室工程' }}
+    <span class="cnt">{{ projects|length }}</span>
+    {% if projects and total_logs %}<a class="rt" href="/sitelog/zip?scope=all"><i class="ri-download-2-line"></i> 打包下载</a>{% endif %}
+  </div>
+
+  {% if watch and depts|length > 1 %}
+  <div class="filters">
+    <a class="f {{ 'on' if not dept_sel or dept_sel=='全部' }}" href="/sitelog">全部</a>
+    {% for d in depts %}
+    <a class="f {{ 'on' if dept_sel==d }}" href="/sitelog?dept={{ d }}">{{ d }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% for p in projects %}
+  {% if not (mine and p.owner_username == me.username) %}
+  <a class="proj" href="/sitelog/{{ p.project_no }}">
+    <div class="prow1"><div class="pno">{{ p.project_no }}</div></div>
+    <div class="pname">{{ p.project_name or '（未填工程名称）' }}</div>
+    <div class="pmeta">
+      <span class="chip">{{ p.dept or '未分科室' }}</span>
+      <span class="chip">{{ p.owner_name or '未指派施工员' }}</span>
+      <span class="chip {{ 'ok' if p.logs else 'warn' }}">{{ p.logs }} 份</span>
+    </div>
+    <div class="plast">{% if p.last_at %}最后上传 {{ p.last_at }}{% else %}还没传过日志{% endif %}</div>
+  </a>
+  {% endif %}
+  {% endfor %}
+
+  {% if not projects %}
+  <div class="empty"><i class="ri-inbox-line"></i>还没有工程{% if watch %}<br>先在上面导入工程台账{% endif %}</div>
+  {% endif %}
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('impBtn'), file=document.getElementById('impFile'), msg=document.getElementById('impMsg');
+  if(!btn) return;
+  btn.addEventListener('click', function(){ file.value=''; file.click(); });
+  file.addEventListener('change', function(){
+    if(!file.files || !file.files.length) return;
+    var fd=new FormData();
+    fd.append('file', file.files[0]);
+    btn.disabled=true; btn.textContent='导入中…';
+    fetch('/api/sitelog/import', {method:'POST', body:fd, credentials:'same-origin'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        msg.textContent = d.msg || (d.ok ? '导入完成' : '导入失败');
+        msg.style.color = d.ok ? '#059669' : '#dc2626';
+        if(d.ok){ setTimeout(function(){ location.reload(); }, 900); }
+      })
+      .catch(function(e){ msg.textContent='导入失败：'+e; msg.style.color='#dc2626'; })
+      .then(function(){ btn.disabled=false; btn.textContent='导入台账'; });
+  });
+})();
+</script>
+</body>
+</html>

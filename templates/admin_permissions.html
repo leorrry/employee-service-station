@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>权限管理 - 职工服务小站</title>
+<link href="{{ url_for('static', filename='remixicon/remixicon.css') }}" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;transition:background .35s;min-height:100vh;padding-bottom:96px;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a;color:#e2e8f0}
+.wrap{max-width:680px;margin:0 auto}
+
+/* 页头：与后台首页同一套白底大字 */
+.head{padding:calc(50px + var(--sat,0px)) 20px 6px;display:flex;align-items:flex-end;justify-content:space-between}
+.h-title{font-size:29px;font-weight:700;color:#0f172a;letter-spacing:-.6px;line-height:1.15;transition:color .35s}
+body.dark .h-title{color:#f1f5f9}
+.h-sub{margin-top:7px;font-size:12.5px;color:#8e8e93;letter-spacing:.2px;transition:color .35s}
+body.dark .h-sub{color:#64748b}
+.h-sub b{color:#2563eb;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .h-sub b{color:#60a5fa}
+.h-sub .dot{margin:0 6px;opacity:.5}
+.h-ava{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#ffb340,#f4511e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(244,81,30,.18);margin-bottom:3px}
+
+/* 工具条 */
+.tools{display:flex;gap:8px;padding:12px 20px 2px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#475569;background:rgba(15,23,42,.05);border:0;border-radius:999px;padding:7px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s}
+.pill:active{transform:scale(.95);background:rgba(15,23,42,.09)}
+body.dark .pill{color:#94a3b8;background:rgba(255,255,255,.07)}
+body.dark .pill:active{background:rgba(255,255,255,.12)}
+.flash{margin:12px 16px 0;background:linear-gradient(135deg,#34c759,#2fc15a);color:#fff;padding:11px 15px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 6px 16px rgba(47,193,90,.22);animation:fadeUp .35s}
+
+/* 科室卡片 */
+.d-card{background:rgba(255,255,255,.88);border-radius:20px;margin:11px 16px 0;overflow:hidden;border:.5px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(15,23,42,.055);transition:background .35s,border-color .35s;animation:fadeUp .4s cubic-bezier(.22,.9,.35,1) both}
+body.dark .d-card{background:rgba(30,41,59,.88);border-color:rgba(255,255,255,.05)}
+.d-head{display:flex;align-items:center;gap:8px;padding:15px 17px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.d-head:active{background:rgba(37,99,235,.04)}
+.d-name{font-size:15.5px;font-weight:700;color:#0f172a;letter-spacing:.3px;transition:color .35s}
+body.dark .d-name{color:#e2e8f0}
+.d-meta{font-size:11px;color:#a0a8b4;margin-left:auto;letter-spacing:.2px;transition:color .35s}
+body.dark .d-meta{color:#64748b}
+.d-meta b{color:#2563eb;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .d-meta b{color:#60a5fa}
+.d-arrow{font-size:18px;color:#cbd5e1;transition:transform .32s cubic-bezier(.22,.9,.35,1),color .35s;flex-shrink:0}
+body.dark .d-arrow{color:#475569}
+.d-card.open .d-arrow{transform:rotate(180deg)}
+.d-body{max-height:0;overflow:hidden;transition:max-height .32s cubic-bezier(.22,.9,.35,1)}
+.d-inner{padding:0 17px 8px}
+
+/* 人员行 */
+.u-row{padding:13px 0;border-top:.5px solid rgba(15,23,42,.055);transition:border-color .35s}
+body.dark .u-row{border-top-color:rgba(255,255,255,.06)}
+.u-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.u-ava{width:24px;height:24px;border-radius:50%;background:rgba(37,99,235,.1);color:#2563eb;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .35s,color .35s}
+body.dark .u-ava{background:rgba(59,130,246,.16);color:#7db3ff}
+.u-name{font-size:14.5px;font-weight:600;color:#0f172a;letter-spacing:.2px;transition:color .35s}
+body.dark .u-name{color:#e2e8f0}
+.u-cnt{font-size:11px;font-weight:700;color:#2563eb;letter-spacing:.2px;font-variant-numeric:tabular-nums;margin-left:1px}
+body.dark .u-cnt{color:#7db3ff}
+
+/* 权限药丸 */
+.tags{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tag{height:31px;border-radius:9px;background:transparent;border:1px solid rgba(15,23,42,.07);color:#6b7280;font-size:11.5px;font-weight:500;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;white-space:nowrap;letter-spacing:.1px;transition:background .2s,color .2s,border-color .2s,transform .12s}
+.tag:active{transform:scale(.94)}
+body.dark .tag{background:transparent;border-color:rgba(255,255,255,.1);color:#94a3b8}
+.tag.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+body.dark .tag.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+
+/* 底部保存 */
+.save-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(242,245,249,.94);padding:11px 16px calc(11px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:.5px solid rgba(15,23,42,.06);z-index:100;max-width:680px;margin:0 auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.dark .save-bar{background:rgba(15,23,42,.94);border-top-color:rgba(255,255,255,.08)}
+.save-btn{flex:1;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;letter-spacing:.4px;cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,.26);transition:transform .15s,box-shadow .2s}
+.save-btn:active{transform:scale(.97);box-shadow:0 3px 10px rgba(37,99,235,.3)}
+.back-btn{flex:0 0 96px;background:rgba(15,23,42,.05);color:#475569;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center;transition:transform .15s}
+.back-btn:active{transform:scale(.97)}
+body.dark .back-btn{background:rgba(255,255,255,.08);color:#cbd5e1}
+/* 2026-12-10 修：本页常在首页 #pageFrame(iframe) 里打开，父页 #unav(z-index 200005,61px+) 会盖住 fixed 底栏的按钮。
+   --navh 由 head 内脚本在首帧量父页 #unav 实际高度写入，拿不到时兜底 61px。 */
+html.in-frame body{padding-bottom:calc(96px + var(--navh, 61px))}
+html.in-frame .save-bar{bottom:var(--navh, 61px)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+<script>/* 2026-12-10 首帧判定：iframe 内被父页 #unav 遮挡，量真实高度写 --navh */
+(function(){try{
+  if(window.self===window.top) return;
+  document.documentElement.classList.add("in-frame");
+  var nb=window.parent.document.getElementById("unav");
+  var h=nb?nb.getBoundingClientRect().height:0;
+  if(h>0) document.documentElement.style.setProperty("--navh", h+"px");
+}catch(e){}})();</script>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="h-title">权限管理</div>
+      <div class="h-sub"><b>{{ total_users }}</b> 人<span class="dot">·</span>已授 <b id="gTot">{{ total_grants }}</b> 项</div>
+    </div>
+    <div class="h-ava"><i class="ri-shield-keyhole-fill"></i></div>
+  </div>
+
+  <div class="tools">
+    <button class="pill" type="button" onclick="allOpen(true)"><i class="ri-arrow-down-s-line"></i> 全部展开</button>
+    <button class="pill" type="button" onclick="allOpen(false)"><i class="ri-arrow-up-s-line"></i> 全部收起</button>
+  </div>
+
+  {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+
+  <form method="post" action="/admin/permissions" id="permForm">
+  {% for d in depts %}
+  <div class="d-card" data-dept="{{ d.name }}">
+    <div class="d-head" onclick="tgDept(this)">
+      <span class="d-name">{{ d.name }}</span>
+      <span class="d-meta">{{ d.users|length }} 人 · 已授 <b class="dcnt">{{ d.total }}</b> 项</span>
+      <i class="ri-arrow-down-s-line d-arrow"></i>
+    </div>
+    <div class="d-body">
+      <div class="d-inner">
+      {% for u in d.users %}
+        <div class="u-row">
+          <div class="u-top">
+            <span class="u-ava">{{ u.name[0] }}</span>
+            <span class="u-name">{{ u.name }}</span>
+            {% if u.cnt %}<span class="u-cnt">{{ u.cnt }} 项</span>{% endif %}
+          </div>
+          <div class="tags">
+          {% for g, short_name in shorts %}
+            <label class="tag{% if u.username in perms.get(g, []) %} on{% endif %}" onclick="return tagTick(this)">
+              <input type="checkbox" name="{{ g }}" value="{{ u.username }}"{% if u.username in perms.get(g, []) %} checked{% endif %} style="display:none">
+              {{ short_name }}
+            </label>
+          {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  </form>
+</div>
+
+<div class="save-bar">
+  <a class="back-btn" href="/admin"><i class="ri-arrow-left-line"></i> 返回</a>
+  <button class="save-btn" type="submit" form="permForm"><i class="ri-check-line"></i> 保存权限</button>
+</div>
+<script>
+/* 科室折叠：按真实高度过渡，避免大死值前段没动静 */
+function tgDept(head){
+  var card = head.parentNode, body = card.querySelector('.d-body');
+  clearTimeout(body.__t);
+  if(card.classList.contains('open')){
+    body.style.maxHeight = body.scrollHeight + 'px';
+    void body.offsetHeight;
+    card.classList.remove('open');
+    body.style.maxHeight = '0px';
+  } else {
+    card.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    body.__t = setTimeout(function(){ if(card.classList.contains('open')) body.style.maxHeight = 'none'; }, 340);
+  }
+}
+/* 权限标签：勾选 + 计数同步 */
+function tagTick(lab){
+  var box = lab.querySelector('input');
+  box.checked = !box.checked;
+  lab.classList.toggle('on', box.checked);
+  updCnt();
+  return false;
+}
+function updCnt(){
+  var tot = 0;
+  [].forEach.call(document.querySelectorAll('.d-card'), function(card){
+    var n = card.querySelectorAll('.tag.on').length;
+    var c = card.querySelector('.dcnt');
+    if(c) c.textContent = n;
+    tot += n;
+  });
+  var g = document.getElementById('gTot');
+  if(g) g.textContent = tot;
+}
+function allOpen(open){
+  [].forEach.call(document.querySelectorAll('.d-card'), function(card){
+    var body = card.querySelector('.d-body');
+    clearTimeout(body.__t);
+    if(open){
+      card.classList.add('open');
+      body.style.maxHeight = 'none';
+    } else {
+      body.style.maxHeight = '0px';
+      card.classList.remove('open');
+    }
+  });
+}
+/* 卡片进场错峰 */
+[].forEach.call(document.querySelectorAll('.d-card'), function(c,i){
+  c.style.animationDelay = (0.02 + Math.min(i,7)*0.025) + 's';
+});
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

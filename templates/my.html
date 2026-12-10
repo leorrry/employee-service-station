@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>我的 - 职工服务小站</title>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 45%,#3b82f6 75%,#60a5fa 100%)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 100px;min-height:100vh;transition:background .35s;-webkit-text-size-adjust:100%!important}
+body.dark{background:#0f172a}
+.banner{position:relative;background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 45%,#3b82f6 75%,#60a5fa 100%);padding: calc(70px + var(--sat, 0px)) 20px 40px;text-align:center;transition:background .35s}
+body.dark .banner{background:linear-gradient(135deg,#0c0e2b 0%,#1a1040 40%,#0f172a 100%)}
+.banner::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:30px;background:#f2f5f9;border-radius:30px 30px 0 0;z-index:1;transition:background .35s}
+body.dark .banner::after{background:#0f172a}
+.avatar-wrap{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;color:#fff;font-weight:600;border:2px solid rgba(255,255,255,0.2);font-size:24px;font-weight:700}
+.name{color:#fff;font-size:22px;font-weight:700}
+.dept{color:rgba(255,255,255,0.45);font-size:13px;margin-top:4px}
+.content{padding:20px 16px;position:relative;z-index:2}
+.my-card{background:rgba(255,255,255,0.85);border-radius:14px;padding:4px 0;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);transition:background .35s,border-color .35s;animation:fadeUp .35s ease-out both}
+body.dark .my-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.card-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:0.5px solid rgba(0,0,0,0.04);text-decoration:none;transition:border-color .35s}
+.card-row:last-child{border-bottom:none}
+body.dark .card-row{border-bottom-color:rgba(255,255,255,0.04)}
+.card-row:active{background:rgba(0,0,0,0.02)}
+body.dark .card-row:active{background:rgba(255,255,255,0.03)}
+.row-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.row-icon.blue{background:linear-gradient(135deg,#007aff,#5856d6);color:rgba(255,255,255,0.85)}
+.row-icon.green{background:linear-gradient(135deg,#34c759,#30d158);color:rgba(255,255,255,0.85)}
+.row-icon.orange{background:linear-gradient(135deg,#ff9500,#ff9f0a);color:rgba(255,255,255,0.85)}
+.row-icon.red{background:linear-gradient(135deg,#ff2d55,#ff6482);color:rgba(255,255,255,0.85)}
+.row-icon.purple{background:linear-gradient(135deg,#5856d6,#7b68ee);color:rgba(255,255,255,0.9)}
+.row-icon.yellow{background:linear-gradient(135deg,#ffcc00,#ff9500);color:rgba(255,255,255,0.9)}
+.row-text{flex:1;min-width:0}
+.row-label{font-size:14px;font-weight:500;color:#0f172a;transition:color .35s}
+body.dark .row-label{color:#e2e8f0}
+.row-desc{font-size:12px;color:#8e8e93;margin-top:1px;transition:color .35s}
+body.dark .row-desc{color:#64748b}
+.row-arrow{color:#cbd5e1;font-size:18px;flex-shrink:0}
+body.dark .row-arrow{color:#475569}
+.logout{display:block;text-align:center;padding:14px;color:#ff2d55;font-size:14px;font-weight:500;text-decoration:none;background:rgba(255,255,255,0.85);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,0.03);border:0.5px solid rgba(255,255,255,0.7);transition:background .35s,border-color .35s;animation:fadeUp .35s ease-out both;animation-delay:.15s}
+body.dark .logout{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+.logout:active{opacity:0.7}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#007aff}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:#007aff;border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<style>@keyframes pageFade{from{opacity:0}to{opacity:1}}body{animation:pageFade .28s ease-out}</style><link id="stationMobileLayout" rel="stylesheet" href="/static/station-mobile-20261127-v3.css">
+</head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+<div class="banner">
+  <div class="avatar-wrap">{{ user.display_name[0] if user.display_name else user.username[0] }}</div>
+  <div class="name">{{ user.display_name or user.username }}</div>
+  <div class="dept">{{ user.dept or '未设置科室' }}</div>
+</div>
+
+<div class="content">
+  {% if user and user.username in ADMINS %}
+  <div class="my-card">
+    <a href="/admin" class="card-row">
+      <div class="row-icon purple"><i class="ri-admin-fill"></i></div>
+      <div class="row-text">
+        <div class="row-label">后台管理</div>
+        <div class="row-desc">账号、权限、设备、内容管理</div>
+      </div>
+      <span class="row-arrow">›</span>
+    </a>
+    <a href="/dashboard" class="card-row">
+      <div class="row-icon green"><i class="ri-bar-chart-fill"></i></div>
+      <div class="row-text">
+        <div class="row-label">数据看板</div>
+        <div class="row-desc">小站运行数据与统计</div>
+      </div>
+      <span class="row-arrow">›</span>
+    </a>
+  </div>
+  {% endif %}
+  <div class="my-card">
+    <div class="card-row">
+      <div class="row-icon yellow"><i class="ri-notification-3-fill"></i></div>
+      <div class="row-text">
+        <div class="row-label">消息推送</div>
+        <div class="row-desc" id="pushStatus">订饭/报修/建议等新消息实时提醒</div>
+      </div>
+      <button id="pushBtn" onclick="togglePush()" style="flex-shrink:0;padding:7px 16px;border:none;border-radius:16px;background:linear-gradient(135deg,#ffcc00,#ff9500);color:#7a4d00;font-size:13px;font-weight:600;cursor:pointer;outline:none">开启</button>
+    </div>
+  </div>
+  <div class="my-card">
+    <a href="/change_password" class="card-row">
+      <div class="row-icon blue"><i class="ri-lock-password-fill"></i></div>
+      <div class="row-text">
+        <div class="row-label">修改密码</div>
+        <div class="row-desc">定期更换保障账号安全</div>
+      </div>
+      <span class="row-arrow">›</span>
+    </a>
+    <div class="card-row">
+      <div class="row-icon green"><i class="ri-user-fill"></i></div>
+      <div class="row-text">
+        <div class="row-label">用户名</div>
+        <div class="row-desc">{{ user.username }}</div>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="row-icon orange"><i class="ri-building-fill"></i></div>
+      <div class="row-text">
+        <div class="row-label">科室</div>
+        <div class="row-desc">{{ user.dept or '未设置' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <a href="/logout" class="logout"><i class="ri-logout-box-r-line" style="margin-right:4px"></i>退出登录</a>
+</div>
+
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/reports" class="tab-item"><i class="ri-bar-chart-fill"></i><span>报表</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item active"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+
+/* ===== 消息推送订阅（2026.8.4）===== */
+function urlBase64ToUint8Array(base64String) {
+  var padding = '='.repeat((4 - base64String.length % 4) % 4);
+  var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  var raw = atob(base64);
+  var out = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
+}
+function updatePushUI() {
+  var st = document.getElementById('pushStatus'), btn = document.getElementById('pushBtn');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    st.textContent = '当前浏览器不支持推送，需Safari桌面版';
+    btn.disabled = true; btn.style.opacity = '0.4'; return;
+  }
+  if (Notification.permission === 'granted') {
+    st.textContent = '已开启：新消息实时提醒，点击通知直达';
+    btn.textContent = '已开启'; btn.style.opacity = '0.6';
+  } else if (Notification.permission === 'denied') {
+    st.textContent = '通知被拒绝，请在系统设置中允许后重试';
+    btn.textContent = '去设置';
+  } else {
+    st.textContent = isStandalone() ? '点击开启，订饭/报修/建议实时提醒' : '请先添加到主屏幕，再从桌面图标打开本页开启';
+    btn.textContent = '开启';
+  }
+}
+function togglePush() {
+  if (!isStandalone()) {
+    alert('请先在浏览器里把小站"添加到主屏幕"，再从桌面图标打开，然后点开启。');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    alert('通知权限已被系统拒绝。请在 手机设置→通知→职工服务小站（或Safari→通知）中允许后回来重试。');
+    return;
+  }
+  if (Notification.permission !== 'granted') {
+    Notification.requestPermission().then(function (perm) {
+      if (perm === 'granted') { doSubscribe(); } else { updatePushUI(); }
+    });
+  } else {
+    doSubscribe();
+  }
+}
+function doSubscribe() {
+  navigator.serviceWorker.register('/sw.js').then(function (reg) {
+    return fetch('/api/push/vapid_key').then(function (r) { return r.json(); }).then(function (j) {
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(j.key) });
+    });
+  }).then(function (sub) {
+    function b64(buf) {
+      var bytes = new Uint8Array(buf);
+      var s = '';
+      for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return btoa(s);
+    }
+    return fetch('/api/push/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: sub.endpoint, keys: { p256dh: b64(sub.getKey('p256dh')), auth: b64(sub.getKey('auth')) } })
+    });
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.ok) {
+      updatePushUI();
+      alert('推送已开启：有人订饭、报修、提交建议等，手机都会实时提醒你。');
+    } else { alert('开启失败：' + (j.error || '未知错误')); }
+  }).catch(function (err) {
+    alert('开启失败：' + err.message);
+  });
+}
+updatePushUI();
+{% if user and user.username in ADMINS %}
+/* ===== 推送诊断上报（仅管理员，排查用）===== */
+function pushDiag() {
+  var info = {
+    permission: (typeof Notification !== 'undefined') ? Notification.permission : 'no-Notification',
+    standalone: isStandalone(),
+    ua: navigator.userAgent.slice(0, 90)
+  };
+  if ('serviceWorker' in navigator) {
+    info.sw_supported = true;
+    info.controller = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.ready.then(function (reg) {
+      info.sw_state = reg.active ? reg.active.state : 'no-active';
+      return reg.pushManager.getSubscription().then(function (sub) {
+        info.has_sub = !!sub;
+        if (sub) { info.endpoint = sub.endpoint.slice(0, 80); }
+        return fetch('/api/push/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(info), credentials: 'same-origin' });
+      });
+    }).catch(function (e) {
+      info.sw_error = String(e && e.message || e);
+      return fetch('/api/push/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(info), credentials: 'same-origin' });
+    });
+  } else {
+    info.sw_supported = false;
+    fetch('/api/push/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(info), credentials: 'same-origin' });
+  }
+}
+setTimeout(pushDiag, 1500);
+{% endif %}
+
+document.addEventListener('click', function(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  var a = e.target.closest('a');
+  if (!a || a.host !== location.host || a.getAttribute('target') === '_blank') return;
+  if (a.classList.contains('card-row')) {
+    if (window.self !== window.top && window.parent.stationOpenMyPage &&
+        window.parent.stationOpenMyPage(window, a.href)) e.preventDefault();
+    return;
+  }
+  e.preventDefault();
+  location.replace(a.href);
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

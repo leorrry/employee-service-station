@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>合同交接 - 职工服务小站</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="职工小站">
+<meta name="theme-color" content="#3949ab">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
+  background:#f2f5f9;
+  padding:0 0 100px;
+  min-height:100vh;
+  transition:background .35s;
+  -webkit-text-size-adjust:100%!important;
+}
+body.dark{background:#0f172a}
+
+/* ===== Hero头部（靛蓝系，呼应首页入口） ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3949ab 0%,#5c6bc0 60%,#7986cb 100%);padding: calc(52px + var(--sat, 0px)) 24px 42px}
+body.dark .hero{background:linear-gradient(135deg,#1e3a8a 0%,#312e81 55%,#1e1b4b 100%)}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;top:-70px;right:-50px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.1) 45%,transparent 70%);animation:glowBreath 5s ease-in-out infinite}
+@keyframes glowBreath{0%,100%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.15);opacity:1}}
+.hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#f2f5f9;border-radius:26px 26px 0 0;z-index:3}
+body.dark .hero-curve{background:#0f172a}
+.hero-inner{position:relative;z-index:2;text-align:center}
+/* 纸飞机粒子：白色纸飞机轻轻上浮飘动（呼应合同交接主题） */
+.hero-planes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hp{position:absolute;color:rgba(255,255,255,0.45);animation:planeFloat linear infinite;opacity:0;text-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.hp.p1{left:6%;top:62%;font-size:22px;animation-duration:7s}
+.hp.p2{left:17%;top:76%;font-size:15px;animation-duration:10s;animation-delay:1.2s}
+.hp.p3{left:30%;top:56%;font-size:26px;animation-duration:6.5s;animation-delay:.5s}
+.hp.p4{left:43%;top:80%;font-size:16px;animation-duration:9s;animation-delay:2s}
+.hp.p5{left:56%;top:60%;font-size:24px;animation-duration:7.5s;animation-delay:.8s}
+.hp.p6{left:69%;top:72%;font-size:14px;animation-duration:11s;animation-delay:2.8s}
+.hp.p7{left:82%;top:54%;font-size:20px;animation-duration:6.8s;animation-delay:.2s}
+.hp.p8{left:93%;top:78%;font-size:13px;animation-duration:10.5s;animation-delay:1.6s}
+@keyframes planeFloat{
+  0%{transform:translateY(0) rotate(-12deg);opacity:0}
+  12%{opacity:.8}
+  85%{opacity:.5}
+  100%{transform:translateY(-250px) translateX(30px) rotate(24deg);opacity:0}
+}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.25);padding:4px 14px;border-radius:20px;margin-bottom:12px;animation:fadeUp .4s .08s ease-out both}
+.hero-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,0.1);animation:fadeUp .4s .12s ease-out both}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;margin-top:8px;letter-spacing:1px;animation:fadeUp .4s .16s ease-out both}
+
+/* ===== 内容区 ===== */
+.content{padding:18px 14px}
+
+/* 成功提示 */
+.success-card{background:rgba(52,199,89,0.08);border:0.5px solid rgba(52,199,89,0.2);border-radius:16px;margin-bottom:14px;padding:20px;text-align:center;animation:cardIn .3s ease-out both}
+.success-card i{font-size:36px;color:#34c759;margin-bottom:6px;display:block}
+.success-card .msg{font-size:15px;font-weight:600;color:#34c759}
+
+/* 表单卡片 */
+.form-card{
+  background:rgba(255,255,255,0.92);
+  border-radius:18px;
+  margin-bottom:12px;
+  padding:16px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03),0 8px 24px rgba(30,58,138,0.06);
+  border:0.5px solid rgba(255,255,255,0.7);
+  transition:background .35s,border-color .35s;
+  animation:cardIn .3s ease-out both;
+}
+body.dark .form-card{background:rgba(30,41,59,0.85);border-color:rgba(255,255,255,0.05)}
+
+/* iOS表单标签 + 步骤编号 */
+.field-label{font-size:13px;font-weight:600;color:#8e8e93;margin-bottom:5px;display:flex;align-items:center;gap:6px;transition:color .35s}
+body.dark .field-label{color:#64748b}
+.step-no{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,#3949ab,#5c6bc0);color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.auto-badge{font-size:10px;background:rgba(52,199,89,0.1);color:#34c759;padding:2px 8px;border-radius:20px;font-weight:500}
+
+/* iOS输入框 */
+.ios-input{
+  width:100%;padding:12px 14px;
+  background:rgba(118,118,128,0.06);
+  border:none;border-radius:10px;
+  font-size:15px;font-family:inherit;
+  outline:none;color:#0f172a;
+  transition:background .2s;
+}
+.ios-input:focus{background:rgba(118,118,128,0.1)}
+.ios-input::placeholder{color:#aeaeb2}
+body.dark .ios-input{background:rgba(118,118,128,0.08);color:#f1f5f9}
+body.dark .ios-input::placeholder{color:#636366}
+
+/* iOS文本域 */
+.ios-textarea{
+  width:100%;min-height:60px;
+  background:rgba(118,118,128,0.06);
+  border:none;border-radius:10px;
+  padding:12px 14px;font-size:15px;font-family:inherit;line-height:1.5;
+  resize:none;outline:none;color:#0f172a;
+  transition:background .2s;
+}
+.ios-textarea:focus{background:rgba(118,118,128,0.1)}
+.ios-textarea::placeholder{color:#aeaeb2}
+body.dark .ios-textarea{background:rgba(118,118,128,0.08);color:#f1f5f9}
+body.dark .ios-textarea::placeholder{color:#636366}
+
+/* 拍照区域 - 靛蓝风格 */
+.photo-upload{
+  border:1.5px dashed rgba(92,107,192,0.35);
+  border-radius:14px;padding:22px;
+  text-align:center;cursor:pointer;margin-top:6px;
+  background:rgba(92,107,192,0.03);
+  transition:background .2s,border-color .2s;
+}
+.photo-upload:active{background:rgba(92,107,192,0.07);border-color:rgba(92,107,192,0.5)}
+.photo-upload .cam-icon{font-size:36px;color:#7986cb;margin-bottom:4px}
+body.dark .photo-upload .cam-icon{color:#9fa8da}
+.photo-upload .cam-text{font-size:14px;color:#5c6bc0;font-weight:600}
+body.dark .photo-upload .cam-text{color:#c5cae9}
+.photo-upload .cam-hint{font-size:12px;color:#aeaeb2;margin-top:4px}
+body.dark .photo-upload .cam-hint{color:#636366}
+
+/* 预览图 */
+.photo-preview{text-align:center;margin-top:8px}
+.photo-preview img{max-width:100%;border-radius:10px;max-height:180px}
+
+/* 扫描中 */
+.scanning{text-align:center;padding:12px;color:#5c6bc0;font-size:14px;display:none;font-weight:600}
+.scanning .spinner{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(92,107,192,0.15);border-top-color:#5c6bc0;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* OCR提示 */
+.ocr-hint{font-size:12px;color:#34c759;text-align:center;margin-top:4px;display:none;font-weight:600}
+
+/* 提交按钮 */
+.submit-btn{display:block;width:100%;max-width:500px;margin:0 auto 16px;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#3949ab,#5c6bc0);color:#fff;font-size:16px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:transform .15s,opacity .2s;box-shadow:0 6px 18px rgba(57,73,171,0.35);animation:cardIn .3s .1s ease-out both}
+.submit-btn:active{transform:scale(0.97)}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* 底部Tab栏 */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);border-top:0.5px solid rgba(0,0,0,0.05);background:rgba(242,245,249,0.92);transition:background .35s,border-color .35s}
+body.dark .tab-bar{background:rgba(15,23,42,0.92);border-top-color:rgba(255,255,255,0.05)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:#8e8e93;font-size:10px;font-weight:500;transition:color .35s;cursor:pointer}
+.tab-item.active{color:#3949ab}
+.tab-item i{font-size:22px}
+.tab-item.active .tab-indicator{opacity:1}
+.tab-indicator{display:block;width:18px;height:2.5px;background:linear-gradient(90deg,#3949ab,#5c6bc0);border-radius:2px;margin-top:2px;opacity:0;transition:opacity .3s}
+
+/* 动画 */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<!-- Hero头部 -->
+<div class="hero">
+  <div class="hero-curve"></div>
+  <div class="hero-planes">
+    <i class="ri-send-plane-fill hp p1"></i><i class="ri-send-plane-fill hp p2"></i><i class="ri-send-plane-fill hp p3"></i><i class="ri-send-plane-fill hp p4"></i><i class="ri-send-plane-fill hp p5"></i><i class="ri-send-plane-fill hp p6"></i><i class="ri-send-plane-fill hp p7"></i><i class="ri-send-plane-fill hp p8"></i>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><i class="ri-send-plane-2-fill"></i> 合同流转登记</div>
+    <div class="hero-title">合同交接</div>
+    <div class="hero-sub">拍照自动识别编号 · 提交即达综合部</div>
+  </div>
+</div>
+
+<div class="content">
+
+{% if submitted %}
+<div class="success-card">
+  <i class="ri-checkbox-circle-fill"></i>
+  <div class="msg">提交成功！等待综合部确认交接</div>
+</div>
+{% endif %}
+
+<form method="post" action="/handover" enctype="multipart/form-data" id="handoverForm">
+
+<div class="form-card">
+  <div class="field-label"><span class="step-no">1</span> 交合同人 <span class="auto-badge">自动填写</span></div>
+  <input class="ios-input" type="text" name="person" required value="{{ session.display_name }}">
+
+  <div class="field-label" style="margin-top:14px;"><span class="step-no">2</span> 科室 <span class="auto-badge">自动识别</span></div>
+  <input class="ios-input" type="text" name="dept" value="{{ user_dept }}" placeholder="所在科室">
+</div>
+
+<div class="form-card">
+  <div class="field-label"><span class="step-no">3</span> 合同编号 <span class="auto-badge" id="ocrBadge" style="display:none;"><i class="ri-checkbox-circle-fill" style="vertical-align:-1px;"></i> 已识别</span></div>
+  <textarea class="ios-textarea" name="contract_name" id="contractName" required placeholder="拍照自动识别或手动输入"></textarea>
+
+  <div class="field-label" style="margin-top:14px;"><span class="step-no">4</span> 拍照识别合同编号</div>
+  <input type="file" name="photo" accept="image/*" capture="environment" style="display:none;" id="photoInput" onchange="onPhotoSelected(event)">
+  <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+    <div class="cam-icon"><i class="ri-camera-fill"></i></div>
+    <div class="cam-text">点击拍照，自动识别编号</div>
+    <div class="cam-hint">拍摄合同封面或编号区域</div>
+  </div>
+  <div class="photo-preview" id="preview"></div>
+  <div class="scanning" id="scanning">
+    <span class="spinner"></span>正在识别合同编号...
+  </div>
+  <div class="ocr-hint" id="ocrHint">✅ 已识别到合同编号，请确认无误后提交</div>
+</div>
+
+<div class="form-card">
+  <div class="field-label"><span class="step-no">5</span> 备注</div>
+  <input class="ios-input" type="text" name="note" placeholder="其他需要说明的事项">
+</div>
+
+<button type="submit" class="submit-btn" id="submitBtn">提交交接</button>
+
+</form>
+
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tab-bar">
+  <a href="/" class="tab-item"><i class="ri-home-5-fill"></i><span>首页</span><span class="tab-indicator"></span></a>
+  <a href="/handover" class="tab-item active"><i class="ri-send-plane-2-fill"></i><span>交接</span><span class="tab-indicator"></span></a>
+  <a href="/my" class="tab-item"><i class="ri-user-3-fill"></i><span>我的</span><span class="tab-indicator"></span></a>
+</div>
+
+<script>
+function onPhotoSelected(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, 1200, function(compressedBlob) {
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+            document.getElementById('preview').innerHTML = '<img src="' + ev.target.result + '">';
+        };
+        reader.readAsDataURL(file);
+        var scanning = document.getElementById('scanning');
+        var ocrHint = document.getElementById('ocrHint');
+        var ocrBadge = document.getElementById('ocrBadge');
+        scanning.style.display = 'block';
+        ocrHint.style.display = 'none';
+        ocrBadge.style.display = 'none';
+        var fd = new FormData();
+        fd.append('image', compressedBlob, 'photo.jpg');
+        fetch('/ocr_ajax?crop=top', {method: 'POST', body: fd})
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            scanning.style.display = 'none';
+            if (data.ok && data.text) {
+                var text = data.text;
+                var matches = text.match(/([A-Za-z]{2,10}[-–](?:[12]\d{3}[-–])?[\dA-Za-z]+(?:[-–][\dA-Za-z]+)?)/g);
+                if (matches && matches.length > 0) {
+                    var seen = {};
+                    var codes = [];
+                    matches.forEach(function(m){
+                        var c = m.replace(/–/g, '-').trim();
+                        if (!seen[c]) { seen[c] = true; codes.push(c); }
+                    });
+                    document.getElementById('contractName').value = codes.join(' ');
+                    ocrHint.style.display = 'block';
+                    ocrBadge.style.display = 'inline-block';
+                    if (codes.length > 0) {
+                        var fd2 = new FormData();
+                        fd2.append('code', codes[0]);
+                        fetch('/ocr_verify', {method: 'POST', body: fd2})
+                        .then(function(r){ return r.json(); })
+                        .then(function(d){
+                            if (d.ok && d.best && d.best != codes[0]) {
+                                document.getElementById('contractName').value = d.best;
+                                ocrHint.innerHTML = '✅ 已校正为: <b>' + d.best + '</b>';
+                            } else if (d.ok && d.msg) {
+                                ocrHint.innerHTML = '✅ ' + d.msg;
+                            }
+                        })
+                        .catch(function(){});
+                    }
+                } else {
+                    document.getElementById('contractName').value = text.trim().substring(0, 200);
+                    ocrHint.textContent = '⚠️ 未识别到编号，已填入文字，请手动修改';
+                    ocrHint.style.display = 'block';
+                    ocrHint.style.color = '#d97706';
+                }
+            }
+        })
+        .catch(function(){ scanning.style.display = 'none'; });
+        window._compressedPhoto = compressedBlob;
+    });
+}
+
+function compressImage(file, maxW, callback) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var w = img.width, h = img.height;
+            if (w > maxW) { h = h * maxW / w; w = maxW; }
+            canvas.width = w; canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(callback, 'image/jpeg', 0.75);
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+document.getElementById('handoverForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = document.getElementById('handoverForm');
+    var fd = new FormData(form);
+    if (window._compressedPhoto) {
+        fd.delete('photo');
+        fd.append('photo', window._compressedPhoto, 'photo.jpg');
+    }
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('submitBtn').textContent = '上传中...';
+    fetch('/handover', {method: 'POST', body: fd})
+    .then(function(r){ return r.text(); })
+    .then(function(){ window.location.href = '/handover?done=1'; })
+    .catch(function(){
+        alert('提交失败，请重试');
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').textContent = '提交交接';
+    });
+});
+</script>
+
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

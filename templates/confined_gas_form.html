@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:{{ '#0f172a' if night else '#f2f5f9' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>新建气体检测记录 - 职工服务小站</title>
+<script>
+(function(){
+  var t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  var d=null; try{d=JSON.parse(localStorage.getItem("dark_mode"))}catch(e){}
+  var dark=(d&&d.date===s)?d.dark:(t.getHours()>=18||t.getHours()<6);
+  var root=document.documentElement;
+  root.style.background=dark?'#0f172a':'#f2f5f9';
+  if(dark)root.classList.add('dark');
+})();
+</script>
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<script src="/static/dark-mode.js?v20261028a"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;padding:0 0 40px;min-height:100vh;-webkit-text-size-adjust:100%}
+body.dark{background:#0f172a}
+.fhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7c3aed 0%,#8b5cf6 45%,#a78bfa 100%);padding:44px 20px 40px;color:#fff;margin-bottom:12px}
+body.dark .fhero{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 55%,#7c3aed 100%)}
+.fhero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;top:-60px;right:-40px;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0.12) 45%,transparent 70%)}
+.fhero{text-align:center}
+.ftitle{font-size:22px;font-weight:800;letter-spacing:1px;position:relative;z-index:2;text-align:center}
+.fsub{font-size:12px;opacity:.9;margin-top:6px;position:relative;z-index:2;text-align:center}
+.fback{display:inline-flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:13px;text-decoration:none;margin-bottom:12px;position:absolute;left:16px;top:16px;z-index:3;background:rgba(255,255,255,0.14);border:0.5px solid rgba(255,255,255,0.25);padding:6px 12px;border-radius:20px}
+.wrap{padding:0 12px}
+.cardform{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px}
+body.dark .cardform{background:rgba(30,41,59,0.9);border-color:#334155}
+.lbl{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px}
+body.dark .lbl{color:#e2e8f0}
+.in{width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px;font-size:13px;color:#0f172a;background:#fff}
+body.dark .in{background:#0f172a;border-color:#334155;color:#f1f5f9}
+.in:focus{outline:none;border-color:#7c3aed}
+.tbl{table-layout:fixed;width:100%;border-collapse:collapse;margin-top:8px}
+.tbl th,.tbl td{border:1px solid #cbd5e1;padding:5px 3px;font-size:10px;text-align:center;vertical-align:middle}
+body.dark .tbl th,body.dark .tbl td{border-color:#334155}
+.tbl th{background:#f1f5f9;font-weight:700;color:#334155}
+body.dark .tbl th{background:#1e293b;color:#cbd5e1}
+.tbl input{width:100%;border:none;text-align:center;font-size:10px;background:transparent;color:inherit}
+.tbl input:focus{outline:none}
+.dt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;vertical-align:middle;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-sizing:border-box;height:34px;width:100%}
+body.dark .dt-wrap{border-color:#334155;background:#1e293b}
+.dt-wrap input[type=datetime-local]{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;background:transparent;font-size:12px;color:#0f172a;text-align:center;outline:none;-webkit-appearance:none;appearance:none;opacity:0}
+.dt-wrap .dt-icon{color:#94a3b8;font-size:14px;pointer-events:none}
+.dt-wrap .dt-hint{font-size:11px;color:#94a3b8;pointer-events:none;white-space:nowrap}
+.dt-wrap.has-val .dt-icon,.dt-wrap.has-val .dt-hint{display:none}
+.dt-wrap.has-val input[type=datetime-local]{opacity:1;color:#0f172a}
+body.dark .dt-wrap.has-val input[type=datetime-local]{color:#f1f5f9}
+.req{color:#dc2626;font-weight:800}
+.btn-add{display:block;width:100%;text-align:center;padding:11px;border:1px dashed #7c3aed;border-radius:10px;background:transparent;color:#7c3aed;font-size:13px;font-weight:700;margin-top:10px}
+.btn-del{color:#dc2626;font-size:11px;background:none;border:none;cursor:pointer}
+.submit-btn{position:static;width:100%;display:block;margin:16px 0 4px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800}
+.note{font-size:11px;color:#64748b;line-height:1.8;margin:8px 2px 0}
+body.dark .note{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="fhero">
+  <a class="fback" href="/confined/gas"><i class="ri-arrow-left-line"></i> 返回</a>
+  <div class="ftitle"><i class="ri-windy-fill"></i> 气体检测记录表</div>
+  <div class="fsub">检测人 {{ disp }} · 红色*为必填</div>
+</div>
+<div class="wrap">
+<form id="fg" action="/confined/gas/create" method="POST">
+  <div class="cardform">
+    <div class="lbl">作业编号 <span class="req">*</span></div>
+    <input class="in" name="work_no" placeholder="可留空自动生成">
+  </div>
+  <div class="cardform">
+    <div class="lbl">作业地点 <span class="req">*</span></div>
+    <input class="in" name="work_place" placeholder="如：塔山水池">
+  </div>
+  <div class="cardform">
+    <div class="lbl">检测人签字 <span class="req">*</span></div>
+    <input class="in auto" name="detector" value="{{ disp }}" placeholder="监护人员">
+  </div>
+  <div class="cardform">
+    <div class="lbl">检测时间 <span class="req">*</span></div>
+    <span class="dt-wrap"><i class="ri-calendar-line dt-icon"></i><input type="datetime-local" name="work_time"><span class="dt-hint">点击选择时间</span></span>
+  </div>
+  <div class="cardform">
+    <div class="lbl">气体检测记录（检测数值）</div>
+    <div style="overflow-x:auto">
+      <table class="tbl" id="gtbl">
+        <thead>
+          <tr>
+            <th style="width:14%">检测时间</th>
+            <th style="width:12%">部位<br>上/中/下</th>
+            <th>硫化氢H2S<br>≤10mg/m3<br>7ppm</th>
+            <th>一氧化碳CO<br>≤30mg/m³<br>25ppm</th>
+            <th>可燃气体<br>≤爆炸下限10%</th>
+            <th>氧气O2<br>19.5%-23.5%</th>
+            <th style="width:10%">判定<br>合格/否</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="gtbody">
+          <tr>
+            <td><input name="t_time" placeholder="9:00"></td>
+            <td><input name="t_pos" placeholder="上"></td>
+            <td><input name="t_h2s" placeholder="0"></td>
+            <td><input name="t_co" placeholder="0"></td>
+            <td><input name="t_comb" placeholder="0"></td>
+            <td><input name="t_o2" placeholder="20.9%"></td>
+            <td><input name="t_judge" placeholder="√/×"></td>
+            <td><button type="button" class="btn-del" onclick="delRow(this)"><i class="ri-delete-bin-line"></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="btn-add" onclick="addRow()"><i class="ri-add-line"></i> 添加一行检测</button>
+  </div>
+  <div class="note">
+    <b>注意事项：</b>作业前30分钟内应进行气体采样分析，数据记录于本表，合格后方可进入；作业时连续检测，15min记录1次；气体浓度超限应立即停止作业、撤离人员、重新检测合格后恢复；作业中断超过60min应重新进行气体检测分析。
+  </div>
+  <button type="submit" class="submit-btn" id="btn_gas"><i class="ri-save-line"></i> 保存记录</button>
+</form>
+<script>
+function addRow(){
+  var tb=document.getElementById('gtbody');
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td><input name="t_time" placeholder="9:00"></td><td><input name="t_pos" placeholder="上"></td><td><input name="t_h2s" placeholder="0"></td><td><input name="t_co" placeholder="0"></td><td><input name="t_comb" placeholder="0"></td><td><input name="t_o2" placeholder="20.9%"></td><td><input name="t_judge" placeholder="√/×"></td><td><button type="button" class="btn-del" onclick="delRow(this)"><i class="ri-delete-bin-line"></i></button></td>';
+  tb.appendChild(tr);
+}
+function delRow(btn){
+  var tb=document.getElementById('gtbody');
+  if(tb.rows.length<=1){ alert('至少保留一行'); return; }
+  btn.closest('tr').remove();
+}
+document.querySelector('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var f=this;
+  function v(n){ var el=f.querySelector('[name="'+n+'"]'); return el? el.value.trim():''; }
+  if(!v('work_no') && !v('work_place')){ alert('请填写作业编号或作业地点！'); return; }
+  if(!v('work_place')){ alert('请填写作业地点！'); return; }
+  if(!v('work_time')){ alert('请选择检测时间！'); return; }
+  var btn=document.getElementById('btn_gas');
+  btn.disabled=true; btn.textContent='保存中...';
+  var fd=new FormData(this);
+  fetch('/confined/gas/create',{method:'POST', body:fd, credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j.ok){ location.href='/confined/gas/'+j.id; }
+      else { alert(j.error||'保存失败'); btn.disabled=false; btn.textContent='保存记录'; }
+    });
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>{{ t.title }} - 表格预览</title>
+<link rel="manifest" href="/static/manifest.json?v20260731b">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/bg.css?v20260801c">
+<link rel="stylesheet" href="/static/remixicon/remixicon.css?v20260922b">
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:#f2f5f9;transition:background .35s;min-height:100vh;padding-bottom:90px}
+.top-bar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid rgba(0,0,0,0.05);position:sticky;top:0;z-index:10}
+.top-bar .back{width:34px;height:34px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:22px;color:#334155;text-decoration:none;flex-shrink:0}
+.top-bar .title{font-size:16px;font-weight:600;color:#0f172a;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-bar .dl{width:34px;height:34px;border-radius:50%;background:rgba(37,99,235,0.1);display:flex;align-items:center;justify-content:center;font-size:18px;color:#2563eb;text-decoration:none;flex-shrink:0}
+body.dark .top-bar{background:#1e293b;border-color:rgba(255,255,255,0.06)}
+body.dark .top-bar .back{background:rgba(255,255,255,0.08);color:#e2e8f0}
+body.dark .top-bar .title{color:#f1f5f9}
+.preview-box{background:#fff;border-radius:16px;margin:14px 12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,0.03),0 8px 24px rgba(30,58,138,0.05)}
+body.dark .preview-box{background:#1e293b}
+.preview-tip{font-size:12px;color:#64748b;background:rgba(37,99,235,0.06);border:1px solid rgba(37,99,235,0.1);border-radius:10px;padding:8px 12px;margin:0 12px 12px;line-height:1.6}
+.pv-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pv-sheet-name{font-size:13px;font-weight:600;color:#1e40af;padding:8px 2px 4px;display:flex;align-items:center;gap:5px}
+.pv-sheet-name:first-of-type{padding-top:0}
+.pv-table{border-collapse:collapse;width:100%;font-size:12px}
+.pv-table th{background:rgba(37,99,235,0.08);color:#1e40af;font-weight:600;padding:7px 10px;border:1px solid rgba(37,99,235,0.1);text-align:left;white-space:nowrap}
+.pv-table td{padding:6px 10px;border:1px solid #e2e8f0;color:#334155;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+body.dark .pv-table th{background:rgba(96,165,250,0.12);color:#93c5fd;border-color:rgba(96,165,250,0.15)}
+body.dark .pv-table td{border-color:rgba(255,255,255,0.08);color:#cbd5e1}
+.pv-text{font-size:13px;color:#334155;line-height:1.9;white-space:pre-wrap;word-break:break-all}
+body.dark .pv-text{color:#cbd5e1}
+.pv-none,.pv-error{text-align:center;padding:30px 16px;color:#64748b;font-size:13px}
+.pv-none i,.pv-error i{font-size:40px;color:#94a3b8;display:block;margin-bottom:10px}
+.dl-bar{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,0.96);border-top:1px solid rgba(0,0,0,0.05);z-index:20}
+body.dark .dl-bar{background:rgba(15,23,42,0.96);border-color:rgba(255,255,255,0.06)}
+.dl-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;letter-spacing:1px;text-decoration:none}
+.dl-btn:active{transform:scale(0.97)}
+</style>
+<script src="/static/dark-mode.js?v20261028a"></script></head>
+<body><script>!function(){try{var d=JSON.parse(localStorage.getItem("dark_mode")),t=new Date(),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var h=t.getHours();if(h>=18||h<6){document.body.classList.add("dark")}else if(d&&d.date===s&&d.dark){document.body.classList.add("dark")}}catch(e){}}();</script>
+
+<div class="top-bar">
+  <a class="back" id="fvBack" href="javascript:void(0)"><i class="ri-arrow-left-s-line"></i></a>
+  <div class="title">{{ t.title }}</div>
+  <a class="dl" id="fvDlTop" href="javascript:void(0)" title="打开文件"><i class="ri-eye-line"></i></a>
+</div>
+
+<div class="preview-tip"><i class="ri-information-fill" style="vertical-align:-1px"></i> 站内预览前{{ 30 if preview_type == 'table' else 80 }}行/段。微信内打开Office文件无法返回，需要完整文件请点微信右上角<strong>···→在浏览器中打开</strong>，浏览器里下载/预览/返回都正常</div>
+
+<div class="preview-box">
+  {% if preview_type == 'table' %}
+  {% for sh in preview_html %}
+  <div class="pv-sheet-name"><i class="ri-file-excel-2-fill"></i> {{ sh.name }}</div>
+  <div class="pv-table-wrap">
+    <table class="pv-table">
+      {% for r in sh.rows %}
+      {% if loop.first %}
+      <tr>{% for c in r %}<th>{{ c }}</th>{% endfor %}</tr>
+      {% else %}
+      <tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>
+      {% endif %}
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  {% elif preview_type == 'text' %}
+  <div class="pv-text">{% for p in preview_html %}{{ p }}
+
+{% endfor %}</div>
+  {% elif preview_type == 'error' %}
+  <div class="pv-error"><i class="ri-file-warning-fill"></i>文件解析失败，请直接下载查看</div>
+  {% else %}
+  <div class="pv-none"><i class="ri-file-line"></i>该格式暂不支持在线预览<br>请点右上角下载查看</div>
+  {% endif %}
+</div>
+
+<div class="dl-bar">
+  <a class="dl-btn" id="fvDlBtn" href="javascript:void(0)"><i class="ri-download-2-fill"></i> 获取文件</a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var b = document.getElementById('fvBack');
+  if (b) b.onclick = function(){
+    if (window.self !== window.top) {
+      try { window.top.postMessage({cmd:'hideAll'}, '*'); } catch(e){ history.back(); }
+    } else { history.back(); }
+  };
+  // 获取文件：微信内提示浏览器打开（微信打开Office文件无法返回，业界统一方案）；非微信直接下载
+  var fpath = '{{ url_for('download_form', ft_id=t.id) }}';
+  function openFile(){
+    var ua = (navigator.userAgent || '').toLowerCase();
+    if (ua.match(/micromessenger/i)) {
+      alert('微信内打开Office文件后无法返回小站。\n\n请点微信右上角「···」→ 选择「在浏览器中打开」，即可正常预览/下载文件，浏览器内可正常返回小站。');
+    } else {
+      location.href = fpath;
+    }
+  }
+  var dt = document.getElementById('fvDlTop');
+  var db = document.getElementById('fvDlBtn');
+  if (dt) dt.onclick = openFile;
+  if (db) db.onclick = openFile;
+});
+</script>
+<script>
+/* 2026.11.5 接收父页面传来的状态栏安全区高度（iframe 内 env() 恒为 0） */
+(function(){
+  function apply(t){ try{ document.documentElement.style.setProperty('--sat', (parseInt(t,10)||0)+'px'); }catch(e){} }
+  window.addEventListener('message', function(e){
+    try{ if(e && e.data && e.data.type==='rm:sat') apply(e.data.top); }catch(err){}
+  });
+  try{ if(window.self!==window.top) window.parent.postMessage({type:'rm:hello'}, location.origin); }catch(e){}
+})();
+</script>
+</body>
+</html>
